@@ -1,0 +1,1246 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#100b1d">
+  <meta name="description" content="Discover TeleHub, your convenient destination in Nigeria for data subscriptions, airtime, social media services and cable TV payments.">
+  <title>TeleHub | Your Digital World, Connected</title>
+
+  <style>
+    :root {
+      --background: #100b1d;
+      --background-soft: #151021;
+      --panel: #1c152b;
+      --panel-light: #261b39;
+      --purple: #985cff;
+      --purple-light: #c6a7ff;
+      --silver: #ded9e8;
+      --muted: #b2a9c2;
+      --border: #382a4d;
+      --white: #ffffff;
+      --success: #c7f5db;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 85px;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--background);
+      color: var(--white);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--purple-light);
+      outline-offset: 4px;
+    }
+
+    .container {
+      width: min(1120px, 90%);
+      margin: 0 auto;
+    }
+
+    .section {
+      padding: 85px 0;
+    }
+
+    .section-heading {
+      max-width: 680px;
+      margin: 0 auto 42px;
+      text-align: center;
+    }
+
+    .section-heading h2 {
+      font-size: clamp(28px, 5vw, 42px);
+      line-height: 1.2;
+      letter-spacing: -1px;
+      margin-bottom: 15px;
+    }
+
+    .section-heading p {
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .accent {
+      color: var(--purple-light);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      color: var(--purple-light);
+      background: rgba(152, 92, 255, 0.10);
+      border: 1px solid rgba(152, 92, 255, 0.35);
+      border-radius: 30px;
+      padding: 6px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .button {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 12px 21px;
+      border: 1px solid var(--purple);
+      border-radius: 10px;
+      background: var(--purple);
+      color: var(--white);
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .button:hover {
+      background: #8242f0;
+      transform: translateY(-2px);
+    }
+
+    .button-outline {
+      background: transparent;
+      border-color: #65517e;
+    }
+
+    .button-outline:hover {
+      background: var(--panel-light);
+    }
+
+    /* Navigation */
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(16, 11, 29, 0.96);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(15px);
+    }
+
+    .navbar {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .logo {
+      font-size: 27px;
+      font-weight: 900;
+      letter-spacing: -1.5px;
+      white-space: nowrap;
+    }
+
+    .logo span {
+      color: var(--purple);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 13px;
+      color: var(--silver);
+    }
+
+    .nav-links > a:not(.button):hover {
+      color: var(--purple-light);
+    }
+
+    .nav-links .button {
+      min-height: 41px;
+      padding: 8px 15px;
+    }
+
+    /* Hero */
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 105px 0 90px;
+      background:
+        radial-gradient(ellipse at 50% 0%, #38215d 0%, transparent 58%),
+        linear-gradient(180deg, #120c20 0%, var(--background) 100%);
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 250px;
+      height: 250px;
+      border: 1px solid rgba(152, 92, 255, 0.12);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hero::before {
+      top: 60px;
+      left: -150px;
+    }
+
+    .hero::after {
+      right: -160px;
+      bottom: 0;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 820px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: clamp(40px, 8vw, 76px);
+      line-height: 1.08;
+      letter-spacing: -3px;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 span {
+      display: block;
+      color: var(--purple-light);
+    }
+
+    .hero-description {
+      max-width: 680px;
+      margin: 0 auto 30px;
+      color: var(--silver);
+      font-size: clamp(15px, 2vw, 18px);
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 13px;
+      flex-wrap: wrap;
+    }
+
+    .hero-note {
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .hero-highlights {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      max-width: 760px;
+      margin: 58px auto 0;
+    }
+
+    .highlight {
+      padding: 18px 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(28, 21, 43, 0.78);
+    }
+
+    .highlight strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 3px;
+    }
+
+    .highlight span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    /* Introduction */
+
+    .intro-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 50px;
+    }
+
+    .intro-copy h2 {
+      font-size: clamp(29px, 5vw, 43px);
+      line-height: 1.2;
+      letter-spacing: -1px;
+      margin-bottom: 20px;
+    }
+
+    .intro-copy p {
+      color: var(--silver);
+      margin-bottom: 15px;
+    }
+
+    .intro-panel {
+      padding: 30px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background:
+        radial-gradient(circle at top right, #392356, transparent 55%),
+        var(--panel);
+    }
+
+    .intro-panel h3 {
+      font-size: 21px;
+      margin-bottom: 12px;
+    }
+
+    .intro-panel p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .intro-list {
+      list-style: none;
+      margin-top: 22px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .intro-list li {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      color: var(--silver);
+      font-size: 14px;
+    }
+
+    .check {
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #37234f;
+      color: var(--purple-light);
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    /* Services */
+
+    .services-section {
+      background: var(--background-soft);
+      border-top: 1px solid rgba(56, 42, 77, 0.5);
+      border-bottom: 1px solid rgba(56, 42, 77, 0.5);
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .service-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-height: 250px;
+      padding: 27px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--panel);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .service-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--purple);
+    }
+
+    .service-icon {
+      display: grid;
+      place-items: center;
+      width: 53px;
+      height: 53px;
+      margin-bottom: 20px;
+      border: 1px solid #50396d;
+      border-radius: 14px;
+      background: #302044;
+      color: var(--purple-light);
+      font-size: 25px;
+      font-weight: 700;
+    }
+
+    .service-card h3 {
+      font-size: 20px;
+      margin-bottom: 9px;
+    }
+
+    .service-card p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 19px;
+    }
+
+    .service-link {
+      margin-top: auto;
+      color: var(--purple-light);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .service-link span {
+      display: inline-block;
+      transition: transform 0.2s;
+    }
+
+    .service-card:hover .service-link span {
+      transform: translateX(4px);
+    }
+
+    /* Why choose us */
+
+    .reasons-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .reason-card {
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: linear-gradient(145deg, var(--panel), #171122);
+    }
+
+    .reason-number {
+      color: var(--purple-light);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      margin-bottom: 14px;
+    }
+
+    .reason-card h3 {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .reason-card p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* How it works */
+
+    .how-section {
+      background: var(--background-soft);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .step-card {
+      padding: 25px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: var(--panel);
+    }
+
+    .step-number {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--purple);
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    .step-card h3 {
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+
+    .step-card p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Trust and payment */
+
+    .trust-panel {
+      padding: 36px;
+      border: 1px solid #594072;
+      border-radius: var(--radius);
+      background:
+        radial-gradient(ellipse at top left, #382153, transparent 65%),
+        var(--panel);
+      text-align: center;
+    }
+
+    .trust-panel h2 {
+      font-size: clamp(26px, 4vw, 38px);
+      margin-bottom: 15px;
+    }
+
+    .trust-panel p {
+      max-width: 700px;
+      margin: 0 auto 24px;
+      color: var(--silver);
+    }
+
+    .trust-note {
+      display: block;
+      margin-top: 15px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* FAQ */
+
+    .faq-list {
+      max-width: 800px;
+      margin: 0 auto;
+      display: grid;
+      gap: 12px;
+    }
+
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--panel);
+      overflow: hidden;
+    }
+
+    .faq-item summary {
+      cursor: pointer;
+      padding: 19px 21px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .faq-item summary::marker {
+      color: var(--purple-light);
+    }
+
+    .faq-answer {
+      padding: 0 21px 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Final call to action */
+
+    .final-cta {
+      padding: 70px 0;
+      text-align: center;
+      background:
+        radial-gradient(ellipse at center, #38205a 0%, var(--background) 72%);
+    }
+
+    .final-cta h2 {
+      font-size: clamp(30px, 5vw, 45px);
+      line-height: 1.2;
+      margin-bottom: 15px;
+    }
+
+    .final-cta p {
+      color: var(--silver);
+      margin-bottom: 25px;
+    }
+
+    /* Footer */
+
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 38px 0 22px;
+      background: #0c0815;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 35px;
+      padding-bottom: 30px;
+    }
+
+    .footer-about p {
+      max-width: 370px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .footer-column h3 {
+      font-size: 14px;
+      margin-bottom: 13px;
+    }
+
+    .footer-column a {
+      display: block;
+      width: fit-content;
+      margin-bottom: 9px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .footer-column a:hover {
+      color: var(--purple-light);
+    }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    /* Responsive layout */
+
+    @media (max-width: 760px) {
+      .section {
+        padding: 62px 0;
+      }
+
+      .navbar {
+        min-height: 68px;
+      }
+
+      .nav-links {
+        gap: 13px;
+        font-size: 12px;
+      }
+
+      .nav-links .nav-extra {
+        display: none;
+      }
+
+      .logo {
+        font-size: 24px;
+      }
+
+      .nav-links .button {
+        min-height: 38px;
+        padding: 7px 11px;
+        font-size: 12px;
+      }
+
+      .hero {
+        padding: 75px 0 60px;
+      }
+
+      .hero h1 {
+        letter-spacing: -2px;
+      }
+
+      .hero-highlights {
+        margin-top: 40px;
+        gap: 8px;
+      }
+
+      .highlight {
+        padding: 14px 7px;
+      }
+
+      .highlight strong {
+        font-size: 12px;
+      }
+
+      .highlight span {
+        font-size: 10px;
+      }
+
+      .intro-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+
+      .reasons-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .footer-about {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        width: 91%;
+      }
+
+      .nav-links {
+        gap: 10px;
+      }
+
+      .nav-links > a:first-child {
+        display: none;
+      }
+
+      .hero-actions {
+        flex-direction: column;
+      }
+
+      .hero-actions .button {
+        width: 100%;
+      }
+
+      .hero-highlights {
+        grid-template-columns: 1fr;
+        max-width: 280px;
+      }
+
+      .highlight {
+        padding: 13px;
+      }
+
+      .services-grid,
+      .reasons-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .service-card {
+        min-height: 225px;
+        padding: 23px;
+      }
+
+      .intro-panel,
+      .trust-panel {
+        padding: 23px;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 25px;
+      }
+
+      .footer-about {
+        grid-column: auto;
+      }
+
+      .footer-bottom {
+        flex-direction: column;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Main navigation">
+      <a class="logo" href="#home" aria-label="TeleHub home">
+        Tele<span>Hub</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#services">Services</a>
+        <a class="nav-extra" href="#why-us">Why TeleHub</a>
+        <a class="nav-extra" href="#about">About</a>
+        <a class="button" href="#services">Explore Now</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+
+    <section class="hero" id="home">
+      <div class="container">
+        <div class="hero-content">
+          <span class="eyebrow">A Smarter Digital Experience</span>
+
+          <h1>
+            Your Digital World.
+            <span>All in One Place.</span>
+          </h1>
+
+          <p class="hero-description">
+            From staying connected with affordable data and airtime
+            to managing cable TV payments and discovering social media
+            services, TeleHub is being built to make your digital
+            life simpler and more convenient.
+          </p>
+
+          <div class="hero-actions">
+            <a class="button" href="#services">Discover Our Services</a>
+            <a class="button button-outline" href="#why-us">Why Choose TeleHub</a>
+          </div>
+
+          <p class="hero-note">
+            Designed for convenience. Built around your everyday digital needs.
+          </p>
+        </div>
+
+        <div class="hero-highlights">
+          <div class="highlight">
+            <strong>One Platform</strong>
+            <span>Multiple digital services</span>
+          </div>
+
+          <div class="highlight">
+            <strong>Simple Experience</strong>
+            <span>Clear and easy navigation</span>
+          </div>
+
+          <div class="highlight">
+            <strong>Customer Focused</strong>
+            <span>Designed around your needs</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="container intro-grid">
+        <div class="intro-copy">
+          <span class="eyebrow">About TeleHub</span>
+
+          <h2>
+            Digital Services Made
+            <span class="accent">Easier for You.</span>
+          </h2>
+
+          <p>
+            TeleHub is a Nigerian digital services platform designed
+            to bring essential digital services together in one place.
+            We understand that people need convenient ways to stay
+            connected, manage subscriptions and build their online presence.
+          </p>
+
+          <p>
+            Instead of making your digital life more complicated,
+            our goal is to provide a straightforward experience that
+            helps you find the service you need and understand each
+            step of the process.
+          </p>
+
+          <p>
+            Whether you need mobile data, airtime, cable TV
+            subscriptions or social media services, TeleHub is being
+            developed with simplicity and convenience in mind.
+          </p>
+        </div>
+
+        <div class="intro-panel">
+          <h3>Our Commitment to Customers</h3>
+
+          <p>
+            We want every customer to have a clear, convenient and
+            understandable experience when using TeleHub.
+          </p>
+
+          <ul class="intro-list">
+            <li>
+              <span class="check" aria-hidden="true">1</span>
+              <span>Easy-to-understand service options and instructions.</span>
+            </li>
+            <li>
+              <span class="check" aria-hidden="true">2</span>
+              <span>A clean, mobile-friendly platform that is simple to navigate.</span>
+            </li>
+            <li>
+              <span class="check" aria-hidden="true">3</span>
+              <span>Clear payment instructions and order updates as features become available.</span>
+            </li>
+            <li>
+              <span class="check" aria-hidden="true">4</span>
+              <span>A focus on responsible payment verification and customer confidence.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section services-section" id="services">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">What We Are Building</span>
+
+          <h2>Explore Our <span class="accent">Services</span></h2>
+
+          <p>
+            A growing collection of digital services for your everyday
+            needs, designed to be accessible from one convenient platform.
+          </p>
+        </div>
+
+        <div class="services-grid">
+
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true">D</div>
+            <h3>Data Subscriptions</h3>
+            <p>
+              Find a convenient way to manage your mobile internet
+              needs. TeleHub aims to make browsing, learning,
+              working and connecting easier through data subscriptions.
+            </p>
+            <a class="service-link" href="#how-it-works">
+              Learn How It Works <span aria-hidden="true">&rarr;</span>
+            </a>
+          </article>
+
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true">A</div>
+            <h3>Airtime Top-Ups</h3>
+            <p>
+              Keep your mobile line ready for calls and other
+              airtime needs. Our goal is to make airtime purchases
+              clear and convenient for customers.
+            </p>
+            <a class="service-link" href="#how-it-works">
+              Learn How It Works <span aria-hidden="true">&rarr;</span>
+            </a>
+          </article>
+
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true">S</div>
+            <h3>Social Media Services</h3>
+            <p>
+              Explore services intended to support your online
+              presence, content visibility and social media goals.
+              Available options will be clearly described.
+            </p>
+            <a class="service-link" href="#how-it-works">
+              Learn How It Works <span aria-hidden="true">&rarr;</span>
+            </a>
+          </article>
+
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true">C</div>
+            <h3>Cable TV Subscriptions</h3>
+            <p>
+              Manage your entertainment subscription needs through
+              a straightforward experience, with service availability
+              and payment instructions provided when ready.
+            </p>
+            <a class="service-link" href="#how-it-works">
+              Learn How It Works <span aria-hidden="true">&rarr;</span>
+            </a>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="why-us">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">The TeleHub Difference</span>
+
+          <h2>Why Choose <span class="accent">TeleHub?</span></h2>
+
+          <p>
+            We are building TeleHub around the things that matter
+            when choosing a digital services platform.
+          </p>
+        </div>
+
+        <div class="reasons-grid">
+          <article class="reason-card">
+            <div class="reason-number">01 / CONVENIENCE</div>
+            <h3>Multiple Services in One Place</h3>
+            <p>
+              Find several everyday digital service categories
+              through one platform instead of navigating a different
+              interface for every need.
+            </p>
+          </article>
+
+          <article class="reason-card">
+            <div class="reason-number">02 / SIMPLICITY</div>
+            <h3>Easy to Navigate</h3>
+            <p>
+              A clean layout, clear labels and straightforward
+              instructions help customers understand where to go
+              and what to do next.
+            </p>
+          </article>
+
+          <article class="reason-card">
+            <div class="reason-number">03 / TRANSPARENCY</div>
+            <h3>Clear Payment Instructions</h3>
+            <p>
+              Our planned manual transfer process will explain how
+              to pay, submit payment proof and wait for verification
+              before an order is approved.
+            </p>
+          </article>
+
+          <article class="reason-card">
+            <div class="reason-number">04 / ACCESSIBILITY</div>
+            <h3>Designed for Mobile</h3>
+            <p>
+              TeleHub is designed to work comfortably on phone
+              screens, making it easier to access the platform
+              wherever you browse.
+            </p>
+          </article>
+
+          <article class="reason-card">
+            <div class="reason-number">05 / CLARITY</div>
+            <h3>Understand Your Orders</h3>
+            <p>
+              As customer accounts and order tracking are
+              implemented, the aim is to help customers follow
+              their payment and order progress more easily.
+            </p>
+          </article>
+
+          <article class="reason-card">
+            <div class="reason-number">06 / IMPROVEMENT</div>
+            <h3>Built to Grow</h3>
+            <p>
+              TeleHub is being developed with room for additional
+              services and improvements as customer needs and
+              available providers grow.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section how-section" id="how-it-works">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">A Straightforward Process</span>
+
+          <h2>How TeleHub <span class="accent">Will Work</span></h2>
+
+          <p>
+            Our planned customer journey is designed to keep each
+            step clear, from selecting a service to confirming an order.
+          </p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <div class="step-number">1</div>
+            <h3>Choose What You Need</h3>
+            <p>
+              Select a service category and review the available
+              options, price and order details before proceeding.
+            </p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-number">2</div>
+            <h3>Follow the Payment Instructions</h3>
+            <p>
+              When manual bank transfer is available, follow the
+              displayed instructions and enter the requested
+              transaction details.
+            </p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-number">3</div>
+            <h3>Wait for Verification</h3>
+            <p>
+              Submit payment proof when requested. The payment
+              must be verified against the receiving bank account
+              before funds or orders are approved.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="trust-panel">
+          <span class="eyebrow">A Better Customer Experience</span>
+
+          <h2>Your Convenience <span class="accent">Matters.</span></h2>
+
+          <p>
+            We believe digital services should be easy to understand
+            and straightforward to access. TeleHub is being developed
+            to bring everyday digital needs into one organised
+            experience, with clear information and responsible
+            payment handling.
+          </p>
+
+          <a class="button" href="#services">Explore Service Categories</a>
+
+          <span class="trust-note">
+            Service availability depends on successful setup and
+            connection to the relevant providers.
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">Helpful Information</span>
+          <h2>Frequently Asked <span class="accent">Questions</span></h2>
+          <p>Some useful information about the TeleHub platform.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>What is TeleHub?</summary>
+            <div class="faq-answer">
+              TeleHub is a Nigerian digital services platform being
+              developed to bring data subscriptions, airtime top-ups,
+              social media services and cable TV subscriptions
+              together in one convenient place.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>How will I pay for services?</summary>
+            <div class="faq-answer">
+              The initial plan is to support manual bank transfers.
+              Customers will follow the displayed instructions and,
+              where required, submit payment proof. Payments must
+              be verified before an order is approved.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Will uploading a receipt complete my order?</summary>
+            <div class="faq-answer">
+              No. A receipt or screenshot alone does not prove that
+              funds arrived. The payment must be checked against the
+              receiving account before the order or wallet balance
+              is approved.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Can I use TeleHub on my phone?</summary>
+            <div class="faq-answer">
+              The website is designed to adapt to phone, tablet and
+              computer screens. Some features will become available
+              after the account and service systems are connected.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Are all services available right now?</summary>
+            <div class="faq-answer">
+              Not yet. This homepage introduces the planned service
+              categories. Actual purchases will require working
+              customer accounts, service providers and order
+              processing before they can be offered.
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="final-cta">
+      <div class="container">
+        <h2>Make Your Digital Life <span class="accent">Simpler.</span></h2>
+
+        <p>
+          Discover a more organised way to access everyday digital services.
+        </p>
+
+        <a class="button" href="#services">Explore TeleHub</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-about">
+          <a class="logo" href="#home">Tele<span>Hub</span></a>
+          <p>
+            Your digital services destination in Nigeria.
+            Built around convenience, clarity and a better
+            customer experience.
+          </p>
+        </div>
+
+        <div class="footer-column">
+          <h3>Explore</h3>
+          <a href="#services">Our Services</a>
+          <a href="#why-us">Why Choose TeleHub</a>
+          <a href="#about">About Us</a>
+          <a href="#how-it-works">How It Works</a>
+        </div>
+
+        <div class="footer-column">
+          <h3>Information</h3>
+          <a href="#faq">Frequently Asked Questions</a>
+          <a href="#payment-information">Payment Information</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; <span id="year">2026</span> TeleHub. All rights reserved.</p>
+        <p>Connect More. Do More.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent =
+      new Date().getFullYear();
+  </script>
+
+</body>
+</html>
