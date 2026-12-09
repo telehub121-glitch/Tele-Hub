@@ -29,8 +29,9 @@
       padding: 25px 16px;
       display: grid;
       place-items: center;
-      background:
-        radial-gradient(ellipse at top, #38215d 0%, var(--bg) 65%);
+      background: radial-gradient(
+        ellipse at top, #38215d 0%, var(--bg) 65%
+      );
       color: #fff;
       font-family: Arial, Helvetica, sans-serif;
       line-height: 1.6;
@@ -201,7 +202,12 @@
       <p>Join TeleHub and manage your digital services in one place.</p>
     </div>
 
-    <div id="message" class="message" role="status" aria-live="polite"></div>
+    <div
+      id="message"
+      class="message"
+      role="status"
+      aria-live="polite"
+    ></div>
 
     <form id="signup-form">
       <div class="field">
@@ -276,48 +282,133 @@
     <a class="back-link" href="index.html">Back to homepage</a>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script>
+    const SUPABASE_URL =
+      "https://klgsiayrnvsdssyzghaw.supabase.co";
+
+    // Use your Supabase publishable key, never a secret key.
+    const SUPABASE_PUBLISHABLE_KEY =
+      "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
+
     const form = document.getElementById("signup-form");
     const message = document.getElementById("message");
     const submitButton = document.getElementById("submit-button");
 
-    form.addEventListener("submit", function (event) {
+    function showMessage(text, type) {
+      message.textContent = text;
+      message.className = "message " + type;
+    }
+
+    form.addEventListener("submit", async function (event) {
       event.preventDefault();
 
-      const name = document.getElementById("full-name").value.trim();
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
+      const name =
+        document.getElementById("full-name").value.trim();
+      const email =
+        document.getElementById("email").value.trim();
+      const password =
+        document.getElementById("password").value;
       const confirmPassword =
         document.getElementById("confirm-password").value;
 
       message.className = "message";
       message.textContent = "";
 
+      if (
+        SUPABASE_PUBLISHABLE_KEY ===
+        "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np"
+      ) {
+        showMessage(
+          "Setup needed: add your Supabase publishable key.",
+          "error"
+        );
+        return;
+      }
+
       if (!name || !email) {
-        showMessage("Please enter your name and email address.", "error");
+        showMessage(
+          "Please enter your name and email address.",
+          "error"
+        );
         return;
       }
 
       if (password.length < 8) {
-        showMessage("Your password must contain at least 8 characters.", "error");
+        showMessage(
+          "Your password must contain at least 8 characters.",
+          "error"
+        );
         return;
       }
 
       if (password !== confirmPassword) {
-        showMessage("The passwords do not match. Please check them.", "error");
+        showMessage(
+          "The passwords do not match.",
+          "error"
+        );
         return;
       }
 
-      showMessage(
-        "Your details are valid. Account creation will be enabled when Supabase is connected. Please do not enter real account details until that connection is ready.",
-        "success"
-      );
-    });
+      if (!window.supabase) {
+        showMessage(
+          "The signup service could not load. Check your internet connection and try again.",
+          "error"
+        );
+        return;
+      }
 
-    function showMessage(text, type) {
-      message.textContent = text;
-      message.className = "message " + type;
-    }
+      submitButton.disabled = true;
+      submitButton.textContent = "Creating account...";
+
+      try {
+        const client = window.supabase.createClient(
+          SUPABASE_URL,
+          SUPABASE_PUBLISHABLE_KEY
+        );
+
+        const { data, error } = await client.auth.signUp({
+          email: email,
+          password: password,
+          options: {
+            data: {
+              full_name: name
+            },
+            emailRedirectTo:
+              window.location.origin + "/dashboard.html"
+          }
+        });
+
+        if (error) {
+          showMessage(error.message, "error");
+          return;
+        }
+
+        if (data.session) {
+          showMessage(
+            "Account created successfully! Opening your dashboard...",
+            "success"
+          );
+
+          window.location.replace("dashboard.html");
+          return;
+        }
+
+        showMessage(
+          "Signup received. Check your email for a confirmation link if required. Sign in after completing any required verification.",
+          "success"
+        );
+      } catch (error) {
+        showMessage(
+          "Unable to connect to Supabase. Please try again.",
+          "error"
+        );
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Create Account";
+      }
+    });
   </script>
 </body>
 </html>
