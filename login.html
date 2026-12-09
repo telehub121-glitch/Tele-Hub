@@ -120,6 +120,11 @@
       cursor: pointer;
     }
 
+    .button:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
     .message {
       display: none;
       margin-bottom: 16px;
@@ -134,6 +139,20 @@
       color: #e5d6ff;
       background: #302044;
       border: 1px solid #67429a;
+    }
+
+    .message.error {
+      display: block;
+      color: #ffd0d0;
+      background: #481e2c;
+      border: 1px solid #7a3043;
+    }
+
+    .message.success {
+      display: block;
+      color: #d2ffe4;
+      background: #173b2b;
+      border: 1px solid #286b48;
     }
 
     .links {
@@ -193,11 +212,15 @@
           type="password"
           autocomplete="current-password"
           placeholder="Enter your password"
+          minlength="8"
+          maxlength="72"
           required
         >
       </div>
 
-      <button class="button" type="submit">Log In</button>
+      <button class="button" id="login-button" type="submit">
+        Log In
+      </button>
     </form>
 
     <div class="links">
@@ -207,16 +230,100 @@
     <a class="back" href="index.html">Back to homepage</a>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    const SUPABASE_URL =
+      "https://klgsiayrnvsdssyzghaw.supabase.co";
+
+    // Use the same publishable key as signup.html.
+    const SUPABASE_PUBLISHABLE_KEY =
+      "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
+
     const form = document.getElementById("login-form");
     const message = document.getElementById("message");
+    const loginButton = document.getElementById("login-button");
 
-    form.addEventListener("submit", function (event) {
+    function showMessage(text, type) {
+      message.textContent = text;
+      message.className = "message " + type;
+    }
+
+    form.addEventListener("submit", async function (event) {
       event.preventDefault();
 
-      message.textContent =
-        "Login is not connected yet. We will enable secure login after connecting TeleHub to Supabase. Your details have not been submitted.";
-      message.className = "message info";
+      const email =
+        document.getElementById("email").value.trim();
+      const password =
+        document.getElementById("password").value;
+
+      message.textContent = "";
+      message.className = "message";
+
+      if (
+        SUPABASE_PUBLISHABLE_KEY ===
+        "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np"
+      ) {
+        showMessage(
+          "Setup needed: add your Supabase publishable key.",
+          "error"
+        );
+        return;
+      }
+
+      if (!window.supabase) {
+        showMessage(
+          "The login service could not load. Check your internet connection.",
+          "error"
+        );
+        return;
+      }
+
+      loginButton.disabled = true;
+      loginButton.textContent = "Logging in...";
+
+      try {
+        const client = window.supabase.createClient(
+          SUPABASE_URL,
+          SUPABASE_PUBLISHABLE_KEY
+        );
+
+        const { data, error } =
+          await client.auth.signInWithPassword({
+            email: email,
+            password: password
+          });
+
+        if (error) {
+          showMessage(
+            error.message,
+            "error"
+          );
+          return;
+        }
+
+        if (data.session) {
+          showMessage(
+            "Login successful! Opening your dashboard...",
+            "success"
+          );
+
+          window.location.replace("dashboard.html");
+          return;
+        }
+
+        showMessage(
+          "Login could not be completed. Please try again.",
+          "error"
+        );
+      } catch (error) {
+        showMessage(
+          "Unable to connect to Supabase. Please try again.",
+          "error"
+        );
+      } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = "Log In";
+      }
     });
   </script>
 </body>
