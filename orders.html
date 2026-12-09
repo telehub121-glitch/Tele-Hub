@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#100b1d">
+  <title>My Orders | TeleHub</title>
+
+  <style>
+    :root {
+      --bg: #0b0912;
+      --panel: #171322;
+      --purple: #9b5cff;
+      --silver: #d5d0e1;
+      --muted: #a59bb7;
+      --border: #332744;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 22px 16px 100px;
+      background: var(--bg);
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      max-width: 650px;
+      margin: auto;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .back {
+      display: inline-block;
+      color: var(--silver);
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      color: var(--purple);
+      font-weight: bold;
+      font-size: 13px;
+      letter-spacing: 3px;
+    }
+
+    h1 {
+      margin: 10px 0;
+      font-size: 30px;
+    }
+
+    .intro {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin: 22px 0;
+      padding-bottom: 5px;
+    }
+
+    .filter {
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 10px 15px;
+      background: var(--panel);
+      color: var(--silver);
+      white-space: nowrap;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .filter.active {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: white;
+    }
+
+    .order {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 17px;
+      margin-bottom: 14px;
+    }
+
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .order-title {
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .order-id {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 7px;
+      overflow-wrap: anywhere;
+    }
+
+    .status {
+      display: inline-block;
+      border-radius: 20px;
+      padding: 6px 10px;
+      background: #302344;
+      color: #d8bdff;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .details {
+      border-top: 1px solid var(--border);
+      margin-top: 15px;
+      padding-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .muted { color: var(--muted); }
+
+    .empty {
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--panel);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+    }
+
+    .empty-icon {
+      font-size: 35px;
+      margin-bottom: 12px;
+    }
+
+    .empty p {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .primary {
+      display: inline-block;
+      margin-top: 12px;
+      background: var(--purple);
+      padding: 13px 18px;
+      border-radius: 10px;
+      font-weight: bold;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-around;
+      gap: 5px;
+      padding: 13px 8px calc(13px + env(safe-area-inset-bottom));
+      background: #151020;
+      border-top: 1px solid var(--border);
+    }
+
+    .bottom-nav a {
+      color: var(--muted);
+      text-align: center;
+      font-size: 11px;
+      padding: 5px;
+    }
+
+    .bottom-nav a.active { color: #c5a0ff; }
+
+    .bottom-nav span {
+      display: block;
+      font-size: 19px;
+      margin-bottom: 4px;
+    }
+
+    @media (max-width: 380px) {
+      .order-top { flex-direction: column; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <a class="back" href="dashboard.html">← Back to dashboard</a>
+
+    <div class="brand">TELEHUB</div>
+    <h1>My Orders</h1>
+    <p class="intro">
+      Track your data, airtime, social boosting and bill-payment orders
+      in one place.
+    </p>
+
+    <div class="filters" aria-label="Filter orders">
+      <button class="filter active" data-filter="all">All orders</button>
+      <button class="filter" data-filter="pending">Pending</button>
+      <button class="filter" data-filter="processing">Processing</button>
+      <button class="filter" data-filter="completed">Completed</button>
+      <button class="filter" data-filter="failed">Failed</button>
+    </div>
+
+    <section id="ordersList">
+      <div class="empty">
+        <div class="empty-icon">📦</div>
+        <h2>No orders yet</h2>
+        <p>
+          When you purchase a service, your orders will appear here.
+          You can check their status and details from this page.
+        </p>
+        <a class="primary" href="dashboard.html">Explore services</a>
+      </div>
+    </section>
+
+    <p class="muted" style="font-size:12px;line-height:1.6">
+      Demo page: orders are not yet connected to Supabase or a service
+      provider. Real order history will appear after backend integration.
+    </p>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <a href="dashboard.html">
+      <span>⌂</span>Home
+    </a>
+    <a href="orders.html" class="active">
+      <span>▤</span>Orders
+    </a>
+    <a href="history.html">
+      <span>↻</span>Transactions
+    </a>
+    <a href="profile.html">
+      <span>♙</span>Profile
+    </a>
+  </nav>
+
+  <script>
+    /*
+      DEMO ONLY:
+      The order list is empty until Supabase is connected.
+      Never treat browser-side order data as proof of payment.
+    */
+
+    const filterButtons = document.querySelectorAll(".filter");
+
+    filterButtons.forEach(function(button) {
+      button.addEventListener("click", function() {
+        filterButtons.forEach(function(item) {
+          item.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        // Real order filtering will be added with the database.
+        const list = document.getElementById("ordersList");
+        list.innerHTML = `
+          <div class="empty">
+            <div class="empty-icon">📦</div>
+            <h2>No ${button.dataset.filter === "all"
+              ? ""
+              : button.dataset.filter + " "}orders to display</h2>
+            <p>
+              Your verified order history will appear here once
+              TeleHub is connected to its database.
+            </p>
+            <a class="primary" href="dashboard.html">Explore services</a>
+          </div>
+        `;
+      });
+    });
+  </script>
+</body>
+</html>
