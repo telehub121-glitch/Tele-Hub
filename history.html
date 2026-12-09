@@ -1,0 +1,353 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#100b1d">
+  <title>Transaction History | TeleHub</title>
+
+  <style>
+    :root {
+      --bg: #0b0912;
+      --panel: #171322;
+      --purple: #9b5cff;
+      --silver: #d5d0e1;
+      --muted: #a59bb7;
+      --border: #332744;
+      --green: #78e2b0;
+      --red: #ff9baf;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 22px 16px 100px;
+      background: var(--bg);
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      max-width: 650px;
+      margin: auto;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .back {
+      display: inline-block;
+      color: var(--silver);
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      color: var(--purple);
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 3px;
+    }
+
+    h1 {
+      margin: 10px 0;
+      font-size: 29px;
+    }
+
+    .intro {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .summary {
+      margin-top: 22px;
+      padding: 20px;
+      background: linear-gradient(135deg, #241438, #171322);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+    }
+
+    .summary-label {
+      color: var(--silver);
+      font-size: 13px;
+    }
+
+    .summary-amount {
+      font-size: 29px;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    .summary-note {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .section-heading {
+      margin: 28px 0 14px;
+      font-size: 18px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 5px;
+    }
+
+    .filter {
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 10px 15px;
+      background: var(--panel);
+      color: var(--silver);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .filter.active {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #fff;
+    }
+
+    .transaction {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-top: 12px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: 15px;
+    }
+
+    .transaction-icon {
+      width: 43px;
+      height: 43px;
+      flex-shrink: 0;
+      border-radius: 13px;
+      background: #2a1c3b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #d6b9ff;
+      font-size: 21px;
+    }
+
+    .transaction-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .transaction-title {
+      font-size: 14px;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+
+    .transaction-date {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .transaction-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .amount {
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .credit { color: var(--green); }
+    .debit { color: var(--silver); }
+
+    .status {
+      display: inline-block;
+      margin-top: 7px;
+      padding: 5px 8px;
+      border-radius: 20px;
+      background: #302344;
+      color: #d8bdff;
+      font-size: 10px;
+    }
+
+    .empty {
+      margin-top: 15px;
+      padding: 34px 18px;
+      text-align: center;
+      background: var(--panel);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+    }
+
+    .empty-icon {
+      font-size: 35px;
+      margin-bottom: 10px;
+    }
+
+    .empty p {
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 13px;
+    }
+
+    .primary {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 13px 18px;
+      border-radius: 10px;
+      background: var(--purple);
+      color: white;
+      font-weight: bold;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+      margin-top: 20px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-around;
+      gap: 5px;
+      padding: 13px 8px calc(13px + env(safe-area-inset-bottom));
+      background: #151020;
+      border-top: 1px solid var(--border);
+    }
+
+    .bottom-nav a {
+      color: var(--muted);
+      text-align: center;
+      font-size: 11px;
+      padding: 5px;
+    }
+
+    .bottom-nav a.active { color: #c5a0ff; }
+
+    .bottom-nav span {
+      display: block;
+      font-size: 19px;
+      margin-bottom: 4px;
+    }
+
+    @media (max-width: 380px) {
+      .transaction { gap: 9px; padding: 12px; }
+      .transaction-icon { width: 36px; height: 36px; }
+      .amount { font-size: 12px; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <a class="back" href="dashboard.html">← Back to dashboard</a>
+
+    <div class="brand">TELEHUB</div>
+    <h1>Transaction History</h1>
+    <p class="intro">
+      Review your wallet funding, service purchases, and transaction statuses.
+    </p>
+
+    <section class="summary">
+      <div class="summary-label">Total successful transactions</div>
+      <div class="summary-amount" id="transactionCount">0</div>
+      <div class="summary-note">
+        Your confirmed transactions will appear here.
+      </div>
+    </section>
+
+    <h2 class="section-heading">Recent activity</h2>
+
+    <div class="filters" aria-label="Filter transactions">
+      <button class="filter active" data-filter="all">All</button>
+      <button class="filter" data-filter="funding">Wallet funding</button>
+      <button class="filter" data-filter="purchase">Purchases</button>
+    </div>
+
+    <section id="transactionList">
+      <div class="empty">
+        <div class="empty-icon">↻</div>
+        <h2>No transactions yet</h2>
+        <p>
+          Your verified wallet deposits and service purchases will
+          appear here after the database is connected.
+        </p>
+        <a class="primary" href="fund.html">Fund wallet</a>
+      </div>
+    </section>
+
+    <p class="note">
+      Demo page: transaction records and totals are not connected to
+      Supabase yet. Only verified payments should be recorded as wallet
+      credits.
+    </p>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <a href="dashboard.html">
+      <span>⌂</span>Home
+    </a>
+    <a href="orders.html">
+      <span>▤</span>Orders
+    </a>
+    <a href="history.html" class="active">
+      <span>↻</span>Transactions
+    </a>
+    <a href="profile.html">
+      <span>♙</span>Profile
+    </a>
+  </nav>
+
+  <script>
+    /*
+      DEMO ONLY:
+      Real transaction records must be retrieved from Supabase
+      after authentication and protected by database access policies.
+    */
+
+    const buttons = document.querySelectorAll(".filter");
+
+    buttons.forEach(function(button) {
+      button.addEventListener("click", function() {
+        buttons.forEach(function(item) {
+          item.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        const type = button.dataset.filter;
+        const heading = type === "all"
+          ? "No transactions yet"
+          : type === "funding"
+            ? "No wallet funding yet"
+            : "No purchases yet";
+
+        const list = document.getElementById("transactionList");
+
+        list.innerHTML = `
+          <div class="empty">
+            <div class="empty-icon">↻</div>
+            <h2>${heading}</h2>
+            <p>
+              Verified transaction records will appear here once
+              TeleHub is connected to Supabase.
+            </p>
+            <a class="primary" href="fund.html">Fund wallet</a>
+          </div>
+        `;
+      });
+    });
+  </script>
+</body>
+</html>
