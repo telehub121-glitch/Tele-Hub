@@ -1,0 +1,292 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#100b1d">
+  <title>Fund Wallet | TeleHub</title>
+
+  <style>
+    :root {
+      --bg: #0b0912;
+      --panel: #171322;
+      --purple: #9b5cff;
+      --silver: #d5d0e1;
+      --muted: #a59bb7;
+      --border: #332744;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 22px 16px 40px;
+      background: var(--bg);
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: auto;
+    }
+
+    .back {
+      display: inline-block;
+      color: var(--silver);
+      text-decoration: none;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      color: var(--purple);
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 3px;
+    }
+
+    h1 {
+      margin: 10px 0;
+      font-size: 30px;
+    }
+
+    .intro {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .card {
+      margin-top: 22px;
+      padding: 20px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+    }
+
+    h2 {
+      font-size: 18px;
+      margin-top: 0;
+    }
+
+    .notice {
+      padding: 13px;
+      border-radius: 10px;
+      background: #251b37;
+      color: #e2d5ff;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 16px 0;
+    }
+
+    label {
+      display: block;
+      margin: 17px 0 8px;
+      color: var(--silver);
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      color: #fff;
+      background: #0e0b16;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--purple);
+    }
+
+    .bank-value {
+      color: var(--silver);
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 15px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--purple);
+      color: white;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    button:active {
+      opacity: 0.85;
+    }
+
+    .secondary {
+      display: block;
+      text-align: center;
+      margin-top: 18px;
+      color: var(--silver);
+      text-decoration: none;
+    }
+
+    #message {
+      margin-top: 14px;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+
+    <a class="back" href="dashboard.html">
+      ← Back to dashboard
+    </a>
+
+    <div class="brand">TELEHUB</div>
+
+    <h1>Fund your wallet</h1>
+
+    <p class="intro">
+      Fund your TeleHub wallet by bank transfer. After transferring,
+      enter your payment amount and Transaction ID for administrator review.
+    </p>
+
+    <section class="card">
+      <h2>Bank transfer details</h2>
+
+      <p class="bank-value">
+        <strong>Bank:</strong>
+        <span id="bankName">Not configured yet</span>
+        <br>
+
+        <strong>Account name:</strong>
+        <span id="accountName">Not configured yet</span>
+        <br>
+
+        <strong>Account number:</strong>
+        <span id="accountNumber">Not configured yet</span>
+      </p>
+
+      <div class="notice">
+        Only transfer to bank details officially confirmed by the
+        TeleHub administrator. Do not transfer money while these
+        details are unconfigured.
+      </div>
+
+      <p class="small">
+        These bank details are placeholders. The administrator must
+        configure the correct payment account before customers can use it.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Submit payment proof</h2>
+
+      <form id="fundForm">
+
+        <label for="amount">Amount transferred (₦)</label>
+
+        <input
+          id="amount"
+          name="amount"
+          type="number"
+          min="100"
+          step="1"
+          placeholder="e.g. 2000"
+          required
+        >
+
+        <label for="transactionId">Transaction ID</label>
+
+        <input
+          id="transactionId"
+          name="transactionId"
+          type="text"
+          maxlength="150"
+          placeholder="Enter your bank transaction ID"
+          autocomplete="off"
+          required
+        >
+
+        <div class="notice">
+          Your payment will remain pending until an administrator
+          verifies that the money has arrived. Submitting this form
+          will not automatically credit your wallet.
+        </div>
+
+        <button type="submit">
+          Submit for review
+        </button>
+
+        <div id="message" role="status" aria-live="polite"></div>
+
+      </form>
+    </section>
+
+    <a class="secondary" href="history.html">
+      View transaction history →
+    </a>
+
+  </main>
+
+  <script>
+    /*
+      DEMO ONLY
+
+      This page currently does not save payment submissions to a database.
+      Supabase integration and server-side verification are required before
+      accepting real payment submissions or crediting customer wallets.
+    */
+
+    const fundForm = document.getElementById("fundForm");
+    const message = document.getElementById("message");
+
+    fundForm.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const amount = Number(
+        document.getElementById("amount").value
+      );
+
+      const transactionId = document
+        .getElementById("transactionId")
+        .value
+        .trim();
+
+      if (!Number.isFinite(amount) || amount < 100) {
+        message.textContent =
+          "Please enter a valid amount of at least ₦100.";
+
+        message.style.color = "#ffb4b4";
+        return;
+      }
+
+      if (!transactionId) {
+        message.textContent =
+          "Please enter your Transaction ID.";
+
+        message.style.color = "#ffb4b4";
+        return;
+      }
+
+      message.textContent =
+        "Demo only: your payment details have not been saved or submitted. Supabase must be connected before payment requests can be processed.";
+
+      message.style.color = "#e2d5ff";
+    });
+  </script>
+</body>
+</html>
