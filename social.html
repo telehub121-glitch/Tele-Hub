@@ -3,577 +3,216 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0712">
-  <title>Social Media Services | TeleHub</title>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Social Boosting | TeleHub</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0b0712;
-      --card: #171020;
-      --purple: #a855f7;
-      --light: #c084fc;
-      --silver: #e4e0eb;
-      --muted: #a69bb5;
-      --border: rgba(192,132,252,.2);
+      --purple: #9b5cff;
+      --bg: #09090f;
+      --panel: #15151f;
+      --silver: #d8d8e4;
+      --muted: #a4a4b5;
+      --border: #343044;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; }
     body {
-      min-height: 100vh;
-      padding: 22px 16px 40px;
-      color: var(--silver);
-      background:
-        radial-gradient(ellipse at top, #382052 0%, transparent 45%),
-        var(--bg);
-      font-family: Arial, Helvetica, sans-serif;
+      margin: 0; padding: 22px 15px 40px;
+      background: radial-gradient(ellipse at top, #211337, var(--bg) 58%);
+      color: white; font-family: Arial, sans-serif;
     }
-
-    a {
-      color: inherit;
-      text-decoration: none;
+    .wrap { max-width: 560px; margin: auto; }
+    .brand { color: var(--purple); font-weight: 800; letter-spacing: 3px; }
+    h1 { margin-bottom: 8px; font-size: 30px; }
+    p { color: var(--muted); line-height: 1.5; }
+    .panel {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 20px; margin-top: 20px;
     }
-
-    button, input, select {
-      font: inherit;
-    }
-
-    .container {
-      max-width: 560px;
-      margin: auto;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-      margin-bottom: 28px;
-    }
-
-    .back {
-      display: grid;
-      place-items: center;
-      width: 42px;
-      height: 42px;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      background: var(--card);
-      color: var(--light);
-      font-size: 24px;
-    }
-
-    .brand {
-      font-size: 20px;
-      font-weight: 800;
-    }
-
-    .brand span {
-      color: var(--light);
-    }
-
-    .eyebrow {
-      margin-bottom: 9px;
-      color: var(--light);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      margin-bottom: 9px;
-      color: white;
-      font-size: 29px;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.7;
-    }
-
-    .heading {
-      margin-bottom: 24px;
-    }
-
-    .notice {
-      margin-bottom: 22px;
-      padding: 13px 15px;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      background: rgba(168,85,247,.08);
-      color: #d8c6e9;
-      font-size: 12px;
-      line-height: 1.7;
-    }
-
-    .platform-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0,1fr));
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-
-    .platform-card {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      padding: 15px 12px;
-      min-height: 76px;
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      background: linear-gradient(145deg, #21162f, #120c1b);
-    }
-
-    .platform-icon {
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      width: 39px;
-      height: 39px;
-      border-radius: 12px;
-      border: 1px solid rgba(192,132,252,.24);
-      background: rgba(168,85,247,.12);
-      color: #e9d5ff;
-    }
-
-    .platform-icon svg {
-      width: 22px;
-      height: 22px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.7;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .platform-card strong {
-      display: block;
-      color: #f3edf9;
-      font-size: 12px;
-      margin-bottom: 5px;
-    }
-
-    .platform-card small {
-      color: var(--muted);
-      font-size: 10px;
-      line-height: 1.4;
-    }
-
-    .form-card {
-      padding: 21px;
-      border: 1px solid var(--border);
-      border-radius: 21px;
-      background: rgba(23,16,32,.96);
-      box-shadow: 0 15px 45px rgba(0,0,0,.2);
-    }
-
-    .form-title {
-      margin-bottom: 7px;
-      color: white;
-      font-size: 18px;
-    }
-
-    .form-description {
-      margin-bottom: 23px;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.7;
-    }
-
-    .field {
-      margin-bottom: 20px;
-    }
-
-    label {
-      display: block;
-      margin-bottom: 9px;
-      color: #eee7f5;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
+    label { display: block; margin: 17px 0 8px; color: var(--silver); font-size: 14px; }
     input, select {
-      width: 100%;
-      min-height: 49px;
-      padding: 13px 14px;
-      outline: none;
-      border: 1px solid rgba(192,132,252,.22);
-      border-radius: 12px;
-      background: #100b18;
-      color: white;
-      font-size: 14px;
+      width: 100%; padding: 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: #0c0c13;
+      color: white; font-size: 16px;
     }
-
-    input::placeholder {
-      color: #786b86;
-    }
-
-    input:focus, select:focus {
-      border-color: var(--purple);
-      box-shadow: 0 0 0 3px rgba(168,85,247,.12);
-    }
-
-    .hint {
-      display: block;
-      margin-top: 7px;
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.6;
-    }
-
-    .summary {
-      margin: 5px 0 20px;
-      padding: 17px;
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      background: linear-gradient(135deg, #251536, #151020);
-    }
-
-    .summary-title {
-      margin-bottom: 15px;
-      color: white;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .summary-row {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: 12px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .summary-row strong {
-      max-width: 60%;
-      color: var(--silver);
-      text-align: right;
-      overflow-wrap: anywhere;
-    }
-
-    .summary-row.total {
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      color: #eee7f5;
-      font-weight: 700;
-    }
-
-    .summary-row.total strong {
-      color: var(--light);
-      font-size: 20px;
-    }
-
-    .submit-button {
-      width: 100%;
-      min-height: 51px;
-      padding: 14px;
-      border: 0;
-      border-radius: 13px;
-      background: linear-gradient(100deg, #9333ea, #a855f7);
-      color: white;
-      font-size: 14px;
-      font-weight: 800;
+    button, .link {
+      display: block; width: 100%; padding: 14px; margin-top: 18px;
+      border: 0; border-radius: 10px; text-align: center;
+      font-weight: bold; font-size: 15px; text-decoration: none;
       cursor: pointer;
     }
-
-    .message {
-      display: none;
-      margin-top: 15px;
-      padding: 13px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #21162e;
-      color: #e9d5ff;
-      font-size: 13px;
-      line-height: 1.7;
-    }
-
-    .message.show {
-      display: block;
-    }
-
-    .security-note {
-      margin-top: 16px;
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.7;
-      text-align: center;
-    }
-
-    .footer {
-      margin-top: 24px;
-      color: #83758f;
-      font-size: 11px;
-      text-align: center;
-    }
-
-    @media (max-width: 360px) {
-      .form-card {
-        padding: 16px;
-      }
-
-      .platform-grid {
-        gap: 8px;
-      }
-
-      .platform-card {
-        gap: 8px;
-        padding: 12px 9px;
-      }
-
-      .platform-icon {
-        width: 34px;
-        height: 34px;
-      }
-    }
+    button { background: var(--purple); color: #fff; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .link { background: #262132; color: var(--silver); }
+    .notice { font-size: 13px; }
+    #message { overflow-wrap: anywhere; }
+    .success { color: #8ff0b3; }
+    .error { color: #ff9999; }
   </style>
 </head>
-
 <body>
-  <main class="container">
+<div class="wrap">
+  <div class="brand">TELEHUB</div>
+  <h1>Social Boosting</h1>
+  <p>Submit a social media promotion request and monitor its status through your orders.</p>
 
-    <header class="topbar">
-      <a class="back" href="dashboard.html" aria-label="Back to dashboard">‹</a>
-      <a class="brand" href="index.html">Tele<span>Hub</span></a>
-    </header>
+  <div class="panel">
+    <form id="socialForm">
+      <label for="platform">Social platform</label>
+      <select id="platform" required>
+        <option value="">Choose platform</option>
+        <option>TikTok</option>
+        <option>Instagram</option>
+        <option>YouTube</option>
+        <option>Facebook</option>
+      </select>
 
-    <section class="heading">
-      <div class="eyebrow">Grow your presence</div>
-      <h1>Social Media</h1>
-      <p class="subtitle">
-        Explore social media services from one convenient place.
-      </p>
-    </section>
+      <label for="service">Promotion service</label>
+      <select id="service" required>
+        <option value="">Choose service</option>
+        <option>Followers</option>
+        <option>Likes</option>
+        <option>Views</option>
+        <option>Comments</option>
+        <option>Shares</option>
+      </select>
 
-    <div class="notice">
-      <strong>Demo mode:</strong> No social media service provider is connected
-      yet. Prices shown here are examples, and submitting this form will not
-      place a real order.
-    </div>
+      <label for="targetLink">Public profile or post URL</label>
+      <input id="targetLink" type="url" maxlength="500"
+        placeholder="https://..." required>
 
-    <section class="platform-grid" aria-label="Available platforms">
+      <label for="quantity">Quantity requested</label>
+      <input id="quantity" type="number" min="1" max="1000000"
+        step="1" placeholder="Enter quantity" required>
 
-      <div class="platform-card">
-        <div class="platform-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <rect x="5" y="2.5" width="14" height="19" rx="4"/>
-            <circle cx="12" cy="11" r="3.5"/>
-            <path d="M16.8 6.8h.01M9 18h6"/>
-          </svg>
-        </div>
-        <div>
-          <strong>Instagram</strong>
-          <small>Social engagement</small>
-        </div>
-      </div>
+      <label for="amount">Agreed order amount (₦)</label>
+      <input id="amount" type="number" min="50" max="500000"
+        step="1" placeholder="Enter the agreed price" required>
 
-      <div class="platform-card">
-        <div class="platform-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <path d="M14 3v12.5a4 4 0 1 1-4-4"/>
-            <path d="M14 3c1 3 3 4.5 6 5"/>
-          </svg>
-        </div>
-        <div>
-          <strong>TikTok</strong>
-          <small>Video engagement</small>
-        </div>
-      </div>
-
-      <div class="platform-card">
-        <div class="platform-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <rect x="3" y="5" width="18" height="14" rx="4"/>
-            <path d="m10 9 5 3-5 3z"/>
-          </svg>
-        </div>
-        <div>
-          <strong>YouTube</strong>
-          <small>Video services</small>
-        </div>
-      </div>
-
-      <div class="platform-card">
-        <div class="platform-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5Z"/>
-            <path d="M8.5 9c.7 2.3 2.2 3.8 4.5 4.5"/>
-          </svg>
-        </div>
-        <div>
-          <strong>Other platforms</strong>
-          <small>More services later</small>
-        </div>
-      </div>
-
-    </section>
-
-    <form class="form-card" id="socialForm">
-      <h2 class="form-title">Create an order</h2>
-      <p class="form-description">
-        Select a platform and service, then enter the public profile or post link.
-      </p>
-
-      <div class="field">
-        <label for="platform">Choose platform</label>
-        <select id="platform" required>
-          <option value="">Select a platform</option>
-          <option>Instagram</option>
-          <option>TikTok</option>
-          <option>YouTube</option>
-          <option>Other</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label for="service">Choose service</label>
-        <select id="service" required>
-          <option value="">Select a service</option>
-          <option value="followers">Followers</option>
-          <option value="likes">Likes</option>
-          <option value="views">Views</option>
-          <option value="comments">Comments</option>
-          <option value="shares">Shares</option>
-        </select>
-        <span class="hint">
-          Actual availability will depend on the provider connected to TeleHub.
-        </span>
-      </div>
-
-      <div class="field">
-        <label for="link">Public profile or post URL</label>
-        <input
-          type="url"
-          id="link"
-          placeholder="https://example.com/your-post"
-          autocomplete="url"
-          required
-        >
-        <span class="hint">
-          Use a public link. Never enter your social media password.
-        </span>
-      </div>
-
-      <div class="field">
-        <label for="quantity">Quantity</label>
-        <input
-          type="number"
-          id="quantity"
-          min="10"
-          max="100000"
-          step="10"
-          placeholder="Enter quantity"
-          required
-        >
-        <span class="hint">
-          Demo range: 10 to 100,000. Actual limits depend on the service provider.
-        </span>
-      </div>
-
-      <div class="summary">
-        <div class="summary-title">Order Summary</div>
-
-        <div class="summary-row">
-          <span>Platform</span>
-          <strong id="summaryPlatform">Not selected</strong>
-        </div>
-
-        <div class="summary-row">
-          <span>Service</span>
-          <strong id="summaryService">Not selected</strong>
-        </div>
-
-        <div class="summary-row">
-          <span>Quantity</span>
-          <strong id="summaryQuantity">0</strong>
-        </div>
-
-        <div class="summary-row total">
-          <span>Estimated demo price</span>
-          <strong id="summaryPrice">Not available</strong>
-        </div>
-      </div>
-
-      <button class="submit-button" type="submit">Continue</button>
-
-      <div class="message" id="message" role="status" aria-live="polite"></div>
-
-      <p class="security-note">
-        This form is a prototype. No order will be sent or charged.
-        TeleHub will need a real provider integration and verified payment
-        handling before launch.
-      </p>
+      <p class="notice">Enter a valid public link and confirm the price before submitting. Requests remain pending until reviewed. No promotion is delivered automatically by this page.</p>
+      <button id="submitBtn" type="submit">Submit Boosting Order</button>
     </form>
+    <div id="message" role="status" aria-live="polite"></div>
+    <a class="link" href="orders.html">View My Orders</a>
+    <a class="link" href="dashboard.html">Back to Dashboard</a>
+  </div>
+</div>
 
-    <footer class="footer">
-      © 2026 TeleHub. Connect More. Do More.
-    </footer>
+<script>
+  const SUPABASE_URL = "https://klgsiayrnvsdssyzghaw.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL, SUPABASE_KEY
+  );
 
-  </main>
+  const form = document.getElementById("socialForm");
+  const message = document.getElementById("message");
+  const submitBtn = document.getElementById("submitBtn");
 
-  <script>
-    const form = document.getElementById("socialForm");
-    const platform = document.getElementById("platform");
-    const service = document.getElementById("service");
-    const quantity = document.getElementById("quantity");
-    const message = document.getElementById("message");
+  function showMessage(text, type) {
+    message.className = type || "";
+    message.textContent = text;
+  }
 
-    function updateSummary() {
-      document.getElementById("summaryPlatform").textContent =
-        platform.value || "Not selected";
+  function validPlatformUrl(platform, value) {
+    try {
+      const url = new URL(value);
+      if (url.protocol !== "https:" && url.protocol !== "http:") return false;
 
-      document.getElementById("summaryService").textContent =
-        service.options[service.selectedIndex]?.text || "Not selected";
+      const host = url.hostname.toLowerCase().replace(/^www\./, "");
+      const allowed = {
+        TikTok: ["tiktok.com"],
+        Instagram: ["instagram.com"],
+        YouTube: ["youtube.com", "youtu.be"],
+        Facebook: ["facebook.com", "fb.watch"]
+      };
 
-      document.getElementById("summaryQuantity").textContent =
-        quantity.value || "0";
-
-      // Prices are intentionally not invented before a provider is chosen.
-      document.getElementById("summaryPrice").textContent =
-        "To be confirmed";
+      return allowed[platform].some(domain =>
+        host === domain || host.endsWith("." + domain)
+      );
+    } catch {
+      return false;
     }
+  }
 
-    platform.addEventListener("change", updateSummary);
-    service.addEventListener("change", updateSummary);
-    quantity.addEventListener("input", updateSummary);
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    showMessage("", "");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Submitting...";
 
-    form.addEventListener("submit", event => {
-      event.preventDefault();
+    try {
+      const { data: sessionData, error: sessionError } =
+        await supabaseClient.auth.getSession();
 
-      if (!form.reportValidity()) return;
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
 
-      let url;
-
-      try {
-        url = new URL(document.getElementById("link").value.trim());
-      } catch {
-        message.textContent = "Please enter a valid public URL.";
-        message.classList.add("show");
+      if (!user) {
+        showMessage("Please log in first. Redirecting to login...", "error");
+        setTimeout(() => {
+          window.location.href = "login.html?next=social.html";
+        }, 900);
         return;
       }
 
-      if (url.protocol !== "https:" && url.protocol !== "http:") {
-        message.textContent = "Please enter a valid public web link.";
-        message.classList.add("show");
-        return;
+      const platform = document.getElementById("platform").value;
+      const service = document.getElementById("service").value;
+      const targetLink = document.getElementById("targetLink").value.trim();
+      const quantity = Number(document.getElementById("quantity").value);
+      const amount = Number(document.getElementById("amount").value);
+
+      if (!platform || !service || !validPlatformUrl(platform, targetLink)) {
+        throw new Error("Choose a platform and enter a valid URL for that platform.");
+      }
+      if (!Number.isSafeInteger(quantity) || quantity < 1 ||
+          quantity > 1000000) {
+        throw new Error("Enter a valid quantity between 1 and 1,000,000.");
+      }
+      if (!Number.isFinite(amount) || amount < 50 || amount > 500000) {
+        throw new Error("Enter a valid amount between ₦50 and ₦500,000.");
       }
 
-      message.textContent =
-        "Demo only: your details passed the basic checks, but no order was placed. " +
-        "Connect a social media provider and TeleHub backend before accepting real orders.";
+      const { data, error } = await supabaseClient
+        .from("orders")
+        .insert({
+          user_id: user.id,
+          service_type: "social",
+          service_name: platform + " " + service,
+          customer_details: {
+            platform: platform,
+            promotion_service: service,
+            target_url: targetLink,
+            quantity: quantity
+          },
+          amount: amount,
+          status: "pending"
+        })
+        .select("id")
+        .single();
 
-      message.classList.add("show");
-    });
+      if (error) throw error;
 
-    updateSummary();
-  </script>
+      showMessage(
+        "Boosting request saved! Status: PENDING. Order reference: " +
+        data.id + ". Your promotion has not started yet.",
+        "success"
+      );
+      form.reset();
+      const link = document.createElement("a");
+      link.href = "orders.html";
+      link.className = "link";
+      link.textContent = "Track This Order";
+      message.appendChild(document.createElement("br"));
+      message.appendChild(link);
+    } catch (error) {
+      console.error("Social order error:", error);
+      showMessage(error.message || "Could not submit your order. Please try again.", "error");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Submit Boosting Order";
+    }
+  });
+</script>
 </body>
 </html>
