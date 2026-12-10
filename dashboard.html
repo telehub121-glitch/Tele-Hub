@@ -9,49 +9,37 @@
 
   <style>
     :root {
-      --background: #0b0712;
-      --surface: #151020;
-      --surface-light: #1d152b;
+      --bg: #0b0712;
+      --panel: #151020;
       --purple: #a855f7;
-      --purple-light: #c084fc;
+      --light-purple: #c084fc;
       --silver: #e4e0eb;
       --muted: #a69bb5;
-      --border: rgba(192, 132, 252, 0.17);
+      --border: rgba(192,132,252,.22);
     }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
+      margin: 0;
       min-height: 100vh;
+      padding-bottom: 95px;
       background:
         radial-gradient(ellipse at 50% -15%, #382052 0%, transparent 48%),
-        var(--background);
+        var(--bg);
       color: var(--silver);
       font-family: Arial, Helvetica, sans-serif;
-      padding-bottom: 100px;
     }
 
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    button {
-      font: inherit;
-    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; }
 
     .container {
       width: 100%;
       max-width: 850px;
-      margin: 0 auto;
+      margin: auto;
       padding: 22px 18px;
     }
-
-    /* Header */
 
     .header {
       display: flex;
@@ -65,33 +53,22 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      font-size: 21px;
+      font-weight: 800;
     }
 
     .brand-mark {
-      width: 43px;
-      height: 43px;
       display: grid;
       place-items: center;
+      width: 43px;
+      height: 43px;
       border-radius: 14px;
-      color: white;
       background: linear-gradient(145deg, #a855f7, #54218d);
-      box-shadow: 0 0 24px rgba(168, 85, 247, 0.25);
+      color: white;
     }
 
-    .brand-mark svg {
-      width: 25px;
-      height: 25px;
-    }
-
-    .brand-name {
-      font-size: 21px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-    }
-
-    .brand-name span {
-      color: var(--purple-light);
-    }
+    .brand-mark svg { width: 25px; height: 25px; }
+    .brand-name span { color: var(--light-purple); }
 
     .header-right {
       display: flex;
@@ -99,178 +76,101 @@
       gap: 10px;
     }
 
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      display: inline-block;
-      border-radius: 50%;
-      background: #a78bfa;
-      box-shadow: 0 0 9px #a78bfa;
-      margin-right: 5px;
+    .logout-button {
+      border: 1px solid var(--purple);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #21182e;
+      color: var(--silver);
+      font-size: 12px;
+      font-weight: 700;
     }
 
-    .status {
-      color: #c9bbda;
-      font-size: 12px;
-    }
+    .logout-button:disabled { opacity: .6; }
 
     .profile-avatar {
-      width: 40px;
-      height: 40px;
       display: grid;
       place-items: center;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--border);
       border-radius: 50%;
-      border: 1px solid rgba(192, 132, 252, 0.45);
       background: #211631;
-      color: var(--purple-light);
+      color: var(--light-purple);
     }
 
-    .profile-avatar svg {
-      width: 21px;
-      height: 21px;
-    }
+    .profile-avatar svg { width: 21px; height: 21px; }
 
-    /* Welcome */
-
-    .welcome {
-      margin-bottom: 24px;
-    }
-
+    .welcome { margin-bottom: 24px; }
     .eyebrow {
-      color: var(--purple-light);
+      margin-bottom: 10px;
+      color: var(--light-purple);
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 2px;
       text-transform: uppercase;
-      margin-bottom: 10px;
     }
 
-    .welcome h1 {
-      color: #fff;
+    h1 {
+      margin: 0 0 9px;
+      color: white;
       font-size: clamp(26px, 6vw, 35px);
-      line-height: 1.2;
-      margin-bottom: 9px;
     }
 
-    .welcome p {
+    .welcome p, .section-heading p {
       color: var(--muted);
       font-size: 14px;
       line-height: 1.7;
     }
 
-    /* Wallet */
-
     .wallet {
-      position: relative;
-      overflow: hidden;
-      padding: 24px;
-      border-radius: 22px;
-      border: 1px solid rgba(192, 132, 252, 0.35);
-      background:
-        radial-gradient(circle at 90% 5%, rgba(168, 85, 247, 0.32), transparent 40%),
-        linear-gradient(135deg, #251438, #151020 70%);
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
       margin-bottom: 30px;
+      padding: 24px;
+      border: 1px solid rgba(192,132,252,.35);
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 90% 5%, rgba(168,85,247,.32), transparent 40%),
+        linear-gradient(135deg, #251438, #151020 70%);
     }
 
-    .wallet-top {
+    .wallet-top, .wallet-bottom, .section-heading {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 17px;
     }
 
-    .wallet-label {
-      color: #c8b9d8;
-      font-size: 13px;
-    }
+    .wallet-label { color: #c8b9d8; font-size: 13px; }
 
     .wallet-symbol {
-      width: 40px;
-      height: 40px;
-      display: grid;
-      place-items: center;
-      border-radius: 13px;
-      color: var(--purple-light);
-      background: rgba(192, 132, 252, 0.12);
+      padding: 10px;
       border: 1px solid var(--border);
-    }
-
-    .wallet-symbol svg {
-      width: 22px;
-      height: 22px;
+      border-radius: 13px;
+      color: var(--light-purple);
     }
 
     .balance {
-      color: #fff;
+      margin: 20px 0;
+      color: white;
       font-size: clamp(29px, 7vw, 38px);
       font-weight: 800;
-      letter-spacing: -1px;
-      margin-bottom: 21px;
     }
 
-    .wallet-bottom {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .wallet-note {
-      color: #b8a9c8;
-      font-size: 12px;
-    }
+    .wallet-note { color: #b8a9c8; font-size: 12px; }
 
     .fund-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
       padding: 12px 17px;
-      border: 0;
       border-radius: 12px;
       background: var(--silver);
       color: #21132d;
       font-size: 13px;
       font-weight: 800;
-      white-space: nowrap;
     }
 
-    .fund-button svg {
-      width: 16px;
-      height: 16px;
-    }
-
-    /* Section headings */
-
-    .section-heading {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .section-heading h2 {
-      color: #fff;
-      font-size: 19px;
-    }
-
-    .section-heading p {
-      color: var(--muted);
-      font-size: 12px;
-      margin-top: 5px;
-    }
-
-    .section-link {
-      color: var(--purple-light);
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    /* Service cards */
+    .section-heading { margin-bottom: 16px; }
+    .section-heading h2 { margin: 0; color: white; font-size: 19px; }
+    .section-heading p { margin: 5px 0 0; font-size: 12px; }
+    .section-link { color: var(--light-purple); font-size: 12px; font-weight: 700; }
 
     .services {
       display: grid;
@@ -280,207 +180,91 @@
     }
 
     .service-card {
-      position: relative;
       min-width: 0;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
+      min-height: 165px;
       padding: 19px 16px;
-      min-height: 174px;
-      border-radius: 19px;
       border: 1px solid var(--border);
-      background:
-        linear-gradient(145deg, rgba(35, 25, 49, 0.97), rgba(17, 12, 26, 0.98));
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      border-radius: 19px;
+      background: linear-gradient(145deg, #231931, #110c1a);
+      transition: border-color .2s, transform .2s;
     }
 
-    .service-card::after {
-      content: "";
-      position: absolute;
-      width: 100px;
-      height: 100px;
-      right: -42px;
-      top: -45px;
-      border-radius: 50%;
-      background: rgba(168, 85, 247, 0.09);
-      filter: blur(3px);
-      pointer-events: none;
-    }
-
-    .service-card:active {
-      transform: scale(0.98);
-    }
-
-    .service-card:hover {
-      border-color: rgba(192, 132, 252, 0.55);
-    }
+    .service-card:active { transform: scale(.98); }
+    .service-card:hover { border-color: var(--light-purple); }
 
     .service-icon {
-      position: relative;
-      z-index: 1;
-      width: 54px;
-      height: 54px;
       display: grid;
       place-items: center;
-      margin-bottom: 19px;
-      border-radius: 17px;
+      width: 48px;
+      height: 48px;
+      margin-bottom: 15px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: rgba(168,85,247,.12);
       color: #d8b4fe;
-      background: linear-gradient(
-        145deg,
-        rgba(168, 85, 247, 0.19),
-        rgba(87, 45, 123, 0.13)
-      );
-      border: 1px solid rgba(192, 132, 252, 0.24);
-      box-shadow: inset 0 0 15px rgba(168, 85, 247, 0.05);
+      font-size: 23px;
     }
 
-    .service-icon svg {
-      width: 28px;
-      height: 28px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 1.7;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .service-card h3 {
-      color: #f4f0fa;
-      font-size: 15px;
-      margin-bottom: 7px;
-    }
-
-    .service-card p {
-      color: #a99cb8;
-      font-size: 11px;
-      line-height: 1.6;
-    }
-
-    .service-arrow {
-      position: absolute;
-      right: 15px;
-      bottom: 17px;
-      color: #c084fc;
-      font-size: 18px;
-    }
-
-    /* Recent activity */
+    .service-card h3 { margin: 0 0 7px; color: #f4f0fa; font-size: 15px; }
+    .service-card p { margin: 0; color: #a99cb8; font-size: 11px; line-height: 1.6; }
 
     .activity-card {
+      margin-bottom: 25px;
+      padding: 20px;
       border: 1px solid var(--border);
       border-radius: 18px;
-      background: rgba(21, 16, 32, 0.92);
-      padding: 20px;
-      margin-bottom: 25px;
+      background: rgba(21,16,32,.92);
     }
 
-    .empty-state {
-      text-align: center;
-      padding: 25px 10px 19px;
-    }
-
-    .empty-icon {
-      width: 54px;
-      height: 54px;
-      display: grid;
-      place-items: center;
-      margin: 0 auto 13px;
-      border-radius: 17px;
-      color: #c084fc;
-      background: rgba(168, 85, 247, 0.1);
-      border: 1px solid var(--border);
-    }
-
-    .empty-icon svg {
-      width: 25px;
-      height: 25px;
-    }
-
-    .empty-state h3 {
-      color: #e9e1f2;
-      font-size: 14px;
-      margin-bottom: 7px;
-    }
-
-    .empty-state p {
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.7;
-    }
-
-    /* Bottom navigation */
+    .empty-state { padding: 25px 10px 19px; text-align: center; }
+    .empty-icon { margin-bottom: 13px; font-size: 30px; }
+    .empty-state h3 { color: #e9e1f2; font-size: 14px; }
+    .empty-state p { color: var(--muted); font-size: 12px; line-height: 1.7; }
 
     .bottom-nav {
       position: fixed;
       z-index: 10;
+      right: 0;
       bottom: 0;
       left: 0;
-      right: 0;
       display: flex;
       justify-content: space-around;
       align-items: center;
       padding: 12px 8px calc(12px + env(safe-area-inset-bottom));
-      background: rgba(14, 9, 21, 0.96);
-      border-top: 1px solid rgba(192, 132, 252, 0.18);
+      border-top: 1px solid var(--border);
+      background: rgba(14,9,21,.97);
       backdrop-filter: blur(18px);
     }
 
     .nav-item {
       flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      color: #82758f;
-      font-size: 10px;
-      font-weight: 600;
       padding: 4px 0;
+      color: #82758f;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
     }
 
-    .nav-item svg {
-      width: 21px;
-      height: 21px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 1.7;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
+    .nav-item.active { color: var(--light-purple); }
 
-    .nav-item.active {
-      color: var(--purple-light);
+    #logoutMessage {
+      margin: 10px 0;
+      color: #e9d5ff;
+      font-size: 13px;
     }
 
     @media (min-width: 600px) {
-      .container {
-        padding: 30px 26px;
-      }
-
-      .services {
-        gap: 17px;
-      }
-
-      .service-card {
-        min-height: 190px;
-        padding: 22px;
-      }
-
+      .container { padding: 30px 26px; }
+      .services { gap: 17px; }
+      .service-card { min-height: 180px; padding: 22px; }
       .bottom-nav {
-        left: 50%;
         right: auto;
+        left: 50%;
         width: min(100%, 850px);
         transform: translateX(-50%);
-        border-left: 1px solid var(--border);
         border-right: 1px solid var(--border);
+        border-left: 1px solid var(--border);
         border-radius: 18px 18px 0 0;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      * {
-        transition: none !important;
       }
     }
   </style>
@@ -488,7 +272,6 @@
 
 <body>
   <main class="container">
-
     <header class="header">
       <a class="brand" href="index.html" aria-label="TeleHub home">
         <div class="brand-mark" aria-hidden="true">
@@ -504,9 +287,9 @@
       </a>
 
       <div class="header-right">
-        <div class="status">
-          <span class="status-dot"></span>Welcome
-        </div>
+        <button class="logout-button" id="logoutBtn" type="button">
+          Log Out
+        </button>
         <a class="profile-avatar" href="profile.html" aria-label="Your profile">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
             stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -517,6 +300,8 @@
       </div>
     </header>
 
+    <p id="logoutMessage" role="status"></p>
+
     <section class="welcome">
       <div class="eyebrow">Your digital space</div>
       <h1>Welcome to TeleHub</h1>
@@ -526,27 +311,12 @@
     <section class="wallet" aria-label="Wallet balance">
       <div class="wallet-top">
         <div class="wallet-label">Wallet Balance</div>
-        <div class="wallet-symbol" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="6" width="18" height="15" rx="3"/>
-            <path d="M3 10h18M16 15h2"/>
-            <path d="M6 6V4.5A1.5 1.5 0 0 1 7.5 3H19"/>
-          </svg>
-        </div>
+        <div class="wallet-symbol" aria-hidden="true">₦</div>
       </div>
-
       <div class="balance">₦0.00</div>
-
       <div class="wallet-bottom">
         <div class="wallet-note">Your available balance</div>
-        <a class="fund-button" href="fund.html">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round">
-            <path d="M12 5v14M5 12h14"/>
-          </svg>
-          Fund Wallet
-        </a>
+        <a class="fund-button" href="fund.html">＋ Fund Wallet</a>
       </div>
     </section>
 
@@ -559,67 +329,29 @@
       </div>
 
       <div class="services">
-
-        <!-- Data -->
         <a class="service-card" href="data.html">
-          <div class="service-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path d="M3 9a13 13 0 0 1 18 0"/>
-              <path d="M6.5 12.5a8 8 0 0 1 11 0"/>
-              <path d="M10 16a3 3 0 0 1 4 0"/>
-              <circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/>
-            </svg>
-          </div>
+          <div class="service-icon">⌁</div>
           <h3>Buy Data</h3>
           <p>Affordable data plans for your network.</p>
-          <span class="service-arrow" aria-hidden="true">›</span>
         </a>
 
-        <!-- Airtime -->
         <a class="service-card" href="airtime.html">
-          <div class="service-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <rect x="7" y="2.5" width="10" height="19" rx="2.3"/>
-              <path d="M10 5.5h4M10 18.5h4"/>
-              <path d="M3.5 8.5a5 5 0 0 1 0 7"/>
-              <path d="M20.5 8.5a5 5 0 0 0 0 7"/>
-            </svg>
-          </div>
+          <div class="service-icon">▯</div>
           <h3>Buy Airtime</h3>
           <p>Top up your phone quickly and conveniently.</p>
-          <span class="service-arrow" aria-hidden="true">›</span>
         </a>
 
-        <!-- Social Media -->
         <a class="service-card" href="social.html">
-          <div class="service-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <circle cx="12" cy="5" r="2.5"/>
-              <circle cx="5" cy="18" r="2.5"/>
-              <circle cx="19" cy="18" r="2.5"/>
-              <path d="m10.8 7.2-4.5 8.6M13.2 7.2l4.5 8.6M7.5 18h9"/>
-            </svg>
-          </div>
+          <div class="service-icon">◎</div>
           <h3>Social Media</h3>
           <p>Explore available social media services.</p>
-          <span class="service-arrow" aria-hidden="true">›</span>
         </a>
 
-        <!-- Cable TV -->
         <a class="service-card" href="cable.html">
-          <div class="service-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <rect x="3" y="7" width="18" height="13" rx="2"/>
-              <path d="m8 3 4 4 4-4"/>
-              <path d="M8 12h.01M12 12h.01M16 12h.01"/>
-              <path d="M9 16h6"/>
-            </svg>
-          </div>
+          <div class="service-icon">▣</div>
           <h3>Cable TV</h3>
           <p>Manage your television subscriptions.</p>
-          <span class="service-arrow" aria-hidden="true">›</span>
         </a>
-
       </div>
     </section>
 
@@ -634,54 +366,48 @@
 
       <div class="activity-card">
         <div class="empty-state">
-          <div class="empty-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="4" y="3" width="16" height="18" rx="2"/>
-              <path d="M8 8h8M8 12h8M8 16h5"/>
-            </svg>
-          </div>
+          <div class="empty-icon" aria-hidden="true">▤</div>
           <h3>No transactions yet</h3>
           <p>Your transactions will appear here when transaction history is connected.</p>
         </div>
       </div>
     </section>
-
   </main>
 
   <nav class="bottom-nav" aria-label="Main navigation">
-    <a class="nav-item active" href="dashboard.html" aria-current="page">
-      <svg viewBox="0 0 24 24">
-        <path d="m3 10 9-7 9 7"/>
-        <path d="M5 9v12h14V9M9 21v-7h6v7"/>
-      </svg>
-      <span>Home</span>
-    </a>
-
-    <a class="nav-item" href="orders.html">
-      <svg viewBox="0 0 24 24">
-        <path d="M5 3h14v18H5z"/>
-        <path d="M8 8h8M8 12h8M8 16h5"/>
-      </svg>
-      <span>Orders</span>
-    </a>
-
-    <a class="nav-item" href="history.html">
-      <svg viewBox="0 0 24 24">
-        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
-        <path d="M3 3v5h5M12 7v5l3 2"/>
-      </svg>
-      <span>Transactions</span>
-    </a>
-
-    <a class="nav-item" href="profile.html">
-      <svg viewBox="0 0 24 24">
-        <circle cx="12" cy="8" r="3.5"/>
-        <path d="M5 20c.5-4 3-6 7-6s6.5 2 7 6"/>
-      </svg>
-      <span>Profile</span>
-    </a>
+    <a class="nav-item active" href="dashboard.html">⌂<br>Home</a>
+    <a class="nav-item" href="orders.html">▤<br>Orders</a>
+    <a class="nav-item" href="history.html">↻<br>Transactions</a>
+    <a class="nav-item" href="profile.html">♙<br>Profile</a>
   </nav>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const supabaseClient = window.supabase.createClient(
+      "https://klgsiayrnvsdssyzghaw.supabase.co",
+      "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np"
+    );
+
+    document.getElementById("logoutBtn").addEventListener("click", async function () {
+      const button = this;
+      const message = document.getElementById("logoutMessage");
+
+      button.disabled = true;
+      button.textContent = "Logging out...";
+      message.textContent = "";
+
+      try {
+        const { error } = await supabaseClient.auth.signOut();
+
+        if (error) throw error;
+
+        window.location.replace("login.html");
+      } catch (error) {
+        message.textContent = "Logout failed. Check your connection and try again.";
+        button.disabled = false;
+        button.textContent = "Log Out";
+      }
+    });
+  </script>
 </body>
 </html>
