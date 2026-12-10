@@ -1,340 +1,284 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#100b1d">
-  <meta name="description" content="Create your TeleHub account.">
-  <title>Create Account | TeleHub</title>
-
+  <meta name="theme-color" content="#0b0714">
+  <title>Sign Up | TeleHub</title>
   <style>
-    :root {
-      --bg: #100b1d;
-      --panel: #1c152b;
-      --purple: #985cff;
-      --silver: #ded9e8;
-      --muted: #b2a9c2;
-      --border: #382a4d;
-    }
-
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
-
     body {
       min-height: 100vh;
-      padding: 25px 16px;
-      display: grid;
-      place-items: center;
-      background: radial-gradient(
-        ellipse at top, #38215d 0%, var(--bg) 65%
-      );
-      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 16px;
+      background: #0b0714;
+      color: #f5f3ff;
       font-family: Arial, Helvetica, sans-serif;
-      line-height: 1.6;
     }
-
-    a {
-      color: #c6a7ff;
-      text-decoration: none;
-    }
-
-    .logo {
-      display: inline-block;
-      font-size: 29px;
-      font-weight: 900;
-      letter-spacing: -1.5px;
-      margin-bottom: 22px;
-    }
-
-    .logo span {
-      color: var(--purple);
-    }
-
-    .card {
+    .container {
       width: 100%;
-      max-width: 440px;
-      padding: 30px 25px;
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      background: rgba(28, 21, 43, 0.97);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+      max-width: 430px;
     }
-
-    .heading {
-      margin-bottom: 24px;
+    .brand {
+      text-align: center;
+      margin-bottom: 25px;
     }
-
-    .heading h1 {
-      font-size: 29px;
-      line-height: 1.25;
-      margin-bottom: 8px;
+    .brand h1 {
+      color: #a78bfa;
+      font-size: 36px;
+      letter-spacing: 1px;
     }
-
-    .heading p {
-      color: var(--muted);
+    .brand p {
+      margin-top: 8px;
+      color: #c4b5fd;
       font-size: 14px;
     }
-
+    .card {
+      background: #171121;
+      border: 1px solid #392b50;
+      border-radius: 20px;
+      padding: 28px 22px;
+      box-shadow: 0 15px 45px rgba(0, 0, 0, 0.3);
+    }
+    .card h2 {
+      font-size: 25px;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      color: #b8b0c8;
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
     .field {
       margin-bottom: 17px;
     }
-
     label {
       display: block;
-      margin-bottom: 7px;
-      color: var(--silver);
-      font-size: 13px;
-      font-weight: 700;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: bold;
     }
-
     input {
-      display: block;
       width: 100%;
-      min-height: 49px;
-      padding: 12px 13px;
-      border: 1px solid var(--border);
+      padding: 14px;
       border-radius: 10px;
-      outline: none;
-      background: #120d1e;
+      border: 1px solid #514365;
+      background: #0f0a19;
       color: #fff;
       font-size: 16px;
+      outline: none;
     }
-
     input:focus {
-      border-color: var(--purple);
-      box-shadow: 0 0 0 3px rgba(152, 92, 255, 0.15);
+      border-color: #a78bfa;
+      box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.15);
     }
-
-    input::placeholder {
-      color: #82778f;
-    }
-
     .hint {
       margin-top: 6px;
-      color: var(--muted);
       font-size: 12px;
+      color: #b8b0c8;
     }
-
-    .button {
-      display: block;
+    button {
       width: 100%;
-      min-height: 49px;
-      padding: 13px;
-      border: 0;
+      padding: 15px;
+      border: none;
       border-radius: 10px;
-      background: var(--purple);
+      background: linear-gradient(100deg, #8b5cf6, #6d28d9);
       color: white;
-      font-size: 15px;
-      font-weight: 700;
+      font-size: 16px;
+      font-weight: bold;
       cursor: pointer;
+      margin-top: 6px;
     }
-
-    .button:disabled {
+    button:disabled {
       opacity: 0.65;
-      cursor: wait;
+      cursor: not-allowed;
     }
-
-    .message {
+    #message {
       display: none;
       padding: 12px;
-      margin-bottom: 16px;
+      margin-top: 18px;
       border-radius: 9px;
-      font-size: 13px;
+      font-size: 14px;
+      line-height: 1.5;
       overflow-wrap: anywhere;
     }
-
-    .message.error {
+    #message.success {
       display: block;
-      color: #ffd0d0;
-      background: #481e2c;
-      border: 1px solid #7a3043;
+      background: #123324;
+      color: #b7f7cf;
+      border: 1px solid #276749;
     }
-
-    .message.success {
+    #message.error {
       display: block;
-      color: #d2ffe4;
-      background: #173b2b;
-      border: 1px solid #286b48;
+      background: #3a1720;
+      color: #fecaca;
+      border: 1px solid #7f2939;
     }
-
-    .login-link {
-      margin-top: 22px;
+    .footer {
       text-align: center;
-      color: var(--muted);
+      margin-top: 22px;
+      color: #c4b5fd;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+    a {
+      color: #c4b5fd;
+      font-weight: bold;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    .back {
+      display: inline-block;
+      margin-bottom: 18px;
       font-size: 14px;
     }
-
-    .back-link {
-      display: block;
+    .note {
       margin-top: 20px;
       text-align: center;
-      font-size: 13px;
-    }
-
-    .terms {
-      margin: 15px 0;
-      color: var(--muted);
+      color: #91869f;
       font-size: 12px;
-    }
-
-    @media (max-width: 380px) {
-      .card {
-        padding: 25px 18px;
-      }
-
-      .heading h1 {
-        font-size: 26px;
-      }
+      line-height: 1.6;
     }
   </style>
 </head>
-
 <body>
-  <main class="card">
-    <a class="logo" href="index.html">Tele<span>Hub</span></a>
-
-    <div class="heading">
-      <h1>Create your account</h1>
-      <p>Join TeleHub and manage your digital services in one place.</p>
+  <main class="container">
+    <div class="brand">
+      <h1>TeleHub</h1>
+      <p>Connect More. Do More.</p>
     </div>
-
-    <div
-      id="message"
-      class="message"
-      role="status"
-      aria-live="polite"
-    ></div>
-
-    <form id="signup-form">
-      <div class="field">
-        <label for="full-name">Full name</label>
-        <input
-          id="full-name"
-          name="full-name"
-          type="text"
-          autocomplete="name"
-          placeholder="Enter your full name"
-          maxlength="100"
-          required
-        >
-      </div>
-
-      <div class="field">
-        <label for="email">Email address</label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autocomplete="email"
-          placeholder="you@example.com"
-          maxlength="254"
-          required
-        >
-      </div>
-
-      <div class="field">
-        <label for="password">Password</label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autocomplete="new-password"
-          placeholder="Create a password"
-          minlength="8"
-          maxlength="72"
-          required
-        >
-        <p class="hint">Use at least 8 characters.</p>
-      </div>
-
-      <div class="field">
-        <label for="confirm-password">Confirm password</label>
-        <input
-          id="confirm-password"
-          name="confirm-password"
-          type="password"
-          autocomplete="new-password"
-          placeholder="Enter your password again"
-          minlength="8"
-          maxlength="72"
-          required
-        >
-      </div>
-
-      <p class="terms">
-        By creating an account, you agree to use TeleHub responsibly
-        and provide accurate account information.
+    <section class="card">
+      <a class="back" href="index.html">← Back to Home</a>
+      <h2>Create your account</h2>
+      <p class="subtitle">
+        Join TeleHub to access digital services from one dashboard.
       </p>
-
-      <button class="button" id="submit-button" type="submit">
-        Create Account
-      </button>
-    </form>
-
-    <p class="login-link">
-      Already have an account? <a href="login.html">Log in</a>
-    </p>
-
-    <a class="back-link" href="index.html">Back to homepage</a>
+      <form id="signupForm">
+        <div class="field">
+          <label for="fullName">Full name</label>
+          <input
+            id="fullName"
+            name="fullName"
+            type="text"
+            autocomplete="name"
+            placeholder="Enter your full name"
+            minlength="2"
+            maxlength="100"
+            required
+          >
+        </div>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            placeholder="you@example.com"
+            maxlength="254"
+            required
+          >
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="new-password"
+            placeholder="Create a password"
+            minlength="8"
+            required
+          >
+          <p class="hint">Use at least 8 characters.</p>
+        </div>
+        <div class="field">
+          <label for="confirmPassword">Confirm password</label>
+          <input
+            id="confirmPassword"
+            name="confirmPassword"
+            type="password"
+            autocomplete="new-password"
+            placeholder="Enter your password again"
+            minlength="8"
+            required
+          >
+        </div>
+        <button id="signupButton" type="submit">
+          Create Account
+        </button>
+        <div id="message" role="status" aria-live="polite"></div>
+      </form>
+      <div class="footer">
+        Already have an account?
+        <a href="login.html">Log in</a>
+      </div>
+      <p class="note">
+        Your account is handled by Supabase authentication.
+        Never share your password with anyone.
+      </p>
+    </section>
   </main>
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
   <script>
+    "use strict";
     const SUPABASE_URL =
       "https://klgsiayrnvsdssyzghaw.supabase.co";
-
-    // Use your Supabase publishable key, never a secret key.
     const SUPABASE_PUBLISHABLE_KEY =
-      "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
-
-    const form = document.getElementById("signup-form");
+      "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
+    const form = document.getElementById("signupForm");
+    const button = document.getElementById("signupButton");
     const message = document.getElementById("message");
-    const submitButton = document.getElementById("submit-button");
-
+    const passwordInput = document.getElementById("password");
+    const confirmInput = document.getElementById("confirmPassword");
     function showMessage(text, type) {
       message.textContent = text;
-      message.className = "message " + type;
+      message.className = type;
     }
-
+    function friendlyError(error) {
+      const text = String(error?.message || "").toLowerCase();
+      if (text.includes("invalid api key") ||
+          text.includes("api key")) {
+        return "Supabase rejected the API key. Check that this project’s active publishable key is correct.";
+      }
+      if (text.includes("already registered")) {
+        return "An account with this email may already exist. Try logging in instead.";
+      }
+      if (text.includes("password")) {
+        return error.message;
+      }
+      if (text.includes("rate limit") ||
+          text.includes("email rate")) {
+        return "Too many signup or email requests. Please wait before trying again.";
+      }
+      if (text.includes("failed to fetch") ||
+          text.includes("network")) {
+        return "Could not reach the authentication service. Check your connection and try again.";
+      }
+      return error?.message ||
+        "Signup could not be completed. Please try again.";
+    }
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
-
-      const name =
-        document.getElementById("full-name").value.trim();
+      const fullName =
+        document.getElementById("fullName").value.trim();
       const email =
         document.getElementById("email").value.trim();
-      const password =
-        document.getElementById("password").value;
-      const confirmPassword =
-        document.getElementById("confirm-password").value;
-
-      message.className = "message";
-      message.textContent = "";
-
-      if (
-        SUPABASE_PUBLISHABLE_KEY ===
-        "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np"
-      ) {
-        showMessage(
-          "Setup needed: add your Supabase publishable key.",
-          "error"
-        );
+      const password = passwordInput.value;
+      const confirmPassword = confirmInput.value;
+      if (fullName.length < 2) {
+        showMessage("Please enter your full name.", "error");
         return;
       }
-
-      if (!name || !email) {
-        showMessage(
-          "Please enter your name and email address.",
-          "error"
-        );
-        return;
-      }
-
       if (password.length < 8) {
         showMessage(
           "Your password must contain at least 8 characters.",
@@ -342,71 +286,62 @@
         );
         return;
       }
-
       if (password !== confirmPassword) {
+        showMessage("Your passwords do not match.", "error");
+        return;
+      }
+      if (!window.supabase ||
+          typeof window.supabase.createClient !== "function") {
         showMessage(
-          "The passwords do not match.",
+          "The authentication library did not load. Refresh the page and try again.",
           "error"
         );
         return;
       }
-
-      if (!window.supabase) {
-        showMessage(
-          "The signup service could not load. Check your internet connection and try again.",
-          "error"
-        );
-        return;
-      }
-
-      submitButton.disabled = true;
-      submitButton.textContent = "Creating account...";
-
+      button.disabled = true;
+      button.textContent = "Creating account...";
       try {
         const client = window.supabase.createClient(
           SUPABASE_URL,
           SUPABASE_PUBLISHABLE_KEY
         );
-
         const { data, error } = await client.auth.signUp({
           email: email,
           password: password,
           options: {
             data: {
-              full_name: name
+              full_name: fullName
             },
             emailRedirectTo:
               window.location.origin + "/dashboard.html"
           }
         });
-
         if (error) {
-          showMessage(error.message, "error");
+          showMessage(friendlyError(error), "error");
           return;
         }
-
         if (data.session) {
           showMessage(
-            "Account created successfully! Opening your dashboard...",
+            "Your account was created successfully. Opening your dashboard...",
             "success"
           );
-
           window.location.replace("dashboard.html");
           return;
         }
-
         showMessage(
-          "Signup received. Check your email for a confirmation link if required. Sign in after completing any required verification.",
+          "Your signup request was accepted. If email confirmation is enabled, check your inbox and follow the verification link before logging in. If no email arrives, check your spam folder and Supabase email settings.",
           "success"
         );
+        form.reset();
       } catch (error) {
+        console.error("TeleHub signup error:", error);
         showMessage(
-          "Unable to connect to Supabase. Please try again.",
+          friendlyError(error),
           "error"
         );
       } finally {
-        submitButton.disabled = false;
-        submitButton.textContent = "Create Account";
+        button.disabled = false;
+        button.textContent = "Create Account";
       }
     });
   </script>
