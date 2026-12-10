@@ -17,7 +17,9 @@
       --border: #30263d;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -27,7 +29,9 @@
       font-family: Arial, sans-serif;
     }
 
-    a { text-decoration: none; }
+    a {
+      text-decoration: none;
+    }
 
     header {
       padding: 18px;
@@ -38,10 +42,18 @@
       gap: 12px;
     }
 
-    .brand { font-size: 23px; font-weight: 800; }
-    .brand span { color: var(--purple); }
+    .brand {
+      font-size: 23px;
+      font-weight: 800;
+      color: white;
+    }
+
+    .brand span {
+      color: var(--purple);
+    }
 
     .logout-button {
+      width: auto;
       padding: 10px 13px;
       border: 1px solid var(--purple);
       border-radius: 10px;
@@ -52,15 +64,16 @@
       cursor: pointer;
     }
 
-    .logout-button:disabled { opacity: .6; }
-
     main {
       max-width: 620px;
       margin: auto;
       padding: 22px 16px 35px;
     }
 
-    h1 { margin: 0 0 7px; font-size: 27px; }
+    h1 {
+      margin: 0 0 7px;
+      font-size: 27px;
+    }
 
     .subtitle {
       color: var(--muted);
@@ -68,7 +81,8 @@
       line-height: 1.5;
     }
 
-    .profile-card, .section {
+    .profile-card,
+    .section {
       margin-top: 20px;
       padding: 20px;
       border: 1px solid var(--border);
@@ -95,12 +109,25 @@
       font-size: 27px;
     }
 
-    .profile-top h2 { margin: 0 0 6px; font-size: 19px; }
-    .status { color: var(--silver); font-size: 12px; }
+    .profile-top h2 {
+      margin: 0 0 6px;
+      font-size: 19px;
+      overflow-wrap: anywhere;
+    }
 
-    .section h2 { margin: 0 0 16px; font-size: 17px; }
+    .status {
+      color: var(--silver);
+      font-size: 12px;
+    }
 
-    .field { margin-bottom: 15px; }
+    .section h2 {
+      margin: 0 0 16px;
+      font-size: 17px;
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
 
     label {
       display: block;
@@ -119,9 +146,17 @@
       font-size: 15px;
     }
 
-    input:focus { outline: 1px solid var(--purple); }
+    input:focus {
+      outline: 1px solid var(--purple);
+    }
 
-    button, .action {
+    input[readonly] {
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    button,
+    .action {
       display: block;
       width: 100%;
       padding: 14px;
@@ -133,6 +168,11 @@
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: wait;
     }
 
     .secondary {
@@ -148,7 +188,10 @@
       line-height: 1.5;
     }
 
-    .links { display: grid; gap: 10px; }
+    .links {
+      display: grid;
+      gap: 10px;
+    }
 
     .links a {
       padding: 14px;
@@ -159,10 +202,20 @@
       font-size: 14px;
     }
 
+    .links a:active {
+      border-color: var(--purple);
+    }
+
     .message {
       margin-top: 12px;
       color: #d9c4ff;
       font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .error {
+      color: #ffaaaa;
     }
 
     nav {
@@ -180,23 +233,32 @@
     }
 
     nav a {
-      padding: 5px;
+      flex: 1;
+      padding: 5px 2px;
       color: var(--muted);
       text-align: center;
       font-size: 11px;
+      line-height: 1.5;
     }
 
-    nav a.active { color: #c9a4ff; }
+    nav a.active {
+      color: #c9a4ff;
+    }
 
     @media (min-width: 600px) {
-      main { padding-top: 32px; }
+      main {
+        padding-top: 32px;
+      }
     }
   </style>
 </head>
 
 <body>
   <header>
-    <a class="brand" href="dashboard.html">Tele<span>Hub</span></a>
+    <a class="brand" href="dashboard.html">
+      Tele<span>Hub</span>
+    </a>
+
     <button class="logout-button" id="logoutBtn" type="button">
       Log Out
     </button>
@@ -204,6 +266,7 @@
 
   <main>
     <h1>My Profile</h1>
+
     <p class="subtitle">
       Manage your account details and access your TeleHub services.
     </p>
@@ -213,13 +276,15 @@
     <section class="profile-card">
       <div class="profile-top">
         <div class="avatar" aria-hidden="true">👤</div>
+
         <div>
-          <h2 id="displayName">TeleHub Customer</h2>
+          <h2 id="displayName">Loading profile...</h2>
           <div class="status">Customer account</div>
         </div>
       </div>
+
       <p class="note">
-        Your registered account information is displayed here when authentication is connected.
+        Your profile is linked to your signed-in TeleHub account.
       </p>
     </section>
 
@@ -229,26 +294,38 @@
       <form id="profileForm">
         <div class="field">
           <label for="fullName">Full name</label>
-          <input id="fullName" name="fullName" type="text"
-            placeholder="Enter your full name" autocomplete="name">
+          <input
+            id="fullName"
+            name="fullName"
+            type="text"
+            placeholder="Enter your full name"
+            autocomplete="name"
+            maxlength="100"
+            required
+          >
         </div>
 
         <div class="field">
           <label for="email">Email address</label>
-          <input id="email" name="email" type="email"
-            placeholder="Your registered email" autocomplete="email" readonly>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            placeholder="Your registered email"
+            autocomplete="email"
+            readonly
+          >
         </div>
 
-        <div class="field">
-          <label for="phone">Phone number</label>
-          <input id="phone" name="phone" type="tel"
-            placeholder="e.g. 08012345678" autocomplete="tel">
-        </div>
+        <button id="saveBtn" type="submit">
+          Save Profile
+        </button>
 
-        <button type="submit">Save Profile</button>
         <p class="message" id="profileMessage" role="status"></p>
+
         <p class="note">
-          Profile editing is a preview for now. Changes are not saved to a database.
+          Your full name is saved to your TeleHub profile.
+          Your registered email is managed through your account.
         </p>
       </form>
     </section>
@@ -263,8 +340,12 @@
         <a href="history.html">Transaction History</a>
       </div>
 
-      <button class="secondary" id="logoutBtnBottom" type="button"
-        style="margin-top:14px">
+      <button
+        class="secondary"
+        id="logoutBtnBottom"
+        type="button"
+        style="margin-top:14px"
+      >
         Log Out
       </button>
     </section>
@@ -278,47 +359,161 @@
   </nav>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script>
     const supabaseClient = window.supabase.createClient(
       "https://klgsiayrnvsdssyzghaw.supabase.co",
       "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np"
     );
 
-    // Load the signed-in customer's account information.
-    async function loadProfile() {
-      const { data, error } = await supabaseClient.auth.getUser();
+    const profileForm = document.getElementById("profileForm");
+    const fullNameInput = document.getElementById("fullName");
+    const emailInput = document.getElementById("email");
+    const displayName = document.getElementById("displayName");
+    const profileMessage = document.getElementById("profileMessage");
+    const saveBtn = document.getElementById("saveBtn");
 
-      if (error || !data.user) {
-        window.location.replace("login.html");
+    let currentUser = null;
+
+    function showProfileMessage(message, isError = false) {
+      profileMessage.textContent = message;
+      profileMessage.classList.toggle("error", isError);
+    }
+
+    async function loadProfile() {
+      try {
+        const { data, error } = await supabaseClient.auth.getUser();
+
+        if (error || !data.user) {
+          window.location.replace("login.html");
+          return;
+        }
+
+        currentUser = data.user;
+
+        emailInput.value = currentUser.email || "";
+
+        const { data: profile, error: profileError } =
+          await supabaseClient
+            .from("profiles")
+            .select("display_name")
+            .eq("id", currentUser.id)
+            .maybeSingle();
+
+        if (profileError) {
+          console.error("Profile load error:", profileError);
+          showProfileMessage(
+            "Your account loaded, but your saved profile could not be retrieved.",
+            true
+          );
+        }
+
+        const savedName =
+          profile?.display_name ||
+          currentUser.user_metadata?.full_name ||
+          "";
+
+        fullNameInput.value = savedName;
+        displayName.textContent =
+          savedName || currentUser.email || "TeleHub Customer";
+      } catch (error) {
+        console.error("Profile loading error:", error);
+        showProfileMessage(
+          "Unable to load your profile. Check your internet connection and refresh.",
+          true
+        );
+      }
+    }
+
+    profileForm.addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      if (!currentUser) {
+        showProfileMessage(
+          "Your session has expired. Please log in again.",
+          true
+        );
         return;
       }
 
-      const user = data.user;
-      const fullName = user.user_metadata?.full_name || "";
+      const name = fullNameInput.value.trim();
 
-      document.getElementById("displayName").textContent =
-        fullName || user.email || "TeleHub Customer";
+      if (!name) {
+        showProfileMessage("Please enter your full name.", true);
+        fullNameInput.focus();
+        return;
+      }
 
-      document.getElementById("fullName").value = fullName;
-      document.getElementById("email").value = user.email || "";
-    }
+      if (name.length > 100) {
+        showProfileMessage(
+          "Your name must be 100 characters or fewer.",
+          true
+        );
+        return;
+      }
 
-    loadProfile();
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Saving...";
+      showProfileMessage("");
 
-    // Log out using Supabase and return to the login page.
+      try {
+        const { error: metadataError } =
+          await supabaseClient.auth.updateUser({
+            data: { full_name: name }
+          });
+
+        if (metadataError) {
+          throw metadataError;
+        }
+
+        const { error: profileError } = await supabaseClient
+          .from("profiles")
+          .upsert(
+            {
+              id: currentUser.id,
+              display_name: name,
+              updated_at: new Date().toISOString()
+            },
+            { onConflict: "id" }
+          );
+
+        if (profileError) {
+          console.error("Database save error:", profileError);
+          showProfileMessage(
+            "Your account name was updated, but the profile database save failed. Check the profiles table permissions.",
+            true
+          );
+          return;
+        }
+
+        displayName.textContent = name;
+        showProfileMessage("Your profile has been saved successfully.");
+      } catch (error) {
+        console.error("Profile save error:", error);
+        showProfileMessage(
+          "Could not save your profile. Check your connection and try again.",
+          true
+        );
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save Profile";
+      }
+    });
+
     async function logout() {
       const buttons = [
         document.getElementById("logoutBtn"),
         document.getElementById("logoutBtnBottom")
       ];
-      const message = document.getElementById("logoutMessage");
+
+      const logoutMessage = document.getElementById("logoutMessage");
 
       buttons.forEach(button => {
         button.disabled = true;
         button.textContent = "Logging out...";
       });
 
-      message.textContent = "";
+      logoutMessage.textContent = "";
 
       try {
         const { error } = await supabaseClient.auth.signOut();
@@ -327,7 +522,9 @@
 
         window.location.replace("login.html");
       } catch (error) {
-        message.textContent =
+        console.error("Logout error:", error);
+
+        logoutMessage.textContent =
           "Logout failed. Check your connection and try again.";
 
         buttons.forEach(button => {
@@ -343,13 +540,7 @@
     document.getElementById("logoutBtnBottom")
       .addEventListener("click", logout);
 
-    // This form is not connected to database saving yet.
-    document.getElementById("profileForm")
-      .addEventListener("submit", function(event) {
-        event.preventDefault();
-        document.getElementById("profileMessage").textContent =
-          "Profile saving has not been connected yet.";
-      });
+    loadProfile();
   </script>
 </body>
 </html>
