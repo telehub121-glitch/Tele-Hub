@@ -3,527 +3,184 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0712">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cable TV | TeleHub</title>
-
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0b0712;
-      --card: #171020;
-      --purple: #a855f7;
-      --light: #c084fc;
-      --silver: #e4e0eb;
-      --muted: #a69bb5;
-      --border: rgba(192,132,252,.2);
+      --purple: #9b5cff;
+      --bg: #09090f;
+      --panel: #15151f;
+      --silver: #d8d8e4;
+      --muted: #a4a4b5;
+      --border: #343044;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; }
     body {
-      min-height: 100vh;
-      padding: 22px 16px 40px;
-      color: var(--silver);
-      background:
-        radial-gradient(ellipse at top, #382052 0%, transparent 45%),
-        var(--bg);
-      font-family: Arial, Helvetica, sans-serif;
+      margin: 0; padding: 22px 15px 40px;
+      background: radial-gradient(ellipse at top, #211337, var(--bg) 58%);
+      color: white; font-family: Arial, sans-serif;
     }
-
-    a {
-      color: inherit;
-      text-decoration: none;
+    .wrap { max-width: 560px; margin: auto; }
+    .brand { color: var(--purple); font-weight: 800; letter-spacing: 3px; }
+    h1 { margin-bottom: 8px; font-size: 30px; }
+    p { color: var(--muted); line-height: 1.5; }
+    .panel {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 20px; margin-top: 20px;
     }
-
-    button, input, select {
-      font: inherit;
-    }
-
-    .container {
-      max-width: 560px;
-      margin: auto;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-      margin-bottom: 28px;
-    }
-
-    .back {
-      display: grid;
-      place-items: center;
-      width: 42px;
-      height: 42px;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      background: var(--card);
-      color: var(--light);
-      font-size: 24px;
-    }
-
-    .brand {
-      font-size: 20px;
-      font-weight: 800;
-    }
-
-    .brand span {
-      color: var(--light);
-    }
-
-    .heading {
-      margin-bottom: 24px;
-    }
-
-    .eyebrow {
-      margin-bottom: 9px;
-      color: var(--light);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      margin-bottom: 9px;
-      color: white;
-      font-size: 30px;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.7;
-    }
-
-    .notice {
-      margin-bottom: 22px;
-      padding: 13px 15px;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      background: rgba(168,85,247,.08);
-      color: #d8c6e9;
-      font-size: 12px;
-      line-height: 1.7;
-    }
-
-    .provider-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0,1fr));
-      gap: 10px;
-      margin-bottom: 24px;
-    }
-
-    .provider-option {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-height: 66px;
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      background: #100b18;
-      cursor: pointer;
-    }
-
-    .provider-option:has(input:checked) {
-      border-color: var(--light);
-      background: rgba(168,85,247,.12);
-    }
-
-    .provider-option input {
-      width: 17px;
-      min-height: 17px;
-      accent-color: var(--purple);
-    }
-
-    .provider-symbol {
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      width: 35px;
-      height: 35px;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      background: #2a1a3b;
-      color: #e9d5ff;
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .provider-name {
-      color: #f3edf9;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .form-card {
-      padding: 21px;
-      border: 1px solid var(--border);
-      border-radius: 21px;
-      background: rgba(23,16,32,.96);
-      box-shadow: 0 15px 45px rgba(0,0,0,.2);
-    }
-
-    .form-title {
-      margin-bottom: 7px;
-      color: white;
-      font-size: 18px;
-    }
-
-    .form-description {
-      margin-bottom: 23px;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.7;
-    }
-
-    .field {
-      margin-bottom: 20px;
-    }
-
-    label.field-label {
-      display: block;
-      margin-bottom: 9px;
-      color: #eee7f5;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
+    label { display: block; margin: 17px 0 8px; color: var(--silver); font-size: 14px; }
     input, select {
-      width: 100%;
-      min-height: 49px;
-      padding: 13px 14px;
-      outline: none;
-      border: 1px solid rgba(192,132,252,.22);
-      border-radius: 12px;
-      background: #100b18;
-      color: white;
-      font-size: 14px;
+      width: 100%; padding: 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: #0c0c13;
+      color: white; font-size: 16px;
     }
-
-    input::placeholder {
-      color: #786b86;
-    }
-
-    input:focus, select:focus {
-      border-color: var(--purple);
-      box-shadow: 0 0 0 3px rgba(168,85,247,.12);
-    }
-
-    .hint {
-      display: block;
-      margin-top: 7px;
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.6;
-    }
-
-    .summary {
-      margin-bottom: 20px;
-      padding: 17px;
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      background: linear-gradient(135deg, #251536, #151020);
-    }
-
-    .summary-title {
-      margin-bottom: 15px;
-      color: white;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .summary-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: 12px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .summary-row strong {
-      max-width: 60%;
-      color: var(--silver);
-      text-align: right;
-      overflow-wrap: anywhere;
-    }
-
-    .summary-row.total {
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      color: #eee7f5;
-      font-weight: 700;
-    }
-
-    .summary-row.total strong {
-      color: var(--light);
-      font-size: 20px;
-    }
-
-    .submit-button {
-      width: 100%;
-      min-height: 51px;
-      padding: 14px;
-      border: 0;
-      border-radius: 13px;
-      background: linear-gradient(100deg, #9333ea, #a855f7);
-      color: white;
-      font-size: 14px;
-      font-weight: 800;
+    button, .link {
+      display: block; width: 100%; padding: 14px; margin-top: 18px;
+      border: 0; border-radius: 10px; text-align: center;
+      font-weight: bold; font-size: 15px; text-decoration: none;
       cursor: pointer;
     }
-
-    .message {
-      display: none;
-      margin-top: 15px;
-      padding: 13px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #21162e;
-      color: #e9d5ff;
-      font-size: 13px;
-      line-height: 1.7;
-    }
-
-    .message.show {
-      display: block;
-    }
-
-    .security-note {
-      margin-top: 16px;
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.7;
-      text-align: center;
-    }
-
-    .footer {
-      margin-top: 24px;
-      color: #83758f;
-      font-size: 11px;
-      text-align: center;
-    }
-
-    @media (max-width: 360px) {
-      .form-card {
-        padding: 16px;
-      }
-
-      .provider-grid {
-        gap: 7px;
-      }
-
-      .provider-option {
-        gap: 7px;
-        padding: 9px;
-      }
-    }
+    button { background: var(--purple); color: #fff; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .link { background: #262132; color: var(--silver); }
+    .notice { font-size: 13px; }
+    #message { overflow-wrap: anywhere; }
+    .success { color: #8ff0b3; }
+    .error { color: #ff9999; }
   </style>
 </head>
-
 <body>
-  <main class="container">
+<div class="wrap">
+  <div class="brand">TELEHUB</div>
+  <h1>Cable TV Subscription</h1>
+  <p>Submit your cable subscription request and track its status from your orders page.</p>
 
-    <header class="topbar">
-      <a class="back" href="dashboard.html" aria-label="Back to dashboard">‹</a>
-      <a class="brand" href="index.html">Tele<span>Hub</span></a>
-    </header>
+  <div class="panel">
+    <form id="cableForm">
+      <label for="provider">Cable provider</label>
+      <select id="provider" required>
+        <option value="">Choose provider</option>
+        <option>DStv</option>
+        <option>GOtv</option>
+        <option>Startimes</option>
+      </select>
 
-    <section class="heading">
-      <div class="eyebrow">Entertainment made easy</div>
-      <h1>Cable TV</h1>
-      <p class="subtitle">
-        Choose a TV provider and enter your smartcard or decoder details.
-      </p>
-    </section>
+      <label for="smartcard">Smartcard / IUC number</label>
+      <input id="smartcard" inputmode="numeric" maxlength="20"
+        placeholder="Enter decoder number" required>
 
-    <div class="notice">
-      <strong>Demo mode:</strong> TV providers, packages, and prices have not
-      been connected to a live supplier. This form will not renew a subscription
-      or collect payment.
-    </div>
+      <label for="customerName">Customer name (optional)</label>
+      <input id="customerName" maxlength="80" placeholder="Name on decoder">
 
-    <section class="provider-grid" aria-label="TV providers">
-      <label class="provider-option">
-        <input type="radio" name="provider" value="DStv" required>
-        <span class="provider-symbol">D</span>
-        <span class="provider-name">DStv</span>
-      </label>
+      <label for="package">Subscription package</label>
+      <input id="package" maxlength="100"
+        placeholder="e.g. Compact, Jolli, Nova" required>
 
-      <label class="provider-option">
-        <input type="radio" name="provider" value="GOtv">
-        <span class="provider-symbol">G</span>
-        <span class="provider-name">GOtv</span>
-      </label>
+      <label for="amount">Amount (₦)</label>
+      <input id="amount" type="number" min="50" max="500000"
+        step="1" placeholder="Enter the agreed price" required>
 
-      <label class="provider-option">
-        <input type="radio" name="provider" value="StarTimes">
-        <span class="provider-symbol">S</span>
-        <span class="provider-name">StarTimes</span>
-      </label>
-
-      <label class="provider-option">
-        <input type="radio" name="provider" value="Other">
-        <span class="provider-symbol">+</span>
-        <span class="provider-name">Other</span>
-      </label>
-    </section>
-
-    <form class="form-card" id="cableForm">
-      <h2 class="form-title">Subscription details</h2>
-      <p class="form-description">
-        Enter your decoder information and select a package to review your order.
-      </p>
-
-      <div class="field">
-        <label class="field-label" for="smartcard">Smartcard / IUC number</label>
-        <input
-          type="text"
-          id="smartcard"
-          name="smartcard"
-          inputmode="numeric"
-          autocomplete="off"
-          placeholder="Enter decoder number"
-          minlength="5"
-          maxlength="20"
-          pattern="[0-9]{5,20}"
-          required
-        >
-        <span class="hint">
-          Check your decoder or provider account for the correct number.
-        </span>
-      </div>
-
-      <div class="field">
-        <label class="field-label" for="customerName">Customer name (optional)</label>
-        <input
-          type="text"
-          id="customerName"
-          name="customerName"
-          maxlength="80"
-          placeholder="Enter customer name"
-          autocomplete="name"
-        >
-        <span class="hint">
-          Live customer verification must be connected before confirming a real subscription.
-        </span>
-      </div>
-
-      <div class="field">
-        <label class="field-label" for="package">Choose a package</label>
-        <select id="package" name="package" required>
-          <option value="">Select a package</option>
-          <option value="basic">Basic package — price to be confirmed</option>
-          <option value="standard">Standard package — price to be confirmed</option>
-          <option value="family">Family package — price to be confirmed</option>
-          <option value="premium">Premium package — price to be confirmed</option>
-        </select>
-        <span class="hint">
-          These are placeholder package categories, not confirmed provider packages.
-        </span>
-      </div>
-
-      <div class="summary">
-        <div class="summary-title">Order Summary</div>
-
-        <div class="summary-row">
-          <span>TV provider</span>
-          <strong id="summaryProvider">Not selected</strong>
-        </div>
-
-        <div class="summary-row">
-          <span>Decoder number</span>
-          <strong id="summarySmartcard">Not entered</strong>
-        </div>
-
-        <div class="summary-row">
-          <span>Package</span>
-          <strong id="summaryPackage">Not selected</strong>
-        </div>
-
-        <div class="summary-row total">
-          <span>Total price</span>
-          <strong id="summaryPrice">To be confirmed</strong>
-        </div>
-      </div>
-
-      <button class="submit-button" type="submit">Continue</button>
-
-      <div class="message" id="message" role="status" aria-live="polite"></div>
-
-      <p class="security-note">
-        This is a prototype. Live service requires a compatible supplier,
-        verified customer details, a database, and secure payment processing.
-      </p>
+      <p class="notice">Confirm the package and price before submitting. This creates a pending order; it does not activate your decoder yet.</p>
+      <button id="submitBtn" type="submit">Submit Cable Order</button>
     </form>
+    <div id="message" role="status" aria-live="polite"></div>
+    <a class="link" href="orders.html">View My Orders</a>
+    <a class="link" href="dashboard.html">Back to Dashboard</a>
+  </div>
+</div>
 
-    <footer class="footer">
-      © 2026 TeleHub. Connect More. Do More.
-    </footer>
+<script>
+  const SUPABASE_URL = "https://klgsiayrnvsdssyzghaw.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL, SUPABASE_KEY
+  );
 
-  </main>
+  const form = document.getElementById("cableForm");
+  const message = document.getElementById("message");
+  const submitBtn = document.getElementById("submitBtn");
 
-  <script>
-    const form = document.getElementById("cableForm");
-    const smartcard = document.getElementById("smartcard");
-    const packageSelect = document.getElementById("package");
-    const message = document.getElementById("message");
+  function showMessage(text, type) {
+    message.className = type || "";
+    message.textContent = text;
+  }
 
-    function getProvider() {
-      const selected = document.querySelector(
-        'input[name="provider"]:checked'
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    showMessage("", "");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Submitting...";
+
+    try {
+      const { data: sessionData, error: sessionError } =
+        await supabaseClient.auth.getSession();
+
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+
+      if (!user) {
+        showMessage("Please log in first. Redirecting to login...", "error");
+        setTimeout(() => {
+          window.location.href = "login.html?next=cable.html";
+        }, 900);
+        return;
+      }
+
+      const provider = document.getElementById("provider").value;
+      const smartcard = document.getElementById("smartcard").value.trim();
+      const customerName = document.getElementById("customerName").value.trim();
+      const packageName = document.getElementById("package").value.trim();
+      const amount = Number(document.getElementById("amount").value);
+
+      if (!provider || !/^[0-9]{5,20}$/.test(smartcard)) {
+        throw new Error("Choose a provider and enter a valid decoder number.");
+      }
+      if (!packageName || !Number.isFinite(amount) ||
+          amount < 50 || amount > 500000) {
+        throw new Error("Enter a package and a valid amount.");
+      }
+
+      const { data, error } = await supabaseClient
+        .from("orders")
+        .insert({
+          user_id: user.id,
+          service_type: "cable",
+          service_name: provider + " - " + packageName,
+          customer_details: {
+            provider: provider,
+            smartcard_number: smartcard,
+            customer_name: customerName || null,
+            package: packageName
+          },
+          amount: amount,
+          status: "pending"
+        })
+        .select("id")
+        .single();
+
+      if (error) throw error;
+
+      showMessage(
+        "Order saved successfully! Status: PENDING. Order reference: " +
+        data.id + ". Your subscription has not been activated yet.",
+        "success"
       );
-
-      return selected ? selected.value : "";
+      form.reset();
+      const link = document.createElement("a");
+      link.href = "orders.html";
+      link.className = "link";
+      link.textContent = "Track This Order";
+      message.appendChild(document.createElement("br"));
+      message.appendChild(link);
+    } catch (error) {
+      console.error("Cable order error:", error);
+      showMessage(error.message || "Could not submit your order. Please try again.", "error");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Submit Cable Order";
     }
-
-    function updateSummary() {
-      const provider = getProvider();
-      const packageName = packageSelect.value
-        ? packageSelect.options[packageSelect.selectedIndex].text.split(" — ")[0]
-        : "";
-
-      document.getElementById("summaryProvider").textContent =
-        provider || "Not selected";
-
-      document.getElementById("summarySmartcard").textContent =
-        smartcard.value.trim() || "Not entered";
-
-      document.getElementById("summaryPackage").textContent =
-        packageName || "Not selected";
-
-      // Do not invent subscription prices before a provider is connected.
-      document.getElementById("summaryPrice").textContent =
-        "To be confirmed";
-    }
-
-    document.querySelectorAll('input[name="provider"]').forEach(input => {
-      input.addEventListener("change", updateSummary);
-    });
-
-    smartcard.addEventListener("input", updateSummary);
-    packageSelect.addEventListener("change", updateSummary);
-
-    form.addEventListener("submit", event => {
-      event.preventDefault();
-
-      if (!form.reportValidity()) return;
-
-      message.textContent =
-        "Demo only: your details passed the basic checks, but no subscription was renewed. " +
-        "A live TV supplier and TeleHub backend must be connected before you can complete a real order.";
-
-      message.classList.add("show");
-    });
-
-    updateSummary();
-  </script>
+  });
+</script>
 </body>
 </html>
