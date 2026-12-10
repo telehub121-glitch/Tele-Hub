@@ -172,7 +172,7 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 24px;
+      gap: 14px;
       font-size: 13px;
       color: var(--silver);
     }
@@ -183,7 +183,8 @@
 
     .nav-links .button {
       min-height: 41px;
-      padding: 8px 15px;
+      padding: 8px 13px;
+      white-space: nowrap;
     }
 
     /* Hero */
@@ -642,10 +643,11 @@
 
       .navbar {
         min-height: 68px;
+        gap: 10px;
       }
 
       .nav-links {
-        gap: 13px;
+        gap: 7px;
         font-size: 12px;
       }
 
@@ -659,8 +661,8 @@
 
       .nav-links .button {
         min-height: 38px;
-        padding: 7px 11px;
-        font-size: 12px;
+        padding: 7px 9px;
+        font-size: 11px;
       }
 
       .hero {
@@ -716,11 +718,16 @@
       }
 
       .nav-links {
-        gap: 10px;
+        gap: 6px;
       }
 
       .nav-links > a:first-child {
         display: none;
+      }
+
+      .nav-links .button {
+        padding: 7px 8px;
+        font-size: 10px;
       }
 
       .hero-actions {
@@ -795,7 +802,8 @@
         <a href="#services">Services</a>
         <a class="nav-extra" href="#why-us">Why TeleHub</a>
         <a class="nav-extra" href="#about">About</a>
-        <a class="button" href="#services">Explore Now</a>
+        <a class="button button-outline" href="login.html">Log In</a>
+        <a class="button" href="signup.html">Sign Up</a>
       </div>
     </nav>
   </header>
@@ -820,8 +828,9 @@
           </p>
 
           <div class="hero-actions">
-            <a class="button" href="#services">Discover Our Services</a>
-            <a class="button button-outline" href="#why-us">Why Choose TeleHub</a>
+            <a class="button" href="signup.html">Create Your Account</a>
+            <a class="button button-outline" href="login.html">Log In</a>
+            <a class="button button-outline" href="#services">Discover Our Services</a>
           </div>
 
           <p class="hero-note">
@@ -1103,7 +1112,7 @@
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" id="payment-information">
       <div class="container">
         <div class="trust-panel">
           <span class="eyebrow">A Better Customer Experience</span>
@@ -1197,7 +1206,8 @@
           Discover a more organised way to access everyday digital services.
         </p>
 
-        <a class="button" href="#services">Explore TeleHub</a>
+        <a class="button" href="signup.html">Create Your Account</a>
+        <a class="button button-outline" href="login.html">Log In</a>
       </div>
     </section>
 
@@ -1224,7 +1234,10 @@
         </div>
 
         <div class="footer-column">
-          <h3>Information</h3>
+          <h3>Account</h3>
+          <a href="signup.html">Create an Account</a>
+          <a href="login.html">Log In</a>
+          <a href="forgot-password.html">Forgot Password?</a>
           <a href="#faq">Frequently Asked Questions</a>
           <a href="#payment-information">Payment Information</a>
         </div>
