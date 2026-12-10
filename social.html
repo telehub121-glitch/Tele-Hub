@@ -5,175 +5,325 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Social Boosting | TeleHub</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta name="theme-color" content="#100a18">
+
   <style>
     :root {
-      --purple: #9b5cff;
-      --bg: #09090f;
-      --panel: #15151f;
-      --silver: #d8d8e4;
-      --muted: #a4a4b5;
-      --border: #343044;
+      --bg: #0b0811;
+      --panel: #17111f;
+      --panel2: #100c17;
+      --purple: #bd83ff;
+      --border: #382747;
+      --text: #f6f1fc;
+      --muted: #b5a9c3;
     }
+
     * { box-sizing: border-box; }
+
     body {
-      margin: 0; padding: 22px 15px 40px;
-      background: radial-gradient(ellipse at top, #211337, var(--bg) 58%);
-      color: white; font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, sans-serif;
     }
-    .wrap { max-width: 560px; margin: auto; }
-    .brand { color: var(--purple); font-weight: 800; letter-spacing: 3px; }
-    h1 { margin-bottom: 8px; font-size: 30px; }
-    p { color: var(--muted); line-height: 1.5; }
+
+    main {
+      max-width: 650px;
+      margin: 0 auto;
+    }
+
+    header { margin-bottom: 24px; }
+
+    .brand {
+      font-size: 21px;
+      font-weight: 800;
+      margin: 18px 0;
+    }
+
+    .brand span { color: var(--purple); }
+
+    .back-dashboard {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 15px;
+      margin: 0 0 22px;
+      color: var(--purple);
+      background: var(--panel);
+      border: 1px solid #70449a;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    h1 { margin: 8px 0; font-size: 30px; }
+
+    .eyebrow {
+      color: var(--purple);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .muted {
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .notice {
+      margin: 20px 0;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--panel2);
+      color: #d4c7e2;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
     .panel {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 18px; padding: 20px; margin-top: 20px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: var(--panel);
     }
-    label { display: block; margin: 17px 0 8px; color: var(--silver); font-size: 14px; }
+
+    label {
+      display: block;
+      margin: 17px 0 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
     input, select {
-      width: 100%; padding: 14px; border-radius: 10px;
-      border: 1px solid var(--border); background: #0c0c13;
-      color: white; font-size: 16px;
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel2);
+      color: var(--text);
+      font-size: 15px;
     }
-    button, .link {
-      display: block; width: 100%; padding: 14px; margin-top: 18px;
-      border: 0; border-radius: 10px; text-align: center;
-      font-weight: bold; font-size: 15px; text-decoration: none;
+
+    input:focus, select:focus {
+      outline: 2px solid var(--purple);
+      outline-offset: 1px;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 22px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--purple);
+      color: #160b20;
+      font-size: 15px;
+      font-weight: 800;
       cursor: pointer;
     }
-    button { background: var(--purple); color: #fff; }
+
     button:disabled { opacity: .6; cursor: wait; }
-    .link { background: #262132; color: var(--silver); }
-    .notice { font-size: 13px; }
-    #message { overflow-wrap: anywhere; }
-    .success { color: #8ff0b3; }
-    .error { color: #ff9999; }
+
+    .result {
+      display: none;
+      margin-top: 18px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .result a { color: var(--purple); }
+    .hint { color: var(--muted); font-size: 12px; line-height: 1.5; }
   </style>
 </head>
-<body>
-<div class="wrap">
-  <div class="brand">TELEHUB</div>
-  <h1>Social Boosting</h1>
-  <p>Submit a social media promotion request and monitor its status through your orders.</p>
 
-  <div class="panel">
+<body>
+<main>
+  <header>
+    <div class="brand">Tele<span>Hub</span></div>
+
+    <a class="back-dashboard" href="dashboard.html">
+      <span aria-hidden="true">←</span> Back to Dashboard
+    </a>
+
+    <div class="eyebrow">GROW YOUR PRESENCE</div>
+    <h1>Social Boosting</h1>
+    <p class="muted">
+      Submit a social promotion request and track its status through your orders.
+    </p>
+  </header>
+
+  <div class="notice">
+    <strong>Order request:</strong> Submitting this form saves a pending
+    order request only. It does not charge your wallet or deliver followers,
+    likes, views, comments or shares. Fulfilment requires a properly
+    configured supplier.
+  </div>
+
+  <section class="panel">
     <form id="socialForm">
-      <label for="platform">Social platform</label>
+      <label for="platform">Social media platform</label>
       <select id="platform" required>
-        <option value="">Choose platform</option>
-        <option>TikTok</option>
-        <option>Instagram</option>
-        <option>YouTube</option>
-        <option>Facebook</option>
+        <option value="">Choose a platform</option>
+        <option value="TikTok">TikTok</option>
+        <option value="Instagram">Instagram</option>
+        <option value="YouTube">YouTube</option>
+        <option value="Facebook">Facebook</option>
       </select>
 
       <label for="service">Promotion service</label>
       <select id="service" required>
-        <option value="">Choose service</option>
-        <option>Followers</option>
-        <option>Likes</option>
-        <option>Views</option>
-        <option>Comments</option>
-        <option>Shares</option>
+        <option value="">Choose a service</option>
+        <option value="followers">Followers</option>
+        <option value="likes">Likes</option>
+        <option value="views">Views</option>
+        <option value="comments">Comments</option>
+        <option value="shares">Shares</option>
       </select>
 
-      <label for="targetLink">Public profile or post URL</label>
-      <input id="targetLink" type="url" maxlength="500"
-        placeholder="https://..." required>
+      <label for="targetLink">Profile, post or video URL</label>
+      <input
+        id="targetLink"
+        type="url"
+        placeholder="https://..."
+        autocomplete="url"
+        required
+        maxlength="2048"
+      >
 
       <label for="quantity">Quantity requested</label>
-      <input id="quantity" type="number" min="1" max="1000000"
-        step="1" placeholder="Enter quantity" required>
+      <input
+        id="quantity"
+        type="number"
+        inputmode="numeric"
+        min="1"
+        max="1000000"
+        step="1"
+        placeholder="Enter quantity"
+        required
+      >
 
-      <label for="amount">Agreed order amount (₦)</label>
-      <input id="amount" type="number" min="50" max="500000"
-        step="1" placeholder="Enter the agreed price" required>
+      <label for="amount">Order amount (₦)</label>
+      <input
+        id="amount"
+        type="number"
+        inputmode="decimal"
+        min="50"
+        max="500000"
+        step="1"
+        placeholder="Enter amount"
+        required
+      >
+      <p class="hint">
+        Enter the intended order amount. This page does not calculate
+        supplier prices or confirm supplier availability.
+      </p>
 
-      <p class="notice">Enter a valid public link and confirm the price before submitting. Requests remain pending until reviewed. No promotion is delivered automatically by this page.</p>
-      <button id="submitBtn" type="submit">Submit Boosting Order</button>
+      <button id="submitButton" type="submit">
+        Submit Social Order
+      </button>
     </form>
-    <div id="message" role="status" aria-live="polite"></div>
-    <a class="link" href="orders.html">View My Orders</a>
-    <a class="link" href="dashboard.html">Back to Dashboard</a>
-  </div>
-</div>
 
+    <div id="result" class="result" role="status" aria-live="polite"></div>
+  </section>
+
+  <p class="muted">
+    Need to check an order?
+    <a href="orders.html" style="color: var(--purple)">View My Orders</a>
+  </p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   const SUPABASE_URL = "https://klgsiayrnvsdssyzghaw.supabase.co";
   const SUPABASE_KEY = "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
-  const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL, SUPABASE_KEY
-  );
+
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   const form = document.getElementById("socialForm");
-  const message = document.getElementById("message");
-  const submitBtn = document.getElementById("submitBtn");
+  const submitButton = document.getElementById("submitButton");
+  const result = document.getElementById("result");
 
-  function showMessage(text, type) {
-    message.className = type || "";
-    message.textContent = text;
+  function showMessage(message) {
+    result.style.display = "block";
+    result.textContent = message;
   }
 
-  function validPlatformUrl(platform, value) {
+  async function checkLogin() {
+    const { data, error } = await db.auth.getSession();
+
+    if (error || !data.session) {
+      window.location.href =
+        "login.html?next=" + encodeURIComponent("social.html");
+      return null;
+    }
+
+    return data.session.user;
+  }
+
+  function validPlatformUrl(platform, rawUrl) {
     try {
-      const url = new URL(value);
-      if (url.protocol !== "https:" && url.protocol !== "http:") return false;
+      const url = new URL(rawUrl);
+
+      if (url.protocol !== "https:" && url.protocol !== "http:") {
+        return false;
+      }
 
       const host = url.hostname.toLowerCase().replace(/^www\./, "");
-      const allowed = {
+
+      const allowedHosts = {
         TikTok: ["tiktok.com"],
         Instagram: ["instagram.com"],
         YouTube: ["youtube.com", "youtu.be"],
         Facebook: ["facebook.com", "fb.watch"]
       };
 
-      return allowed[platform].some(domain =>
-        host === domain || host.endsWith("." + domain)
+      return (allowedHosts[platform] || []).some(
+        domain => host === domain || host.endsWith("." + domain)
       );
     } catch {
       return false;
     }
   }
 
-  form.addEventListener("submit", async function (event) {
+  form.addEventListener("submit", async function(event) {
     event.preventDefault();
-    showMessage("", "");
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Submitting...";
+    result.style.display = "none";
+
+    const platform = document.getElementById("platform").value;
+    const service = document.getElementById("service").value;
+    const targetLink = document.getElementById("targetLink").value.trim();
+    const quantity = Number(document.getElementById("quantity").value);
+    const amount = Number(document.getElementById("amount").value);
+
+    if (!platform || !service || !targetLink ||
+        !Number.isInteger(quantity) || quantity < 1 ||
+        quantity > 1000000 ||
+        !Number.isFinite(amount) || amount < 50 || amount > 500000) {
+      showMessage("Please check the platform, service, URL, quantity and amount.");
+      return;
+    }
+
+    if (!validPlatformUrl(platform, targetLink)) {
+      showMessage("Please enter a valid URL belonging to the selected platform.");
+      return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Submitting...";
 
     try {
-      const { data: sessionData, error: sessionError } =
-        await supabaseClient.auth.getSession();
+      const user = await checkLogin();
+      if (!user) return;
 
-      if (sessionError) throw sessionError;
-      const user = sessionData.session?.user;
-
-      if (!user) {
-        showMessage("Please log in first. Redirecting to login...", "error");
-        setTimeout(() => {
-          window.location.href = "login.html?next=social.html";
-        }, 900);
-        return;
-      }
-
-      const platform = document.getElementById("platform").value;
-      const service = document.getElementById("service").value;
-      const targetLink = document.getElementById("targetLink").value.trim();
-      const quantity = Number(document.getElementById("quantity").value);
-      const amount = Number(document.getElementById("amount").value);
-
-      if (!platform || !service || !validPlatformUrl(platform, targetLink)) {
-        throw new Error("Choose a platform and enter a valid URL for that platform.");
-      }
-      if (!Number.isSafeInteger(quantity) || quantity < 1 ||
-          quantity > 1000000) {
-        throw new Error("Enter a valid quantity between 1 and 1,000,000.");
-      }
-      if (!Number.isFinite(amount) || amount < 50 || amount > 500000) {
-        throw new Error("Enter a valid amount between ₦50 and ₦500,000.");
-      }
-
-      const { data, error } = await supabaseClient
+      const { data, error } = await db
         .from("orders")
         .insert({
           user_id: user.id,
@@ -193,24 +343,30 @@
 
       if (error) throw error;
 
-      showMessage(
-        "Boosting request saved! Status: PENDING. Order reference: " +
-        data.id + ". Your promotion has not started yet.",
-        "success"
-      );
-      form.reset();
+      result.style.display = "block";
+      result.replaceChildren();
+
+      const message = document.createElement("p");
+      message.textContent =
+        "Social order request saved. Status: Pending. Order reference: " +
+        data.id;
+      result.appendChild(message);
+
       const link = document.createElement("a");
       link.href = "orders.html";
-      link.className = "link";
-      link.textContent = "Track This Order";
-      message.appendChild(document.createElement("br"));
-      message.appendChild(link);
+      link.textContent = "View My Orders";
+      result.appendChild(link);
+
+      form.reset();
     } catch (error) {
       console.error("Social order error:", error);
-      showMessage(error.message || "Could not submit your order. Please try again.", "error");
+      showMessage(
+        "Could not save your social order. Please check your connection " +
+        "and try again. Error: " + (error.message || "Unknown error")
+      );
     } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = "Submit Boosting Order";
+      submitButton.disabled = false;
+      submitButton.textContent = "Submit Social Order";
     }
   });
 </script>
