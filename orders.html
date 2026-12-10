@@ -4,280 +4,341 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#100b1d">
   <title>My Orders | TeleHub</title>
-
+  <meta name="theme-color" content="#100c19">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0b0912;
-      --panel: #171322;
-      --purple: #9b5cff;
-      --silver: #d5d0e1;
-      --muted: #a59bb7;
-      --border: #332744;
+      --bg: #100c19;
+      --panel: #1c1728;
+      --purple: #a855f7;
+      --silver: #d6d3df;
+      --muted: #aaa3b8;
+      --border: #393047;
     }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
-      padding: 22px 16px 100px;
+      padding: 22px 16px 40px;
       background: var(--bg);
       color: #fff;
       font-family: Arial, sans-serif;
     }
-
-    .container {
-      max-width: 650px;
-      margin: auto;
-    }
-
-    a { color: inherit; text-decoration: none; }
-
-    .back {
-      display: inline-block;
-      color: var(--silver);
-      margin-bottom: 24px;
-    }
-
-    .brand {
-      color: var(--purple);
-      font-weight: bold;
-      font-size: 13px;
-      letter-spacing: 3px;
-    }
-
-    h1 {
-      margin: 10px 0;
-      font-size: 30px;
-    }
-
-    .intro {
-      color: var(--muted);
-      line-height: 1.6;
-    }
-
-    .filters {
+    .container { max-width: 760px; margin: auto; }
+    header { margin-bottom: 24px; }
+    .brand { color: var(--purple); font-size: 14px; font-weight: bold; letter-spacing: 3px; }
+    h1 { margin: 10px 0 8px; font-size: 29px; }
+    .muted { color: var(--muted); line-height: 1.5; }
+    nav {
       display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      margin: 22px 0;
-      padding-bottom: 5px;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 20px 0;
     }
-
+    nav a {
+      color: var(--silver);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    nav a.active, nav a:hover {
+      border-color: var(--purple);
+      color: white;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 20px 0;
+    }
     .filter {
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 10px 15px;
       background: var(--panel);
       color: var(--silver);
-      white-space: nowrap;
-      font-size: 13px;
+      border-radius: 20px;
+      padding: 10px 14px;
       cursor: pointer;
     }
-
     .filter.active {
       background: var(--purple);
       border-color: var(--purple);
       color: white;
     }
-
     .order {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 15px;
       padding: 17px;
-      margin-bottom: 14px;
+      margin-bottom: 13px;
+      overflow-wrap: anywhere;
     }
-
     .order-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 12px;
     }
-
-    .order-title {
-      font-weight: bold;
-      font-size: 16px;
-    }
-
-    .order-id {
-      color: var(--muted);
-      font-size: 12px;
-      margin-top: 7px;
-      overflow-wrap: anywhere;
-    }
-
+    .service { font-weight: bold; font-size: 16px; }
+    .amount { font-weight: bold; color: var(--silver); white-space: nowrap; }
     .status {
       display: inline-block;
-      border-radius: 20px;
       padding: 6px 10px;
-      background: #302344;
-      color: #d8bdff;
-      font-size: 11px;
-      white-space: nowrap;
+      margin-top: 12px;
+      border-radius: 20px;
+      background: #30263f;
+      color: #e9d5ff;
+      font-size: 12px;
     }
-
     .details {
-      border-top: 1px solid var(--border);
-      margin-top: 15px;
-      padding-top: 14px;
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 13px;
-    }
-
-    .muted { color: var(--muted); }
-
-    .empty {
-      text-align: center;
-      padding: 40px 20px;
-      background: var(--panel);
-      border: 1px dashed var(--border);
-      border-radius: 16px;
-    }
-
-    .empty-icon {
-      font-size: 35px;
-      margin-bottom: 12px;
-    }
-
-    .empty p {
+      margin-top: 12px;
       color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+    .message {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 22px;
+      border-radius: 14px;
+      text-align: center;
+      color: var(--silver);
       line-height: 1.6;
     }
-
-    .primary {
-      display: inline-block;
-      margin-top: 12px;
+    .retry {
       background: var(--purple);
-      padding: 13px 18px;
-      border-radius: 10px;
-      font-weight: bold;
+      color: white;
+      border: 0;
+      padding: 11px 17px;
+      border-radius: 9px;
+      margin-top: 12px;
+      cursor: pointer;
     }
-
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      display: flex;
-      justify-content: space-around;
-      gap: 5px;
-      padding: 13px 8px calc(13px + env(safe-area-inset-bottom));
-      background: #151020;
-      border-top: 1px solid var(--border);
-    }
-
-    .bottom-nav a {
+    .hidden { display: none; }
+    footer {
+      margin-top: 28px;
       color: var(--muted);
       text-align: center;
-      font-size: 11px;
-      padding: 5px;
-    }
-
-    .bottom-nav a.active { color: #c5a0ff; }
-
-    .bottom-nav span {
-      display: block;
-      font-size: 19px;
-      margin-bottom: 4px;
-    }
-
-    @media (max-width: 380px) {
-      .order-top { flex-direction: column; }
+      font-size: 12px;
     }
   </style>
 </head>
-
 <body>
   <main class="container">
-    <a class="back" href="dashboard.html">← Back to dashboard</a>
+    <header>
+      <div class="brand">TELEHUB</div>
+      <h1>My Orders</h1>
+      <div class="muted">View the services you have ordered and their latest recorded status.</div>
+    </header>
 
-    <div class="brand">TELEHUB</div>
-    <h1>My Orders</h1>
-    <p class="intro">
-      Track your data, airtime, social boosting and bill-payment orders
-      in one place.
-    </p>
+    <nav>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="history.html">Transaction History</a>
+      <a href="orders.html" class="active">My Orders</a>
+      <a href="profile.html">Profile</a>
+      <a href="fund.html">Fund Wallet</a>
+    </nav>
 
-    <div class="filters" aria-label="Filter orders">
-      <button class="filter active" data-filter="all">All orders</button>
+    <div class="toolbar" aria-label="Filter orders">
+      <button class="filter active" data-filter="all">All</button>
       <button class="filter" data-filter="pending">Pending</button>
-      <button class="filter" data-filter="processing">Processing</button>
       <button class="filter" data-filter="completed">Completed</button>
       <button class="filter" data-filter="failed">Failed</button>
     </div>
 
-    <section id="ordersList">
-      <div class="empty">
-        <div class="empty-icon">📦</div>
-        <h2>No orders yet</h2>
-        <p>
-          When you purchase a service, your orders will appear here.
-          You can check their status and details from this page.
-        </p>
-        <a class="primary" href="dashboard.html">Explore services</a>
-      </div>
+    <section id="orderList" aria-live="polite">
+      <div class="message">Loading your orders…</div>
     </section>
 
-    <p class="muted" style="font-size:12px;line-height:1.6">
-      Demo page: orders are not yet connected to Supabase or a service
-      provider. Real order history will appear after backend integration.
-    </p>
+    <footer>TeleHub · Connect More. Do More.</footer>
   </main>
 
-  <nav class="bottom-nav" aria-label="Main navigation">
-    <a href="dashboard.html">
-      <span>⌂</span>Home
-    </a>
-    <a href="orders.html" class="active">
-      <span>▤</span>Orders
-    </a>
-    <a href="history.html">
-      <span>↻</span>Transactions
-    </a>
-    <a href="profile.html">
-      <span>♙</span>Profile
-    </a>
-  </nav>
-
   <script>
-    /*
-      DEMO ONLY:
-      The order list is empty until Supabase is connected.
-      Never treat browser-side order data as proof of payment.
-    */
+    const SUPABASE_URL = "https://klgsiayrnvsdssyzghaw.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
 
-    const filterButtons = document.querySelectorAll(".filter");
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const list = document.getElementById("orderList");
+    let orders = [];
+    let activeFilter = "all";
 
-    filterButtons.forEach(function(button) {
-      button.addEventListener("click", function() {
-        filterButtons.forEach(function(item) {
-          item.classList.remove("active");
+    function safeText(value, fallback = "Not provided") {
+      return value === null || value === undefined || value === ""
+        ? fallback
+        : String(value);
+    }
+
+    function money(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return "Amount unavailable";
+      return amount.toLocaleString("en-NG", {
+        style: "currency",
+        currency: "NGN"
+      });
+    }
+
+    function formatDate(value) {
+      if (!value) return "Date unavailable";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "Date unavailable";
+      return date.toLocaleString("en-NG", {
+        dateStyle: "medium",
+        timeStyle: "short"
+      });
+    }
+
+    function normalizedStatus(value) {
+      const status = String(value || "pending").toLowerCase();
+      if (["completed", "complete", "success", "successful"].includes(status)) {
+        return "completed";
+      }
+      if (["failed", "cancelled", "canceled", "rejected"].includes(status)) {
+        return "failed";
+      }
+      return "pending";
+    }
+
+    function prettyStatus(value) {
+      return String(value || "pending")
+        .replace(/[_-]/g, " ")
+        .replace(/\b\w/g, char => char.toUpperCase());
+    }
+
+    function showMessage(message, showRetry = false) {
+      list.replaceChildren();
+      const box = document.createElement("div");
+      box.className = "message";
+      box.textContent = message;
+      list.appendChild(box);
+
+      if (showRetry) {
+        const button = document.createElement("button");
+        button.className = "retry";
+        button.textContent = "Try Again";
+        button.addEventListener("click", loadOrders);
+        box.appendChild(document.createElement("br"));
+        box.appendChild(button);
+      }
+    }
+
+    function renderOrders() {
+      list.replaceChildren();
+
+      const visible = orders.filter(order => {
+        return activeFilter === "all" ||
+          normalizedStatus(order.status) === activeFilter;
+      });
+
+      if (visible.length === 0) {
+        showMessage(
+          orders.length === 0
+            ? "You have no orders recorded yet. Your orders will appear here when they are saved to TeleHub."
+            : "No orders match this filter."
+        );
+        return;
+      }
+
+      visible.forEach(order => {
+        const card = document.createElement("article");
+        card.className = "order";
+
+        const top = document.createElement("div");
+        top.className = "order-top";
+
+        const service = document.createElement("div");
+        service.className = "service";
+        service.textContent = safeText(
+          order.service_name || order.service_type,
+          "Service order"
+        );
+
+        const amount = document.createElement("div");
+        amount.className = "amount";
+        amount.textContent = money(order.amount);
+
+        top.append(service, amount);
+
+        const status = document.createElement("span");
+        status.className = "status";
+        status.textContent = prettyStatus(order.status);
+
+        const details = document.createElement("div");
+        details.className = "details";
+
+        const orderId = document.createElement("div");
+        orderId.textContent = "Order ID: " + safeText(order.id);
+
+        const date = document.createElement("div");
+        date.textContent = "Date: " + formatDate(order.created_at);
+
+        details.append(orderId, date);
+
+        if (order.provider_reference) {
+          const reference = document.createElement("div");
+          reference.textContent = "Reference: " + order.provider_reference;
+          details.appendChild(reference);
+        }
+
+        card.append(top, status, details);
+        list.appendChild(card);
+      });
+    }
+
+    async function loadOrders() {
+      showMessage("Loading your orders…");
+
+      try {
+        const { data: sessionData, error: sessionError } =
+          await db.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        const user = sessionData.session?.user;
+
+        if (!user) {
+          showMessage("Please log in to view your orders.");
+          const link = document.createElement("a");
+          link.href = "login.html";
+          link.textContent = " Go to Login";
+          link.style.color = "#d8b4fe";
+          list.firstElementChild.appendChild(link);
+          return;
+        }
+
+        const { data, error } = await db
+          .from("orders")
+          .select("id, service_type, service_name, amount, status, provider_reference, created_at")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false })
+          .limit(100);
+
+        if (error) throw error;
+
+        orders = data || [];
+        renderOrders();
+      } catch (error) {
+        console.error("Unable to load orders:", error);
+        showMessage(
+          "We couldn't load your orders. Please check your connection and try again. If the problem continues, the database permissions or column names may need checking.",
+          true
+        );
+      }
+    }
+
+    document.querySelectorAll(".filter").forEach(button => {
+      button.addEventListener("click", () => {
+        activeFilter = button.dataset.filter;
+
+        document.querySelectorAll(".filter").forEach(item => {
+          item.classList.toggle("active", item === button);
         });
 
-        button.classList.add("active");
-
-        // Real order filtering will be added with the database.
-        const list = document.getElementById("ordersList");
-        list.innerHTML = `
-          <div class="empty">
-            <div class="empty-icon">📦</div>
-            <h2>No ${button.dataset.filter === "all"
-              ? ""
-              : button.dataset.filter + " "}orders to display</h2>
-            <p>
-              Your verified order history will appear here once
-              TeleHub is connected to its database.
-            </p>
-            <a class="primary" href="dashboard.html">Explore services</a>
-          </div>
-        `;
+        renderOrders();
       });
     });
+
+    loadOrders();
   </script>
 </body>
 </html>
