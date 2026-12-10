@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,7 +11,7 @@
       --bg: #0b0712;
       --card: #171020;
       --purple: #a855f7;
-      --light-purple: #c084fc;
+      --light: #c084fc;
       --silver: #e4e0eb;
       --muted: #a69bb5;
       --border: rgba(192,132,252,.2);
@@ -63,7 +62,7 @@
       border: 1px solid var(--border);
       border-radius: 13px;
       background: var(--card);
-      color: var(--light-purple);
+      color: var(--light);
       font-size: 24px;
     }
 
@@ -72,8 +71,9 @@
       font-weight: 800;
     }
 
-    .brand span {
-      color: var(--light-purple);
+    .brand span,
+    .eyebrow {
+      color: var(--light);
     }
 
     .heading {
@@ -82,7 +82,6 @@
 
     .eyebrow {
       margin-bottom: 9px;
-      color: var(--light-purple);
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 2px;
@@ -137,7 +136,7 @@
       margin-top: 7px;
       color: var(--muted);
       font-size: 11px;
-      line-height: 1.5;
+      line-height: 1.6;
     }
 
     input, select {
@@ -145,7 +144,7 @@
       min-height: 49px;
       padding: 13px 14px;
       outline: none;
-      border: 1px solid rgba(192,132,252,.22);
+      border: 1px solid var(--border);
       border-radius: 12px;
       background: #100b18;
       color: white;
@@ -161,32 +160,27 @@
       box-shadow: 0 0 0 3px rgba(168,85,247,.12);
     }
 
-    select:disabled {
-      opacity: .6;
-    }
-
     .network-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0,1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
 
     .network-option {
-      position: relative;
       display: flex;
       align-items: center;
       gap: 10px;
       min-height: 62px;
       margin: 0;
       padding: 12px;
-      border: 1px solid rgba(192,132,252,.2);
+      border: 1px solid var(--border);
       border-radius: 13px;
       background: #100b18;
       cursor: pointer;
     }
 
     .network-option:has(input:checked) {
-      border-color: var(--light-purple);
+      border-color: var(--light);
       background: rgba(168,85,247,.12);
     }
 
@@ -216,8 +210,7 @@
     }
 
     .summary {
-      margin-top: 5px;
-      margin-bottom: 20px;
+      margin: 5px 0 20px;
       padding: 17px;
       border: 1px solid var(--border);
       border-radius: 15px;
@@ -244,6 +237,7 @@
     .summary-row strong {
       color: var(--silver);
       text-align: right;
+      overflow-wrap: anywhere;
     }
 
     .summary-row.total {
@@ -254,14 +248,11 @@
     }
 
     .summary-row.total strong {
-      color: var(--light-purple);
+      color: var(--light);
       font-size: 20px;
     }
 
     .purchase-button {
-      display: flex;
-      align-items: center;
-      justify-content: center;
       width: 100%;
       min-height: 51px;
       padding: 14px;
@@ -275,16 +266,9 @@
       box-shadow: 0 8px 24px rgba(168,85,247,.2);
     }
 
-    .purchase-button:active {
-      transform: scale(.99);
-    }
-
-    .security-note {
-      margin-top: 16px;
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.7;
-      text-align: center;
+    .purchase-button:disabled {
+      opacity: .65;
+      cursor: wait;
     }
 
     .message {
@@ -297,10 +281,24 @@
       color: #e9d5ff;
       font-size: 13px;
       line-height: 1.7;
+      overflow-wrap: anywhere;
     }
 
     .message.show {
       display: block;
+    }
+
+    .message a {
+      color: var(--light);
+      text-decoration: underline;
+    }
+
+    .security-note {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.7;
+      text-align: center;
     }
 
     .footer {
@@ -328,11 +326,12 @@
       }
     }
   </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body>
   <main class="container">
-
     <header class="topbar">
       <a class="back" href="dashboard.html" aria-label="Back to dashboard">‹</a>
       <a class="brand" href="index.html">Tele<span>Hub</span></a>
@@ -347,13 +346,12 @@
     </section>
 
     <div class="notice">
-      <strong>Important:</strong> This page is currently a design demo.
-      The sample plans and prices are not live provider offers. No payment
-      will be taken and no data will be delivered.
+      <strong>Order request:</strong> The plans and prices below are examples.
+      Submitting saves a pending order request only. It does not charge your
+      wallet or deliver data.
     </div>
 
     <form class="form-card" id="dataForm">
-
       <div class="field">
         <label>Choose your network</label>
 
@@ -397,21 +395,25 @@
           pattern="0[0-9]{10}"
           required
         >
-        <span class="hint">Enter the Nigerian phone number that should receive the data.</span>
+        <span class="hint">
+          Enter the Nigerian phone number that should receive the data.
+        </span>
       </div>
 
       <div class="field">
         <label for="plan">Choose a data plan</label>
         <select id="plan" name="plan" required>
           <option value="">Select a plan</option>
-          <option value="500">500 MB — Demo price ₦150</option>
-          <option value="1000">1 GB — Demo price ₦300</option>
-          <option value="2000">2 GB — Demo price ₦600</option>
-          <option value="3000">3 GB — Demo price ₦900</option>
-          <option value="5000">5 GB — Demo price ₦1,500</option>
-          <option value="10000">10 GB — Demo price ₦3,000</option>
+          <option value="500">500 MB — Example price ₦150</option>
+          <option value="1000">1 GB — Example price ₦300</option>
+          <option value="2000">2 GB — Example price ₦600</option>
+          <option value="3000">3 GB — Example price ₦900</option>
+          <option value="5000">5 GB — Example price ₦1,500</option>
+          <option value="10000">10 GB — Example price ₦3,000</option>
         </select>
-        <span class="hint">These are example prices for layout testing only.</span>
+        <span class="hint">
+          Example prices only. Confirm supplier prices before selling these plans.
+        </span>
       </div>
 
       <div class="summary">
@@ -433,30 +435,36 @@
         </div>
 
         <div class="summary-row total">
-          <span>Demo total</span>
+          <span>Example total</span>
           <strong id="summaryPrice">₦0</strong>
         </div>
       </div>
 
-      <button class="purchase-button" type="submit">
-        Continue
-      </button>
+      <button class="purchase-button" type="submit">Submit Order Request</button>
 
       <div class="message" id="message" role="status" aria-live="polite"></div>
 
       <p class="security-note">
-        Your order will only become real after TeleHub is connected to its
-        database, wallet system, and an approved data supplier.
+        This records an order request only. Payment verification, secure wallet
+        processing and an approved data supplier are still required for delivery.
       </p>
     </form>
 
     <footer class="footer">
       © 2026 TeleHub. Connect More. Do More.
     </footer>
-
   </main>
 
   <script>
+    const SUPABASE_URL = "https://klgsiayrnvsdssyzghaw.supabase.co";
+    const SUPABASE_KEY =
+      "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
     const form = document.getElementById("dataForm");
     const phoneInput = document.getElementById("phone");
     const planSelect = document.getElementById("plan");
@@ -501,6 +509,22 @@
         plan ? formatNaira(plan.price) : "₦0";
     }
 
+    function showMessage(text) {
+      message.replaceChildren();
+      message.textContent = text;
+      message.classList.add("show");
+    }
+
+    function addOrdersLink() {
+      const link = document.createElement("a");
+      link.href = "orders.html";
+      link.textContent = "View My Orders";
+      link.style.display = "inline-block";
+      link.style.marginTop = "8px";
+      message.appendChild(document.createElement("br"));
+      message.appendChild(link);
+    }
+
     document.querySelectorAll('input[name="network"]').forEach(input => {
       input.addEventListener("change", updateSummary);
     });
@@ -508,19 +532,93 @@
     phoneInput.addEventListener("input", updateSummary);
     planSelect.addEventListener("change", updateSummary);
 
-    form.addEventListener("submit", function(event) {
+    form.addEventListener("submit", async event => {
       event.preventDefault();
 
-      if (!form.reportValidity()) {
+      if (!form.reportValidity()) return;
+
+      const button = form.querySelector('button[type="submit"]');
+      const network = getNetwork();
+      const plan = planDetails[planSelect.value];
+      const phone = phoneInput.value.trim();
+
+      if (!network || !plan || !phone) {
+        showMessage("Please choose a network, plan and phone number.");
         return;
       }
 
-      message.textContent =
-        "Demo only: your details are valid, but no order has been placed. " +
-        "We still need to connect Supabase and a real data supplier before purchases can work.";
+      button.disabled = true;
+      button.textContent = "Saving order...";
+      showMessage("Checking your login and saving your order request...");
 
-      message.classList.add("show");
+      try {
+        const {
+          data: sessionData,
+          error: sessionError
+        } = await supabaseClient.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        const user = sessionData.session?.user;
+
+        if (!user) {
+          showMessage("Please log in before submitting an order request.");
+
+          const link = document.createElement("a");
+          link.href = "login.html";
+          link.textContent = "Go to Login";
+          link.style.display = "inline-block";
+          link.style.marginTop = "8px";
+          message.appendChild(document.createElement("br"));
+          message.appendChild(link);
+          return;
+        }
+
+        const { data: savedOrder, error } = await supabaseClient
+          .from("orders")
+          .insert({
+            user_id: user.id,
+            service_type: "data",
+            service_name: network + " " + plan.name + " Data",
+            customer_details: {
+              network: network,
+              phone: phone,
+              plan: plan.name
+            },
+            amount: plan.price,
+            status: "pending"
+          })
+          .select("id")
+          .single();
+
+        if (error) throw error;
+
+        showMessage(
+          "Your data order request was saved successfully. Status: Pending. " +
+          "No payment was taken and no data has been delivered. Order ID: " +
+          savedOrder.id
+        );
+
+        addOrdersLink();
+        form.reset();
+        updateSummary();
+
+      } catch (error) {
+        console.error("Data order error:", error);
+
+        showMessage(
+          "We couldn't save your order request. Check your connection and " +
+          "login, then try again. If it continues, check the Supabase orders " +
+          "table permissions and required columns."
+        );
+
+      } finally {
+        button.disabled = false;
+        button.textContent = "Submit Order Request";
+      }
     });
+
+    updateSummary();
   </script>
 </body>
 </html>
