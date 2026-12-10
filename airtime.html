@@ -1,9 +1,8 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0b0712">
   <title>Buy Airtime | TeleHub</title>
 
@@ -72,13 +71,17 @@
       font-weight: 800;
     }
 
-    .brand span {
+    .brand span,
+    .eyebrow {
       color: var(--light);
+    }
+
+    .heading {
+      margin-bottom: 24px;
     }
 
     .eyebrow {
       margin-bottom: 9px;
-      color: var(--light);
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 2px;
@@ -95,10 +98,6 @@
       color: var(--muted);
       font-size: 14px;
       line-height: 1.7;
-    }
-
-    .heading {
-      margin-bottom: 24px;
     }
 
     .notice {
@@ -137,7 +136,7 @@
       min-height: 49px;
       padding: 13px 14px;
       outline: none;
-      border: 1px solid rgba(192,132,252,.22);
+      border: 1px solid var(--border);
       border-radius: 12px;
       background: #100b18;
       color: white;
@@ -163,7 +162,7 @@
 
     .network-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0,1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
 
@@ -212,7 +211,7 @@
 
     .amount-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0,1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 9px;
       margin-top: 11px;
     }
@@ -262,6 +261,7 @@
     .summary-row strong {
       color: var(--silver);
       text-align: right;
+      overflow-wrap: anywhere;
     }
 
     .summary-row.total {
@@ -290,6 +290,11 @@
       box-shadow: 0 8px 24px rgba(168,85,247,.2);
     }
 
+    .purchase-button:disabled {
+      opacity: .65;
+      cursor: wait;
+    }
+
     .message {
       display: none;
       margin-top: 15px;
@@ -300,10 +305,16 @@
       color: #e9d5ff;
       font-size: 13px;
       line-height: 1.7;
+      overflow-wrap: anywhere;
     }
 
     .message.show {
       display: block;
+    }
+
+    .message a {
+      color: var(--light);
+      text-decoration: underline;
     }
 
     .security-note {
@@ -335,11 +346,12 @@
       }
     }
   </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body>
   <main class="container">
-
     <header class="topbar">
       <a class="back" href="dashboard.html" aria-label="Back to dashboard">‹</a>
       <a class="brand" href="index.html">Tele<span>Hub</span></a>
@@ -354,12 +366,11 @@
     </section>
 
     <div class="notice">
-      <strong>Demo mode:</strong> This page does not process payments or
-      send airtime yet. The Continue button only validates your selections.
+      <strong>Order request:</strong> Submitting this form saves a pending
+      order request only. It does not charge your wallet or send airtime.
     </div>
 
     <form class="form-card" id="airtimeForm">
-
       <div class="field">
         <label class="field-label">Choose your network</label>
 
@@ -429,7 +440,7 @@
           <button class="amount-button" type="button" data-amount="5000">₦5,000</button>
         </div>
 
-        <span class="hint">Demo amount range: ₦50 to ₦50,000.</span>
+        <span class="hint">Amount range for this form: ₦50 to ₦50,000.</span>
       </div>
 
       <div class="summary">
@@ -451,29 +462,36 @@
         </div>
 
         <div class="summary-row total">
-          <span>Demo total</span>
+          <span>Order amount</span>
           <strong id="summaryTotal">₦0</strong>
         </div>
       </div>
 
-      <button class="purchase-button" type="submit">Continue</button>
+      <button class="purchase-button" type="submit">Submit Order Request</button>
 
       <div class="message" id="message" role="status" aria-live="polite"></div>
 
       <p class="security-note">
-        Real airtime purchases will require a connected database, verified
-        wallet balance, and an approved airtime provider.
+        Actual airtime delivery requires secure payment handling and an
+        approved airtime supplier. A pending request is not a completed purchase.
       </p>
-
     </form>
 
     <footer class="footer">
       © 2026 TeleHub. Connect More. Do More.
     </footer>
-
   </main>
 
   <script>
+    const SUPABASE_URL = "https://klgsiayrnvsdssyzghaw.supabase.co";
+    const SUPABASE_KEY =
+      "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
     const form = document.getElementById("airtimeForm");
     const phoneInput = document.getElementById("phone");
     const amountInput = document.getElementById("amount");
@@ -509,6 +527,23 @@
         amount > 0 ? formatNaira(amount) : "₦0";
     }
 
+    function showMessage(text) {
+      message.replaceChildren();
+      message.textContent = text;
+      message.classList.add("show");
+    }
+
+    function addOrdersLink() {
+      const link = document.createElement("a");
+      link.href = "orders.html";
+      link.textContent = "View My Orders";
+      link.style.display = "inline-block";
+      link.style.marginTop = "8px";
+
+      message.appendChild(document.createElement("br"));
+      message.appendChild(link);
+    }
+
     document.querySelectorAll('input[name="network"]').forEach(input => {
       input.addEventListener("change", updateSummary);
     });
@@ -537,19 +572,109 @@
       });
     });
 
-    form.addEventListener("submit", event => {
+    form.addEventListener("submit", async event => {
       event.preventDefault();
 
-      if (!form.reportValidity()) {
+      if (!form.reportValidity()) return;
+
+      const button = form.querySelector('button[type="submit"]');
+      const network = getNetwork();
+      const phone = phoneInput.value.trim();
+      const amount = Number(amountInput.value);
+
+      if (
+        !network ||
+        !/^0[0-9]{10}$/.test(phone) ||
+        !Number.isFinite(amount) ||
+        amount < 50 ||
+        amount > 50000 ||
+        amount % 50 !== 0
+      ) {
+        showMessage(
+          "Please check the network, 11-digit phone number, and amount. " +
+          "The amount must be between ₦50 and ₦50,000 in increments of ₦50."
+        );
         return;
       }
 
-      message.textContent =
-        "Demo only: your details are valid, but no airtime order was placed. " +
-        "TeleHub must be connected to its backend and an airtime provider before purchases can work.";
+      button.disabled = true;
+      button.textContent = "Saving order...";
+      showMessage("Checking your login and saving your order request...");
 
-      message.classList.add("show");
+      try {
+        const {
+          data: sessionData,
+          error: sessionError
+        } = await supabaseClient.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        const user = sessionData.session?.user;
+
+        if (!user) {
+          showMessage("Please log in before submitting an order request.");
+
+          const link = document.createElement("a");
+          link.href = "login.html";
+          link.textContent = "Go to Login";
+          link.style.display = "inline-block";
+          link.style.marginTop = "8px";
+
+          message.appendChild(document.createElement("br"));
+          message.appendChild(link);
+          return;
+        }
+
+        const { data: savedOrder, error } = await supabaseClient
+          .from("orders")
+          .insert({
+            user_id: user.id,
+            service_type: "airtime",
+            service_name: network + " Airtime",
+            customer_details: {
+              network: network,
+              phone: phone,
+              airtime_amount: amount
+            },
+            amount: amount,
+            status: "pending"
+          })
+          .select("id")
+          .single();
+
+        if (error) throw error;
+
+        showMessage(
+          "Your airtime order request was saved successfully. Status: Pending. " +
+          "No payment was taken and no airtime has been delivered. Order ID: " +
+          savedOrder.id
+        );
+
+        addOrdersLink();
+        form.reset();
+
+        document.querySelectorAll("[data-amount]").forEach(item => {
+          item.classList.remove("selected");
+        });
+
+        updateSummary();
+
+      } catch (error) {
+        console.error("Airtime order error:", error);
+
+        showMessage(
+          "We couldn't save your order request. Check your connection and " +
+          "login, then try again. If it continues, check the Supabase orders " +
+          "table permissions and required columns."
+        );
+
+      } finally {
+        button.disabled = false;
+        button.textContent = "Submit Order Request";
+      }
     });
+
+    updateSummary();
   </script>
 </body>
 </html>
