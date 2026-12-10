@@ -5,143 +5,287 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cable TV | TeleHub</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta name="theme-color" content="#100a18">
+
   <style>
     :root {
-      --purple: #9b5cff;
-      --bg: #09090f;
-      --panel: #15151f;
-      --silver: #d8d8e4;
-      --muted: #a4a4b5;
-      --border: #343044;
+      --bg: #0b0811;
+      --panel: #17111f;
+      --panel2: #100c17;
+      --purple: #bd83ff;
+      --border: #382747;
+      --text: #f6f1fc;
+      --muted: #b5a9c3;
     }
+
     * { box-sizing: border-box; }
+
     body {
-      margin: 0; padding: 22px 15px 40px;
-      background: radial-gradient(ellipse at top, #211337, var(--bg) 58%);
-      color: white; font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, sans-serif;
     }
-    .wrap { max-width: 560px; margin: auto; }
-    .brand { color: var(--purple); font-weight: 800; letter-spacing: 3px; }
-    h1 { margin-bottom: 8px; font-size: 30px; }
-    p { color: var(--muted); line-height: 1.5; }
+
+    main {
+      max-width: 650px;
+      margin: 0 auto;
+    }
+
+    header { margin-bottom: 24px; }
+
+    .brand {
+      font-size: 21px;
+      font-weight: 800;
+      margin: 18px 0;
+    }
+
+    .brand span { color: var(--purple); }
+
+    .back-dashboard {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 15px;
+      margin: 0 0 22px;
+      color: var(--purple);
+      background: var(--panel);
+      border: 1px solid #70449a;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    h1 { margin: 8px 0; font-size: 30px; }
+
+    .eyebrow {
+      color: var(--purple);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .muted {
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .notice {
+      margin: 20px 0;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--panel2);
+      color: #d4c7e2;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
     .panel {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 18px; padding: 20px; margin-top: 20px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: var(--panel);
     }
-    label { display: block; margin: 17px 0 8px; color: var(--silver); font-size: 14px; }
+
+    label {
+      display: block;
+      margin: 17px 0 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
     input, select {
-      width: 100%; padding: 14px; border-radius: 10px;
-      border: 1px solid var(--border); background: #0c0c13;
-      color: white; font-size: 16px;
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel2);
+      color: var(--text);
+      font-size: 15px;
     }
-    button, .link {
-      display: block; width: 100%; padding: 14px; margin-top: 18px;
-      border: 0; border-radius: 10px; text-align: center;
-      font-weight: bold; font-size: 15px; text-decoration: none;
+
+    input:focus, select:focus {
+      outline: 2px solid var(--purple);
+      outline-offset: 1px;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 22px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--purple);
+      color: #160b20;
+      font-size: 15px;
+      font-weight: 800;
       cursor: pointer;
     }
-    button { background: var(--purple); color: #fff; }
+
     button:disabled { opacity: .6; cursor: wait; }
-    .link { background: #262132; color: var(--silver); }
-    .notice { font-size: 13px; }
-    #message { overflow-wrap: anywhere; }
-    .success { color: #8ff0b3; }
-    .error { color: #ff9999; }
+
+    .result {
+      display: none;
+      margin-top: 18px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .result a { color: var(--purple); }
+    .hint { color: var(--muted); font-size: 12px; line-height: 1.5; }
   </style>
 </head>
-<body>
-<div class="wrap">
-  <div class="brand">TELEHUB</div>
-  <h1>Cable TV Subscription</h1>
-  <p>Submit your cable subscription request and track its status from your orders page.</p>
 
-  <div class="panel">
+<body>
+<main>
+  <header>
+    <div class="brand">Tele<span>Hub</span></div>
+
+    <a class="back-dashboard" href="dashboard.html">
+      <span aria-hidden="true">←</span> Back to Dashboard
+    </a>
+
+    <div class="eyebrow">STAY CONNECTED</div>
+    <h1>Cable TV</h1>
+    <p class="muted">
+      Submit a cable subscription request and check its status in your orders.
+    </p>
+  </header>
+
+  <div class="notice">
+    <strong>Order request:</strong> Submitting this form saves a pending
+    order request only. It does not charge your wallet or activate a
+    subscription. Confirm provider availability and pricing before accepting
+    customer payments.
+  </div>
+
+  <section class="panel">
     <form id="cableForm">
       <label for="provider">Cable provider</label>
       <select id="provider" required>
-        <option value="">Choose provider</option>
-        <option>DStv</option>
-        <option>GOtv</option>
-        <option>Startimes</option>
+        <option value="">Choose a provider</option>
+        <option value="DStv">DStv</option>
+        <option value="GOtv">GOtv</option>
+        <option value="Startimes">Startimes</option>
       </select>
 
       <label for="smartcard">Smartcard / IUC number</label>
-      <input id="smartcard" inputmode="numeric" maxlength="20"
-        placeholder="Enter decoder number" required>
+      <input
+        id="smartcard"
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        placeholder="Enter smartcard or IUC number"
+        required
+        maxlength="40"
+      >
 
       <label for="customerName">Customer name (optional)</label>
-      <input id="customerName" maxlength="80" placeholder="Name on decoder">
+      <input
+        id="customerName"
+        type="text"
+        autocomplete="name"
+        placeholder="Enter customer name"
+        maxlength="100"
+      >
 
-      <label for="package">Subscription package</label>
-      <input id="package" maxlength="100"
-        placeholder="e.g. Compact, Jolli, Nova" required>
+      <label for="packageName">Package name</label>
+      <input
+        id="packageName"
+        type="text"
+        placeholder="e.g. Compact or Jolli"
+        required
+        maxlength="100"
+      >
 
       <label for="amount">Amount (₦)</label>
-      <input id="amount" type="number" min="50" max="500000"
-        step="1" placeholder="Enter the agreed price" required>
+      <input
+        id="amount"
+        type="number"
+        inputmode="decimal"
+        min="50"
+        max="500000"
+        step="1"
+        placeholder="Enter amount"
+        required
+      >
+      <p class="hint">
+        Enter the intended order amount. This form does not verify the
+        package price with a cable provider.
+      </p>
 
-      <p class="notice">Confirm the package and price before submitting. This creates a pending order; it does not activate your decoder yet.</p>
-      <button id="submitBtn" type="submit">Submit Cable Order</button>
+      <button id="submitButton" type="submit">Submit Cable Order</button>
     </form>
-    <div id="message" role="status" aria-live="polite"></div>
-    <a class="link" href="orders.html">View My Orders</a>
-    <a class="link" href="dashboard.html">Back to Dashboard</a>
-  </div>
-</div>
 
+    <div id="result" class="result" role="status" aria-live="polite"></div>
+  </section>
+
+  <p class="muted">
+    Need to check an order?
+    <a href="orders.html" style="color: var(--purple)">View My Orders</a>
+  </p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   const SUPABASE_URL = "https://klgsiayrnvsdssyzghaw.supabase.co";
   const SUPABASE_KEY = "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
-  const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL, SUPABASE_KEY
-  );
+
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   const form = document.getElementById("cableForm");
-  const message = document.getElementById("message");
-  const submitBtn = document.getElementById("submitBtn");
+  const submitButton = document.getElementById("submitButton");
+  const result = document.getElementById("result");
 
-  function showMessage(text, type) {
-    message.className = type || "";
-    message.textContent = text;
+  function showMessage(message) {
+    result.style.display = "block";
+    result.textContent = message;
   }
 
-  form.addEventListener("submit", async function (event) {
+  async function checkLogin() {
+    const { data, error } = await db.auth.getSession();
+
+    if (error || !data.session) {
+      window.location.href =
+        "login.html?next=" + encodeURIComponent("cable.html");
+      return null;
+    }
+
+    return data.session.user;
+  }
+
+  form.addEventListener("submit", async function(event) {
     event.preventDefault();
-    showMessage("", "");
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Submitting...";
+    result.style.display = "none";
+
+    const provider = document.getElementById("provider").value;
+    const smartcard = document.getElementById("smartcard").value.trim();
+    const customerName = document.getElementById("customerName").value.trim();
+    const packageName = document.getElementById("packageName").value.trim();
+    const amount = Number(document.getElementById("amount").value);
+
+    if (!provider || !smartcard || !packageName ||
+        !Number.isFinite(amount) || amount < 50 || amount > 500000) {
+      showMessage("Please check all required fields and the amount.");
+      return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Submitting...";
 
     try {
-      const { data: sessionData, error: sessionError } =
-        await supabaseClient.auth.getSession();
+      const user = await checkLogin();
+      if (!user) return;
 
-      if (sessionError) throw sessionError;
-      const user = sessionData.session?.user;
-
-      if (!user) {
-        showMessage("Please log in first. Redirecting to login...", "error");
-        setTimeout(() => {
-          window.location.href = "login.html?next=cable.html";
-        }, 900);
-        return;
-      }
-
-      const provider = document.getElementById("provider").value;
-      const smartcard = document.getElementById("smartcard").value.trim();
-      const customerName = document.getElementById("customerName").value.trim();
-      const packageName = document.getElementById("package").value.trim();
-      const amount = Number(document.getElementById("amount").value);
-
-      if (!provider || !/^[0-9]{5,20}$/.test(smartcard)) {
-        throw new Error("Choose a provider and enter a valid decoder number.");
-      }
-      if (!packageName || !Number.isFinite(amount) ||
-          amount < 50 || amount > 500000) {
-        throw new Error("Enter a package and a valid amount.");
-      }
-
-      const { data, error } = await supabaseClient
+      const { data, error } = await db
         .from("orders")
         .insert({
           user_id: user.id,
@@ -161,24 +305,30 @@
 
       if (error) throw error;
 
-      showMessage(
-        "Order saved successfully! Status: PENDING. Order reference: " +
-        data.id + ". Your subscription has not been activated yet.",
-        "success"
-      );
-      form.reset();
+      result.style.display = "block";
+      result.replaceChildren();
+
+      const message = document.createElement("p");
+      message.textContent =
+        "Cable order request saved. Status: Pending. Order reference: " +
+        data.id;
+      result.appendChild(message);
+
       const link = document.createElement("a");
       link.href = "orders.html";
-      link.className = "link";
-      link.textContent = "Track This Order";
-      message.appendChild(document.createElement("br"));
-      message.appendChild(link);
+      link.textContent = "View My Orders";
+      result.appendChild(link);
+
+      form.reset();
     } catch (error) {
       console.error("Cable order error:", error);
-      showMessage(error.message || "Could not submit your order. Please try again.", "error");
+      showMessage(
+        "Could not save your cable order. Please check your connection " +
+        "and try again. Error: " + (error.message || "Unknown error")
+      );
     } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = "Submit Cable Order";
+      submitButton.disabled = false;
+      submitButton.textContent = "Submit Cable Order";
     }
   });
 </script>
