@@ -2,209 +2,354 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#100b1c">
-<title>My Profile | TeleHub</title>
-<style>
-:root {
-  --bg: #0b0812;
-  --panel: #171220;
-  --purple: #9b5cff;
-  --silver: #d5d1df;
-  --muted: #a49bad;
-  --border: #30263d;
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: #fff;
-  font-family: Arial, sans-serif;
-}
-header {
-  padding: 22px 18px;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.brand { font-size: 23px; font-weight: 800; }
-.brand span { color: var(--purple); }
-main { max-width: 620px; margin: auto; padding: 22px 16px 100px; }
-h1 { font-size: 27px; margin-bottom: 7px; }
-.subtitle { color: var(--muted); font-size: 14px; line-height: 1.5; }
-.profile-card, .section {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 20px;
-  margin-top: 20px;
-}
-.profile-top {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-}
-.avatar {
-  width: 66px;
-  height: 66px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: #302044;
-  border: 2px solid var(--purple);
-  color: #e8d8ff;
-  font-size: 27px;
-}
-.profile-top h2 { margin: 0 0 6px; font-size: 19px; }
-.status { color: var(--silver); font-size: 12px; }
-.section h2 { margin: 0 0 16px; font-size: 17px; }
-.field { margin-bottom: 15px; }
-label {
-  display: block;
-  color: var(--silver);
-  font-size: 13px;
-  margin-bottom: 8px;
-}
-input {
-  width: 100%;
-  padding: 13px;
-  background: #0e0a16;
-  color: white;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  font-size: 15px;
-}
-input:focus { outline: 1px solid var(--purple); }
-button, .action {
-  display: block;
-  width: 100%;
-  text-align: center;
-  padding: 14px;
-  border: 0;
-  border-radius: 11px;
-  background: var(--purple);
-  color: white;
-  font-size: 14px;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-}
-.secondary {
-  background: #21182e;
-  border: 1px solid var(--border);
-  margin-top: 10px;
-}
-.note {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
-  margin-top: 12px;
-}
-.links { display: grid; gap: 10px; }
-.links a {
-  padding: 14px;
-  color: var(--silver);
-  background: #100c19;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  text-decoration: none;
-  font-size: 14px;
-}
-.message { font-size: 13px; color: #d9c4ff; margin-top: 12px; }
-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: space-around;
-  gap: 5px;
-  padding: 12px 5px calc(12px + env(safe-area-inset-bottom));
-  background: #100c18;
-  border-top: 1px solid var(--border);
-}
-nav a {
-  color: var(--muted);
-  text-decoration: none;
-  text-align: center;
-  font-size: 11px;
-  padding: 5px;
-}
-nav a.active { color: #c9a4ff; }
-@media (min-width: 600px) {
-  main { padding-top: 32px; }
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#100b1c">
+  <title>My Profile | TeleHub</title>
+
+  <style>
+    :root {
+      --bg: #0b0812;
+      --panel: #171220;
+      --purple: #9b5cff;
+      --silver: #d5d1df;
+      --muted: #a49bad;
+      --border: #30263d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding-bottom: 90px;
+      background: var(--bg);
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    a { text-decoration: none; }
+
+    header {
+      padding: 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand { font-size: 23px; font-weight: 800; }
+    .brand span { color: var(--purple); }
+
+    .logout-button {
+      padding: 10px 13px;
+      border: 1px solid var(--purple);
+      border-radius: 10px;
+      background: #21182e;
+      color: var(--silver);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .logout-button:disabled { opacity: .6; }
+
+    main {
+      max-width: 620px;
+      margin: auto;
+      padding: 22px 16px 35px;
+    }
+
+    h1 { margin: 0 0 7px; font-size: 27px; }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .profile-card, .section {
+      margin-top: 20px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--panel);
+    }
+
+    .profile-top {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .avatar {
+      width: 66px;
+      height: 66px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #302044;
+      border: 2px solid var(--purple);
+      color: #e8d8ff;
+      font-size: 27px;
+    }
+
+    .profile-top h2 { margin: 0 0 6px; font-size: 19px; }
+    .status { color: var(--silver); font-size: 12px; }
+
+    .section h2 { margin: 0 0 16px; font-size: 17px; }
+
+    .field { margin-bottom: 15px; }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--silver);
+      font-size: 13px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #0e0a16;
+      color: white;
+      font-size: 15px;
+    }
+
+    input:focus { outline: 1px solid var(--purple); }
+
+    button, .action {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--purple);
+      color: white;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .secondary {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      background: #21182e;
+    }
+
+    .note {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .links { display: grid; gap: 10px; }
+
+    .links a {
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #100c19;
+      color: var(--silver);
+      font-size: 14px;
+    }
+
+    .message {
+      margin-top: 12px;
+      color: #d9c4ff;
+      font-size: 13px;
+    }
+
+    nav {
+      position: fixed;
+      z-index: 5;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: flex;
+      justify-content: space-around;
+      gap: 5px;
+      padding: 12px 5px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      background: #100c18;
+    }
+
+    nav a {
+      padding: 5px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 11px;
+    }
+
+    nav a.active { color: #c9a4ff; }
+
+    @media (min-width: 600px) {
+      main { padding-top: 32px; }
+    }
+  </style>
 </head>
+
 <body>
-<header>
-  <div class="brand">Tele<span>Hub</span></div>
-  <span style="color:#d5d1df;font-size:12px">MY ACCOUNT</span>
-</header>
+  <header>
+    <a class="brand" href="dashboard.html">Tele<span>Hub</span></a>
+    <button class="logout-button" id="logoutBtn" type="button">
+      Log Out
+    </button>
+  </header>
 
-<main>
-  <h1>My Profile</h1>
-  <p class="subtitle">Manage your account details and access your TeleHub services.</p>
+  <main>
+    <h1>My Profile</h1>
+    <p class="subtitle">
+      Manage your account details and access your TeleHub services.
+    </p>
 
-  <section class="profile-card">
-    <div class="profile-top">
-      <div class="avatar">👤</div>
-      <div>
-        <h2 id="displayName">TeleHub Customer</h2>
-        <div class="status">Customer account</div>
+    <p class="message" id="logoutMessage" role="status"></p>
+
+    <section class="profile-card">
+      <div class="profile-top">
+        <div class="avatar" aria-hidden="true">👤</div>
+        <div>
+          <h2 id="displayName">TeleHub Customer</h2>
+          <div class="status">Customer account</div>
+        </div>
       </div>
-    </div>
-    <p class="note">Your registered account information will appear here after account authentication is connected.</p>
-  </section>
+      <p class="note">
+        Your registered account information is displayed here when authentication is connected.
+      </p>
+    </section>
 
-  <section class="section">
-    <h2>Personal Information</h2>
-    <form id="profileForm">
-      <div class="field">
-        <label for="fullName">Full name</label>
-        <input id="fullName" name="fullName" type="text" placeholder="Enter your full name" autocomplete="name">
+    <section class="section">
+      <h2>Personal Information</h2>
+
+      <form id="profileForm">
+        <div class="field">
+          <label for="fullName">Full name</label>
+          <input id="fullName" name="fullName" type="text"
+            placeholder="Enter your full name" autocomplete="name">
+        </div>
+
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email"
+            placeholder="Your registered email" autocomplete="email" readonly>
+        </div>
+
+        <div class="field">
+          <label for="phone">Phone number</label>
+          <input id="phone" name="phone" type="tel"
+            placeholder="e.g. 08012345678" autocomplete="tel">
+        </div>
+
+        <button type="submit">Save Profile</button>
+        <p class="message" id="profileMessage" role="status"></p>
+        <p class="note">
+          Profile editing is a preview for now. Changes are not saved to a database.
+        </p>
+      </form>
+    </section>
+
+    <section class="section">
+      <h2>Account &amp; Services</h2>
+
+      <div class="links">
+        <a href="dashboard.html">← Back to Dashboard</a>
+        <a href="fund.html">Fund My Wallet</a>
+        <a href="orders.html">My Orders</a>
+        <a href="history.html">Transaction History</a>
       </div>
-      <div class="field">
-        <label for="email">Email address</label>
-        <input id="email" name="email" type="email" placeholder="Your registered email" autocomplete="email">
-      </div>
-      <div class="field">
-        <label for="phone">Phone number</label>
-        <input id="phone" name="phone" type="tel" placeholder="e.g. 08012345678" autocomplete="tel">
-      </div>
-      <button type="submit">Save Profile</button>
-      <p class="message" id="message" role="status"></p>
-      <p class="note">Demo page: profile changes are not saved to a database yet. We’ll connect secure saving through Supabase later.</p>
-    </form>
-  </section>
 
-  <section class="section">
-    <h2>Account & Services</h2>
-    <div class="links">
-      <a href="dashboard.html">← Back to Dashboard</a>
-      <a href="fund.html">Fund My Wallet</a>
-      <a href="orders.html">My Orders</a>
-      <a href="history.html">Transaction History</a>
-    </div>
-  </section>
-</main>
+      <button class="secondary" id="logoutBtnBottom" type="button"
+        style="margin-top:14px">
+        Log Out
+      </button>
+    </section>
+  </main>
 
-<nav>
-  <a href="dashboard.html">⌂<br>Home</a>
-  <a href="orders.html">▤<br>Orders</a>
-  <a href="history.html">↻<br>Transactions</a>
-  <a class="active" href="profile.html">♙<br>Profile</a>
-</nav>
+  <nav aria-label="Main navigation">
+    <a href="dashboard.html">⌂<br>Home</a>
+    <a href="orders.html">▤<br>Orders</a>
+    <a href="history.html">↻<br>Transactions</a>
+    <a class="active" href="profile.html">♙<br>Profile</a>
+  </nav>
 
-<script>
-document.getElementById("profileForm").addEventListener("submit", function(event) {
-  event.preventDefault();
-  document.getElementById("message").textContent =
-    "This profile is a preview. Your details have not been saved. Database connection will be added later.";
-});
-</script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const supabaseClient = window.supabase.createClient(
+      "https://klgsiayrnvsdssyzghaw.supabase.co",
+      "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np"
+    );
+
+    // Load the signed-in customer's account information.
+    async function loadProfile() {
+      const { data, error } = await supabaseClient.auth.getUser();
+
+      if (error || !data.user) {
+        window.location.replace("login.html");
+        return;
+      }
+
+      const user = data.user;
+      const fullName = user.user_metadata?.full_name || "";
+
+      document.getElementById("displayName").textContent =
+        fullName || user.email || "TeleHub Customer";
+
+      document.getElementById("fullName").value = fullName;
+      document.getElementById("email").value = user.email || "";
+    }
+
+    loadProfile();
+
+    // Log out using Supabase and return to the login page.
+    async function logout() {
+      const buttons = [
+        document.getElementById("logoutBtn"),
+        document.getElementById("logoutBtnBottom")
+      ];
+      const message = document.getElementById("logoutMessage");
+
+      buttons.forEach(button => {
+        button.disabled = true;
+        button.textContent = "Logging out...";
+      });
+
+      message.textContent = "";
+
+      try {
+        const { error } = await supabaseClient.auth.signOut();
+
+        if (error) throw error;
+
+        window.location.replace("login.html");
+      } catch (error) {
+        message.textContent =
+          "Logout failed. Check your connection and try again.";
+
+        buttons.forEach(button => {
+          button.disabled = false;
+          button.textContent = "Log Out";
+        });
+      }
+    }
+
+    document.getElementById("logoutBtn")
+      .addEventListener("click", logout);
+
+    document.getElementById("logoutBtnBottom")
+      .addEventListener("click", logout);
+
+    // This form is not connected to database saving yet.
+    document.getElementById("profileForm")
+      .addEventListener("submit", function(event) {
+        event.preventDefault();
+        document.getElementById("profileMessage").textContent =
+          "Profile saving has not been connected yet.";
+      });
+  </script>
 </body>
 </html>
