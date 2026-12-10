@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -29,7 +28,11 @@
       padding: 24px 16px;
       display: grid;
       place-items: center;
-      background: radial-gradient(ellipse at top, #38215d, var(--bg) 65%);
+      background: radial-gradient(
+        ellipse at top,
+        #38215d,
+        var(--bg) 65%
+      );
       color: #fff;
       font-family: Arial, Helvetica, sans-serif;
       line-height: 1.6;
@@ -38,6 +41,10 @@
     a {
       color: #c6a7ff;
       text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
     }
 
     .card {
@@ -120,6 +127,10 @@
       cursor: pointer;
     }
 
+    .button:hover {
+      background: #8444ed;
+    }
+
     .button:disabled {
       opacity: 0.65;
       cursor: wait;
@@ -186,9 +197,16 @@
     <a class="logo" href="index.html">Tele<span>Hub</span></a>
 
     <h1>Welcome back</h1>
-    <p class="intro">Log in to access your TeleHub account and services.</p>
+    <p class="intro">
+      Log in to access your TeleHub account and services.
+    </p>
 
-    <div id="message" class="message" role="status" aria-live="polite"></div>
+    <div
+      id="message"
+      class="message"
+      role="status"
+      aria-live="polite"
+    ></div>
 
     <form id="login-form">
       <div class="field">
@@ -212,32 +230,42 @@
           type="password"
           autocomplete="current-password"
           placeholder="Enter your password"
-          minlength="8"
           maxlength="72"
           required
         >
       </div>
 
-      <button class="button" id="login-button" type="submit">
+      <button
+        class="button"
+        id="login-button"
+        type="submit"
+      >
         Log In
       </button>
     </form>
 
     <div class="links">
-      <p>New to TeleHub? <a href="signup.html">Create an account</a></p>
+      <p>
+        <a href="forgot-password.html">Forgot Password?</a>
+      </p>
+
+      <p>
+        New to TeleHub?
+        <a href="signup.html">Create an account</a>
+      </p>
     </div>
 
     <a class="back" href="index.html">Back to homepage</a>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script>
     const SUPABASE_URL =
       "https://klgsiayrnvsdssyzghaw.supabase.co";
 
-    // Use the same publishable key as signup.html.
     const SUPABASE_PUBLISHABLE_KEY =
-      "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
+      "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
 
     const form = document.getElementById("login-form");
     const message = document.getElementById("message");
@@ -251,28 +279,20 @@
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
 
-      const email =
-        document.getElementById("email").value.trim();
-      const password =
-        document.getElementById("password").value;
+      const email = document
+        .getElementById("email")
+        .value.trim();
+
+      const password = document
+        .getElementById("password")
+        .value;
 
       message.textContent = "";
       message.className = "message";
 
-      if (
-        SUPABASE_PUBLISHABLE_KEY ===
-        "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np"
-      ) {
-        showMessage(
-          "Setup needed: add your Supabase publishable key.",
-          "error"
-        );
-        return;
-      }
-
       if (!window.supabase) {
         showMessage(
-          "The login service could not load. Check your internet connection.",
+          "The login service could not load. Check your internet connection and try again.",
           "error"
         );
         return;
@@ -315,11 +335,13 @@
           "Login could not be completed. Please try again.",
           "error"
         );
+
       } catch (error) {
         showMessage(
-          "Unable to connect to Supabase. Please try again.",
+          "Unable to connect to the login service. Please try again.",
           "error"
         );
+
       } finally {
         loginButton.disabled = false;
         loginButton.textContent = "Log In";
