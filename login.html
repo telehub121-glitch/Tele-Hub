@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -93,6 +94,11 @@
       font-weight: 700;
     }
 
+    .password-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
     input {
       width: 100%;
       min-height: 49px;
@@ -105,6 +111,10 @@
       font-size: 16px;
     }
 
+    .password-wrapper input {
+      padding-right: 55px;
+    }
+
     input:focus {
       border-color: var(--purple);
       box-shadow: 0 0 0 3px rgba(152, 92, 255, 0.15);
@@ -112,6 +122,32 @@
 
     input::placeholder {
       color: #82778f;
+    }
+
+    .eye-button {
+      position: absolute;
+      top: 50%;
+      right: 8px;
+      transform: translateY(-50%);
+      min-width: 40px;
+      min-height: 40px;
+      display: grid;
+      place-items: center;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--silver);
+      font-size: 21px;
+      cursor: pointer;
+    }
+
+    .eye-button:hover {
+      background: #302044;
+    }
+
+    .eye-button:focus-visible {
+      outline: 2px solid var(--purple);
+      outline-offset: 2px;
     }
 
     .button {
@@ -224,15 +260,27 @@
 
       <div class="field">
         <label for="password">Password</label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autocomplete="current-password"
-          placeholder="Enter your password"
-          maxlength="72"
-          required
-        >
+
+        <div class="password-wrapper">
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Enter your password"
+            maxlength="72"
+            required
+          >
+
+          <button
+            class="eye-button"
+            id="toggle-password"
+            type="button"
+            aria-label="Show password"
+            aria-pressed="false"
+            title="Show password"
+          >👁️</button>
+        </div>
       </div>
 
       <button
@@ -270,6 +318,37 @@
     const form = document.getElementById("login-form");
     const message = document.getElementById("message");
     const loginButton = document.getElementById("login-button");
+    const passwordInput = document.getElementById("password");
+    const togglePasswordButton =
+      document.getElementById("toggle-password");
+
+    // Show or hide the password.
+    togglePasswordButton.addEventListener("click", function () {
+      const passwordIsHidden =
+        passwordInput.type === "password";
+
+      passwordInput.type = passwordIsHidden
+        ? "text"
+        : "password";
+
+      togglePasswordButton.textContent =
+        passwordIsHidden ? "🙈" : "👁️";
+
+      togglePasswordButton.setAttribute(
+        "aria-label",
+        passwordIsHidden ? "Hide password" : "Show password"
+      );
+
+      togglePasswordButton.setAttribute(
+        "title",
+        passwordIsHidden ? "Hide password" : "Show password"
+      );
+
+      togglePasswordButton.setAttribute(
+        "aria-pressed",
+        String(passwordIsHidden)
+      );
+    });
 
     function showMessage(text, type) {
       message.textContent = text;
@@ -283,9 +362,7 @@
         .getElementById("email")
         .value.trim();
 
-      const password = document
-        .getElementById("password")
-        .value;
+      const password = passwordInput.value;
 
       message.textContent = "";
       message.className = "message";
@@ -314,10 +391,7 @@
           });
 
         if (error) {
-          showMessage(
-            error.message,
-            "error"
-          );
+          showMessage(error.message, "error");
           return;
         }
 
