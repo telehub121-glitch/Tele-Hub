@@ -139,7 +139,8 @@
 
     .network-name { font-size: 13px; font-weight: 700; }
 
-    input[type="tel"], input[type="number"] {
+    input[type="tel"],
+    input[type="number"] {
       display: block;
       width: 100%;
       padding: 14px;
@@ -181,7 +182,8 @@
       cursor: pointer;
     }
 
-    .quick-amount:focus, .quick-amount:hover {
+    .quick-amount:focus,
+    .quick-amount:hover {
       border-color: var(--purple);
     }
 
@@ -235,7 +237,8 @@
       overflow-wrap: anywhere;
     }
 
-    .result a, .orders-link { color: var(--purple); }
+    .result a,
+    .orders-link { color: var(--purple); }
 
     @media (max-width: 360px) {
       body { padding: 12px; }
@@ -263,9 +266,11 @@
   </header>
 
   <div class="notice">
-    <strong>Order request:</strong> Submitting saves a pending order request
-    only. It does not charge your wallet or send airtime. The listed amounts
-    are not confirmation of a supplier connection.
+    <strong>Sandbox test mode:</strong>
+    Airtime requests use the NaijaGateway test key.
+    No live airtime should be delivered. Check My Orders for the
+    recorded status. Do not submit another request if the result
+    is uncertain.
   </div>
 
   <section class="panel">
@@ -301,6 +306,7 @@
       <label class="field-label" for="phone">Phone number</label>
       <input
         id="phone"
+        name="phone"
         type="tel"
         inputmode="numeric"
         autocomplete="tel"
@@ -309,11 +315,14 @@
         pattern="0[0-9]{10}"
         required
       >
-      <p class="hint">Enter the Nigerian phone number that should receive airtime.</p>
+      <p class="hint">
+        Enter the Nigerian phone number that should receive airtime.
+      </p>
 
       <label class="field-label" for="amount">Airtime amount (₦)</label>
       <input
         id="amount"
+        name="amount"
         type="number"
         inputmode="numeric"
         min="50"
@@ -332,17 +341,22 @@
         <button class="quick-amount" type="button" data-amount="5000">₦5,000</button>
       </div>
 
-      <p class="hint">Choose a quick amount or enter an amount in ₦50 increments.</p>
+      <p class="hint">
+        Choose a quick amount or enter an amount in ₦50 increments.
+      </p>
 
       <div class="summary" aria-live="polite">
         <div class="summary-row">
-          <span>Network</span><strong id="summaryNetwork">Not selected</strong>
+          <span>Network</span>
+          <strong id="summaryNetwork">Not selected</strong>
         </div>
         <div class="summary-row">
-          <span>Phone number</span><strong id="summaryPhone">Not entered</strong>
+          <span>Phone number</span>
+          <strong id="summaryPhone">Not entered</strong>
         </div>
         <div class="summary-row">
-          <span>Airtime amount</span><strong class="total" id="summaryAmount">₦0</strong>
+          <span>Airtime amount</span>
+          <strong class="total" id="summaryAmount">₦0</strong>
         </div>
       </div>
 
@@ -361,32 +375,50 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-  const SUPABASE_URL = "https://klgsiayrnvsdssyzghaw.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
-  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const SUPABASE_URL =
+    "https://klgsiayrnvsdssyzghaw.supabase.co";
+
+  const SUPABASE_KEY =
+    "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
+
+  const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
 
   const form = document.getElementById("airtimeForm");
   const amountInput = document.getElementById("amount");
+  const phoneInput = document.getElementById("phone");
   const submitButton = document.getElementById("submitButton");
   const result = document.getElementById("result");
 
   function selectedNetwork() {
-    return document.querySelector('input[name="network"]:checked')?.value || "";
+    return (
+      document.querySelector('input[name="network"]:checked')?.value || ""
+    ).toLowerCase();
   }
 
   function updateSummary() {
     const network = selectedNetwork();
-    const phone = document.getElementById("phone").value.trim();
+    const phone = phoneInput.value.trim();
     const amount = Number(amountInput.value);
 
     document.getElementById("summaryNetwork").textContent =
-      network || "Not selected";
+      network
+        ? network === "9mobile"
+          ? "9mobile / T2"
+          : network.charAt(0).toUpperCase() + network.slice(1)
+        : "Not selected";
+
     document.getElementById("summaryPhone").textContent =
       phone || "Not entered";
+
     document.getElementById("summaryAmount").textContent =
-      "₦" + (Number.isFinite(amount) && amount > 0
-        ? amount.toLocaleString("en-NG")
-        : "0");
+      "₦" + (
+        Number.isFinite(amount) && amount > 0
+          ? amount.toLocaleString("en-NG")
+          : "0"
+      );
   }
 
   function showMessage(message) {
@@ -398,11 +430,11 @@
     input.addEventListener("change", updateSummary);
   });
 
-  document.getElementById("phone").addEventListener("input", updateSummary);
+  phoneInput.addEventListener("input", updateSummary);
   amountInput.addEventListener("input", updateSummary);
 
   document.querySelectorAll(".quick-amount").forEach(button => {
-    button.addEventListener("click", function() {
+    button.addEventListener("click", () => {
       amountInput.value = button.dataset.amount;
       updateSummary();
     });
@@ -413,25 +445,36 @@
     result.style.display = "none";
 
     const network = selectedNetwork();
-    const phone = document.getElementById("phone").value.trim();
+    const phone = phoneInput.value.trim();
     const amount = Number(amountInput.value);
 
     if (!network || !/^0[0-9]{10}$/.test(phone)) {
-      showMessage("Please choose a network and enter a valid 11-digit Nigerian phone number.");
+      showMessage(
+        "Choose a network and enter a valid 11-digit Nigerian phone number."
+      );
       return;
     }
 
-    if (!Number.isInteger(amount) || amount < 50 || amount > 50000 ||
-        amount % 50 !== 0) {
-      showMessage("Enter an airtime amount from ₦50 to ₦50,000 in increments of ₦50.");
+    if (
+      !Number.isInteger(amount) ||
+      amount < 50 ||
+      amount > 50000 ||
+      amount % 50 !== 0
+    ) {
+      showMessage(
+        "Enter an amount from ₦50 to ₦50,000 in increments of ₦50."
+      );
       return;
     }
 
     submitButton.disabled = true;
-    submitButton.textContent = "Submitting...";
+    submitButton.textContent = "Sending sandbox request...";
 
     try {
-      const { data: sessionData, error: sessionError } = await db.auth.getSession();
+      const {
+        data: sessionData,
+        error: sessionError
+      } = await db.auth.getSession();
 
       if (sessionError) throw sessionError;
 
@@ -441,47 +484,54 @@
         return;
       }
 
-      const user = sessionData.session.user;
-
-      const { data, error } = await db
-        .from("orders")
-        .insert({
-          user_id: user.id,
-          service_type: "airtime",
-          service_name: network + " Airtime",
-          customer_details: {
+      const { data, error } = await db.functions.invoke(
+        "naijagateway-test-airtime-purchase",
+        {
+          body: {
             network: network,
             phone: phone,
-            airtime_amount: amount
-          },
-          amount: amount,
-          status: "pending"
-        })
-        .select("id")
-        .single();
+            amount: amount
+          }
+        }
+      );
 
-      if (error) throw error;
+      if (error) {
+        console.error("Sandbox airtime function error:", error);
 
-      result.replaceChildren();
-      result.style.display = "block";
+        showMessage(
+          "The result could not be confirmed. Open My Orders and check " +
+          "the order before retrying. Do not submit another request yet."
+        );
+        return;
+      }
 
-      const message = document.createElement("p");
-      message.textContent =
-        "Airtime order saved successfully. Status: Pending. Reference: " + data.id;
-      result.appendChild(message);
+      if (!data) {
+        showMessage(
+          "No response was received. Check My Orders before trying again."
+        );
+        return;
+      }
 
-      const link = document.createElement("a");
-      link.href = "orders.html";
-      link.textContent = "View My Orders";
-      result.appendChild(link);
+      const status = String(data.status || "unknown").toLowerCase();
+      const orderId = data.order_id || "Not provided";
 
-      form.reset();
-      updateSummary();
-    } catch (error) {
-      console.error("Airtime order error:", error);
       showMessage(
-        "Could not save your airtime order. Please try again. Error: " +
-        (error.message || "Unknown error")
+        (data.message || "Sandbox airtime request returned.") +
+        " Status: " + status +
+        ". Order ID: " + orderId +
+        ". Check My Orders for the saved result."
+      );
+
+      if (status === "successful" || status === "failed") {
+        form.reset();
+        updateSummary();
+      }
+    } catch (error) {
+      console.error("Sandbox airtime request error:", error);
+
+      showMessage(
+        "The result is uncertain. Check My Orders before retrying. " +
+        "Do not submit a second request yet."
       );
     } finally {
       submitButton.disabled = false;
