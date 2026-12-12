@@ -323,7 +323,6 @@
       <label class="field-label" for="planType">Choose plan type</label>
 
       <select id="planType" required>
-        <option value="sme">SME</option>
         <option value="gifting">Gifting</option>
         <option value="corporate-gifting">Corporate Gifting</option>
         <option value="data">Data</option>
@@ -448,7 +447,7 @@
   }
 
   // Read an HTTP error body returned by Supabase Functions.
-  // Do not display authorization headers or secret values.
+  // Never display authorization headers or secret values.
   async function getCatalogErrorDetails(error) {
     let message = error?.message || "Catalog request failed.";
 
@@ -475,7 +474,6 @@
             if (typeof details === "string") {
               upstreamMessage = details;
             } else if (details && typeof details === "object") {
-              // Limit the output in case the provider returns a large body.
               upstreamMessage = JSON.stringify(details).slice(0, 220);
             }
 
@@ -609,9 +607,7 @@
       if (error) {
         console.error("Catalog invocation error:", error);
 
-        // NEW DIAGNOSTICS: show the supplier's response when available.
         const detail = await getCatalogErrorDetails(error);
-
         throw new Error(detail);
       }
 
