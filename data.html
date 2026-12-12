@@ -142,7 +142,10 @@
       font-weight: 700;
     }
 
-    input[type="tel"], input[type="text"], input[type="number"], select {
+    input[type="tel"],
+    input[type="text"],
+    input[type="number"],
+    select {
       display: block;
       width: 100%;
       padding: 14px;
@@ -151,6 +154,11 @@
       background: var(--panel2);
       color: var(--text);
       font-size: 15px;
+    }
+
+    select:disabled {
+      opacity: .65;
+      cursor: wait;
     }
 
     input:focus, select:focus {
@@ -206,7 +214,10 @@
       cursor: pointer;
     }
 
-    button:disabled { opacity: .6; cursor: wait; }
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
 
     .result {
       display: none;
@@ -216,6 +227,7 @@
       border-radius: 12px;
       line-height: 1.6;
       overflow-wrap: anywhere;
+      font-size: 13px;
     }
 
     .result a, .orders-link { color: var(--purple); }
@@ -241,14 +253,15 @@
     <div class="eyebrow">STAY CONNECTED</div>
     <h1>Buy Data</h1>
     <p class="muted">
-      Choose your network and data plan. Review your details before submitting.
+      Choose your network and available data plan. Review your details before submitting.
     </p>
   </header>
 
   <div class="notice">
-    <strong>Order request:</strong> The plans and prices below are examples.
-    Submitting saves a pending order request only. It does not charge your
-    wallet or deliver data. Confirm supplier prices before selling these plans.
+    <strong>Testing mode:</strong>
+    Plans are requested from NaijaGateway. Submitting this form
+    saves a pending order request only. It does not purchase or
+    deliver data and does not deduct money from your wallet.
   </div>
 
   <section class="panel">
@@ -257,19 +270,19 @@
 
       <div class="networks">
         <label class="network">
-          <input type="radio" name="network" value="MTN" required>
+          <input type="radio" name="network" value="mtn" required>
           <span class="network-mark">M</span>
           <span class="network-name">MTN</span>
         </label>
 
         <label class="network">
-          <input type="radio" name="network" value="Airtel" required>
+          <input type="radio" name="network" value="airtel" required>
           <span class="network-mark">A</span>
           <span class="network-name">Airtel</span>
         </label>
 
         <label class="network">
-          <input type="radio" name="network" value="Glo" required>
+          <input type="radio" name="network" value="glo" required>
           <span class="network-mark">G</span>
           <span class="network-name">Glo</span>
         </label>
@@ -292,38 +305,52 @@
         pattern="0[0-9]{10}"
         required
       >
-      <p class="hint">Enter the Nigerian phone number that should receive the data.</p>
+      <p class="hint">
+        Enter the Nigerian phone number that should receive the data.
+      </p>
+
+      <label class="field-label" for="planType">Choose plan type</label>
+      <select id="planType" required>
+        <option value="sme">SME</option>
+        <option value="gifting">Gifting</option>
+        <option value="corporate-gifting">Corporate Gifting</option>
+        <option value="data">Data</option>
+      </select>
 
       <label class="field-label" for="plan">Choose a data plan</label>
-      <select id="plan" required>
-        <option value="">Select a plan</option>
-        <option value="500MB" data-amount="150">500MB — ₦150 (example)</option>
-        <option value="1GB" data-amount="300">1GB — ₦300 (example)</option>
-        <option value="2GB" data-amount="600">2GB — ₦600 (example)</option>
-        <option value="3GB" data-amount="900">3GB — ₦900 (example)</option>
-        <option value="5GB" data-amount="1500">5GB — ₦1,500 (example)</option>
-        <option value="10GB" data-amount="3000">10GB — ₦3,000 (example)</option>
+      <select id="plan" required disabled>
+        <option value="">Select a network first</option>
       </select>
-      <p class="hint">
-        Example prices only; actual prices and availability may differ by network.
+
+      <p id="planHint" class="hint" aria-live="polite">
+        Select a network to load available plans.
       </p>
 
       <div class="summary" aria-live="polite">
         <div class="summary-row">
-          <span>Network</span><strong id="summaryNetwork">Not selected</strong>
+          <span>Network</span>
+          <strong id="summaryNetwork">Not selected</strong>
         </div>
+
         <div class="summary-row">
-          <span>Phone number</span><strong id="summaryPhone">Not entered</strong>
+          <span>Phone number</span>
+          <strong id="summaryPhone">Not entered</strong>
         </div>
+
         <div class="summary-row">
-          <span>Data plan</span><strong id="summaryPlan">Not selected</strong>
+          <span>Data plan</span>
+          <strong id="summaryPlan">Not selected</strong>
         </div>
+
         <div class="summary-row">
-          <span>Example amount</span><strong class="total" id="summaryAmount">₦0</strong>
+          <span>Supplier amount</span>
+          <strong class="total" id="summaryAmount">₦0</strong>
         </div>
       </div>
 
-      <button id="submitButton" type="submit">Submit Data Order</button>
+      <button id="submitButton" type="submit">
+        Submit Test Order Request
+      </button>
     </form>
 
     <div id="result" class="result" role="status" aria-live="polite"></div>
@@ -336,35 +363,60 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-  const SUPABASE_URL = "https://klgsiayrnvsdssyzghaw.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
-  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+(() => {
+  const SUPABASE_URL =
+    "https://klgsiayrnvsdssyzghaw.supabase.co";
+
+  const SUPABASE_KEY =
+    "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
+
+  const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
 
   const form = document.getElementById("dataForm");
+  const phoneInput = document.getElementById("phone");
   const planSelect = document.getElementById("plan");
+  const planTypeSelect = document.getElementById("planType");
+  const planHint = document.getElementById("planHint");
   const submitButton = document.getElementById("submitButton");
   const result = document.getElementById("result");
 
+  let availablePlans = [];
+  let loadingPlans = false;
+  let loadSequence = 0;
+
   function selectedNetwork() {
-    return document.querySelector('input[name="network"]:checked')?.value || "";
+    return document.querySelector(
+      'input[name="network"]:checked'
+    )?.value || "";
   }
 
-  function selectedAmount() {
-    const option = planSelect.options[planSelect.selectedIndex];
-    return option?.dataset.amount ? Number(option.dataset.amount) : 0;
+  function selectedPlan() {
+    return availablePlans.find(
+      plan => plan.token === planSelect.value
+    ) || null;
   }
 
   function updateSummary() {
     const network = selectedNetwork();
-    const phone = document.getElementById("phone").value.trim();
-    const plan = planSelect.value;
-    const amount = selectedAmount();
+    const phone = phoneInput.value.trim();
+    const plan = selectedPlan();
 
-    document.getElementById("summaryNetwork").textContent = network || "Not selected";
-    document.getElementById("summaryPhone").textContent = phone || "Not entered";
-    document.getElementById("summaryPlan").textContent = plan || "Not selected";
+    document.getElementById("summaryNetwork").textContent =
+      network ? network.toUpperCase() : "Not selected";
+
+    document.getElementById("summaryPhone").textContent =
+      phone || "Not entered";
+
+    document.getElementById("summaryPlan").textContent =
+      plan ? plan.name : "Not selected";
+
     document.getElementById("summaryAmount").textContent =
-      "₦" + amount.toLocaleString("en-NG");
+      plan
+        ? "₦" + plan.amount.toLocaleString("en-NG")
+        : "₦0";
   }
 
   function showMessage(message) {
@@ -372,23 +424,216 @@
     result.textContent = message;
   }
 
-  document.querySelectorAll('input[name="network"]').forEach(input => {
-    input.addEventListener("change", updateSummary);
-  });
-  document.getElementById("phone").addEventListener("input", updateSummary);
-  planSelect.addEventListener("change", updateSummary);
+  function setPlanHint(message) {
+    planHint.textContent = message;
+  }
 
-  form.addEventListener("submit", async function(event) {
+  /*
+   * Extract likely plan records from the supplier response.
+   * The actual response format must be confirmed during testing.
+   */
+  function findPlanRecords(value, found = [], depth = 0) {
+    if (depth > 8 || value == null) return found;
+
+    if (Array.isArray(value)) {
+      value.forEach(item =>
+        findPlanRecords(item, found, depth + 1)
+      );
+      return found;
+    }
+
+    if (typeof value !== "object") return found;
+
+    const token =
+      value.plan_token ??
+      value.planToken ??
+      value.token;
+
+    const amountValue =
+      value.amount ??
+      value.price ??
+      value.selling_price ??
+      value.sellingPrice ??
+      value.plan_amount ??
+      value.cost;
+
+    const amount = Number(amountValue);
+
+    if (
+      token != null &&
+      amountValue != null &&
+      Number.isFinite(amount) &&
+      amount > 0
+    ) {
+      const name =
+        value.plan_name ??
+        value.planName ??
+        value.name ??
+        value.title ??
+        value.description ??
+        value.size ??
+        value.plan ??
+        value.validity ??
+        "Data plan";
+
+      found.push({
+        token: String(token),
+        name: String(name),
+        amount
+      });
+
+      return found;
+    }
+
+    Object.values(value).forEach(item =>
+      findPlanRecords(item, found, depth + 1)
+    );
+
+    return found;
+  }
+
+  async function loadPlans() {
+    const thisRequest = ++loadSequence;
+    const network = selectedNetwork();
+    const planType = planTypeSelect.value;
+
+    availablePlans = [];
+    planSelect.innerHTML =
+      '<option value="">Loading plans...</option>';
+    planSelect.disabled = true;
+    loadingPlans = true;
+
+    setPlanHint("Requesting plans from NaijaGateway...");
+    updateSummary();
+
+    if (!network) {
+      loadingPlans = false;
+      planSelect.innerHTML =
+        '<option value="">Select a network first</option>';
+      setPlanHint("Select a network to load available plans.");
+      return;
+    }
+
+    try {
+      const { data, error } = await db.functions.invoke(
+        "naijagateway-catalog",
+        {
+          body: {
+            action: "plans",
+            network: network,
+            plan_type: planType
+          }
+        }
+      );
+
+      if (thisRequest !== loadSequence) return;
+
+      if (error) {
+        throw new Error(
+          error.message || "Could not call the catalog function."
+        );
+      }
+
+      if (!data || data.error) {
+        throw new Error(
+          data?.message ||
+          data?.error ||
+          "The supplier returned an error."
+        );
+      }
+
+      availablePlans = findPlanRecords(data);
+
+      const uniquePlans = new Map();
+
+      availablePlans.forEach(plan => {
+        if (!uniquePlans.has(plan.token)) {
+          uniquePlans.set(plan.token, plan);
+        }
+      });
+
+      availablePlans = Array.from(uniquePlans.values());
+
+      if (availablePlans.length === 0) {
+        planSelect.innerHTML =
+          '<option value="">Plans could not be interpreted</option>';
+
+        setPlanHint(
+          "The supplier responded, but its plan format was not recognized. Check the function response before continuing."
+        );
+
+        console.log("NaijaGateway catalog response:", data);
+        return;
+      }
+
+      planSelect.innerHTML =
+        '<option value="">Choose a plan</option>';
+
+      availablePlans.forEach(plan => {
+        const option = document.createElement("option");
+
+        option.value = plan.token;
+        option.textContent =
+          plan.name + " — ₦" +
+          plan.amount.toLocaleString("en-NG");
+
+        planSelect.appendChild(option);
+      });
+
+      planSelect.disabled = false;
+
+      setPlanHint(
+        "Supplier plan prices displayed for testing. Final selling prices have not been configured."
+      );
+    } catch (error) {
+      if (thisRequest !== loadSequence) return;
+
+      console.error("NaijaGateway plan lookup failed:", error);
+
+      planSelect.innerHTML =
+        '<option value="">Could not load plans</option>';
+
+      setPlanHint(
+        "Plans could not be loaded. Check your login, Edge Function deployment and supplier response."
+      );
+    } finally {
+      if (thisRequest === loadSequence) {
+        loadingPlans = false;
+        updateSummary();
+      }
+    }
+  }
+
+  document.querySelectorAll(
+    'input[name="network"]'
+  ).forEach(input => {
+    input.addEventListener("change", loadPlans);
+  });
+
+  planTypeSelect.addEventListener("change", loadPlans);
+  planSelect.addEventListener("change", updateSummary);
+  phoneInput.addEventListener("input", updateSummary);
+
+  form.addEventListener("submit", async event => {
     event.preventDefault();
     result.style.display = "none";
 
     const network = selectedNetwork();
-    const phone = document.getElementById("phone").value.trim();
-    const plan = planSelect.value;
-    const amount = selectedAmount();
+    const phone = phoneInput.value.trim();
+    const plan = selectedPlan();
 
-    if (!network || !/^0[0-9]{10}$/.test(phone) || !plan || amount < 50) {
-      showMessage("Please select a network and plan and enter a valid 11-digit Nigerian phone number.");
+    if (!network) {
+      showMessage("Please choose a network.");
+      return;
+    }
+
+    if (!/^0[0-9]{10}$/.test(phone)) {
+      showMessage("Enter a valid 11-digit Nigerian phone number.");
+      return;
+    }
+
+    if (loadingPlans || !plan) {
+      showMessage("Please wait for the available plans and choose one.");
       return;
     }
 
@@ -396,30 +641,46 @@
     submitButton.textContent = "Submitting...";
 
     try {
-      const { data: sessionData, error: sessionError } = await db.auth.getSession();
+      const {
+        data: sessionData,
+        error: sessionError
+      } = await db.auth.getSession();
 
       if (sessionError) throw sessionError;
 
       if (!sessionData.session) {
         window.location.href =
-          "login.html?next=" + encodeURIComponent("data.html");
+          "login.html?next=" +
+          encodeURIComponent("data.html");
         return;
       }
 
       const user = sessionData.session.user;
 
+      /*
+       * TEST MODE ONLY:
+       * This records a pending request. It does not call
+       * NaijaGateway's purchase endpoint or deduct money.
+       *
+       * Production orders must verify plan tokens and prices
+       * on the server before charging a wallet.
+       */
       const { data, error } = await db
         .from("orders")
         .insert({
           user_id: user.id,
           service_type: "data",
-          service_name: network + " " + plan + " Data",
+          service_name:
+            network.toUpperCase() + " " + plan.name,
           customer_details: {
             network: network,
             phone: phone,
-            plan: plan
+            plan_type: planTypeSelect.value,
+            plan_name: plan.name,
+            plan_token: plan.token,
+            supplier_amount: plan.amount
           },
-          amount: amount,
+          amount: plan.amount,
           status: "pending"
         })
         .select("id")
@@ -427,34 +688,39 @@
 
       if (error) throw error;
 
-      result.replaceChildren();
-      result.style.display = "block";
-
-      const message = document.createElement("p");
-      message.textContent =
-        "Data order saved successfully. Status: Pending. Reference: " + data.id;
-      result.appendChild(message);
-
-      const link = document.createElement("a");
-      link.href = "orders.html";
-      link.textContent = "View My Orders";
-      result.appendChild(link);
+      showMessage(
+        "Pending test order request saved. No data was purchased and no wallet money was deducted. Reference: " +
+        data.id
+      );
 
       form.reset();
+      availablePlans = [];
+
+      planSelect.innerHTML =
+        '<option value="">Select a network first</option>';
+
+      planSelect.disabled = true;
+
+      setPlanHint(
+        "Select a network to load available plans."
+      );
+
       updateSummary();
     } catch (error) {
       console.error("Data order error:", error);
+
       showMessage(
-        "Could not save your data order. Please try again. Error: " +
+        "Could not save the order request. Please try again. " +
         (error.message || "Unknown error")
       );
     } finally {
       submitButton.disabled = false;
-      submitButton.textContent = "Submit Data Order";
+      submitButton.textContent = "Submit Test Order Request";
     }
   });
 
   updateSummary();
+})();
 </script>
 </body>
 </html>
