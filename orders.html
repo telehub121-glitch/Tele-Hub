@@ -62,7 +62,6 @@
       color: var(--muted);
     }
 
-    /* Order filters */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -86,7 +85,6 @@
       color: #fff;
     }
 
-    /* Order cards */
     .order {
       margin-bottom: 12px;
       padding: 15px;
@@ -143,6 +141,7 @@
     }
 
     .retry {
+      display: inline-block;
       margin-top: 12px;
       padding: 9px 15px;
       border: 0;
@@ -153,28 +152,29 @@
       cursor: pointer;
     }
 
+    .retry:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
     .login-link {
       display: inline-block;
       margin-top: 10px;
       color: var(--purple);
     }
 
-    /* Normal-sized fixed bottom navigation */
     .bottom-nav {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
       z-index: 1000;
-
       display: flex;
       align-items: center;
       justify-content: space-around;
-
       min-height: 72px;
       padding: 7px 6px
         calc(7px + env(safe-area-inset-bottom, 0px));
-
       background: #0d0913;
       border-top: 1px solid var(--purple-border);
     }
@@ -183,18 +183,15 @@
       flex: 1;
       min-width: 0;
       min-height: 54px;
-
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 4px;
-
       padding: 3px 1px;
       border: none;
       border-radius: 0;
       background: transparent;
-
       color: var(--inactive);
       text-decoration: none;
       text-align: center;
@@ -202,7 +199,6 @@
       font-weight: 600;
       line-height: 1.2;
       white-space: nowrap;
-
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -211,7 +207,6 @@
       width: 15px;
       height: 15px;
       flex-shrink: 0;
-
       fill: none;
       stroke: currentColor;
       stroke-width: 1.4;
@@ -251,7 +246,6 @@
 
 <body>
   <main class="container">
-
     <header>
       <div class="brand">TELEHUB</div>
       <h1>My Orders</h1>
@@ -264,15 +258,12 @@
       <button class="filter active" data-filter="all" type="button">
         All
       </button>
-
       <button class="filter" data-filter="pending" type="button">
         Pending
       </button>
-
       <button class="filter" data-filter="completed" type="button">
         Completed
       </button>
-
       <button class="filter" data-filter="failed" type="button">
         Failed
       </button>
@@ -282,15 +273,10 @@
       <div class="message">Loading your orders...</div>
     </section>
 
-    <footer>
-      TeleHub · Connect More. Do More.
-    </footer>
-
+    <footer>TeleHub · Connect More. Do More.</footer>
   </main>
 
-  <!-- Bottom navigation -->
   <nav class="bottom-nav" aria-label="Main navigation">
-
     <a href="dashboard.html">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M4.5 11.5 12 4l7.5 7.5"></path>
@@ -326,7 +312,6 @@
       </svg>
       <span>Profile</span>
     </a>
-
   </nav>
 
   <script>
@@ -485,6 +470,57 @@
           details.appendChild(referenceLine);
         }
 
+        // Only show this button for an existing processing sandbox data order.
+        if (
+          order.status === "processing" &&
+          order.service_type === "data" &&
+          order.customer_details?.test_mode === true &&
+          order.provider_reference
+        ) {
+          const checkButton = document.createElement("button");
+          checkButton.type = "button";
+          checkButton.className = "retry";
+          checkButton.textContent = "Check Supplier Status";
+
+          checkButton.addEventListener("click", async () => {
+            checkButton.disabled = true;
+            checkButton.textContent = "Checking supplier...";
+
+            try {
+              const { data: result, error } = await db.functions.invoke(
+                "naijagateway-query-test-transaction",
+                {
+                  body: {
+                    order_id: order.id
+                  }
+                }
+              );
+
+              if (error) throw error;
+              if (result?.error) throw new Error(result.error);
+
+              alert(
+                result?.message ||
+                "Status checked. Refreshing your orders."
+              );
+
+              await loadOrders();
+            } catch (error) {
+              console.error("Supplier status check failed:", error);
+
+              checkButton.disabled = false;
+              checkButton.textContent = "Check Supplier Status";
+
+              alert(
+                error?.message ||
+                "Could not check supplier status. Do not submit a new order."
+              );
+            }
+          });
+
+          details.appendChild(checkButton);
+        }
+
         card.append(top, status, details);
         orderList.appendChild(card);
       });
@@ -521,7 +557,7 @@
         const { data, error } = await db
           .from("orders")
           .select(
-            "id, service_type, service_name, amount, status, provider_reference, created_at"
+            "id, user_id, service_type, service_name, amount, status, provider_reference, customer_details, created_at"
           )
           .eq("user_id", user.id)
           .order("created_at", { ascending: false })
