@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0811">
   <title>Buy Data | TeleHub</title>
 
@@ -27,10 +27,7 @@
       font-family: Arial, sans-serif;
     }
 
-    main {
-      max-width: 650px;
-      margin: 0 auto;
-    }
+    main { max-width: 650px; margin: 0 auto; }
 
     .brand {
       font-size: 21px;
@@ -38,14 +35,12 @@
       margin: 18px 0;
     }
 
-    .brand span { color: var(--purple); }
+    .brand span, .eyebrow, .total { color: var(--purple); }
 
     .back-dashboard {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+      display: inline-block;
       padding: 12px 15px;
-      margin: 0 0 22px;
+      margin-bottom: 22px;
       color: var(--purple);
       background: var(--panel);
       border: 1px solid #70449a;
@@ -56,16 +51,12 @@
     }
 
     .eyebrow {
-      color: var(--purple);
       font-size: 12px;
       font-weight: 800;
       letter-spacing: 2px;
     }
 
-    h1 {
-      margin: 8px 0;
-      font-size: 30px;
-    }
+    h1 { margin: 8px 0; font-size: 30px; }
 
     .muted {
       color: var(--muted);
@@ -142,13 +133,9 @@
       font-weight: 800;
     }
 
-    .network-name {
-      font-size: 13px;
-      font-weight: 700;
-    }
+    .network-name { font-size: 13px; font-weight: 700; }
 
-    input[type="tel"],
-    select {
+    input[type="tel"], select {
       display: block;
       width: 100%;
       padding: 14px;
@@ -159,13 +146,9 @@
       font-size: 15px;
     }
 
-    select:disabled {
-      opacity: .65;
-      cursor: wait;
-    }
+    select:disabled { opacity: .65; }
 
-    input:focus,
-    select:focus {
+    input:focus, select:focus {
       outline: 2px solid var(--purple);
       outline-offset: 1px;
     }
@@ -201,10 +184,7 @@
       overflow-wrap: anywhere;
     }
 
-    .total {
-      color: var(--purple);
-      font-size: 20px;
-    }
+    .total { font-size: 20px; }
 
     button {
       width: 100%;
@@ -219,10 +199,7 @@
       cursor: pointer;
     }
 
-    button:disabled {
-      opacity: .6;
-      cursor: wait;
-    }
+    button:disabled { opacity: .6; cursor: wait; }
 
     .result {
       display: none;
@@ -232,13 +209,11 @@
       border-radius: 12px;
       line-height: 1.6;
       overflow-wrap: anywhere;
+      white-space: pre-wrap;
       font-size: 13px;
     }
 
-    .result a,
-    .orders-link {
-      color: var(--purple);
-    }
+    .result a, .orders-link { color: var(--purple); }
 
     @media (max-width: 360px) {
       body { padding: 12px; }
@@ -255,7 +230,7 @@
     <div class="brand">Tele<span>Hub</span></div>
 
     <a class="back-dashboard" href="dashboard.html">
-      <span aria-hidden="true">←</span> Back to Dashboard
+      ← Back to Dashboard
     </a>
 
     <div class="eyebrow">STAY CONNECTED</div>
@@ -268,9 +243,9 @@
 
   <div class="notice">
     <strong>Test mode:</strong>
-    Available plans are loaded through NaijaGateway. Purchase requests
-    use the server-side test integration. No TeleHub customer wallet
-    deduction or live data delivery is enabled by this page.
+    Plans are loaded through NaijaGateway. This page calls the server-side
+    test-purchase function. Customer wallet deduction and live delivery
+    are not enabled by this page.
   </div>
 
   <section class="panel">
@@ -304,7 +279,6 @@
       </div>
 
       <label class="field-label" for="phone">Phone number</label>
-
       <input
         id="phone"
         type="tel"
@@ -321,7 +295,6 @@
       </p>
 
       <label class="field-label" for="planType">Choose plan type</label>
-
       <select id="planType" required>
         <option value="gifting">Gifting</option>
         <option value="corporate-gifting">Corporate Gifting</option>
@@ -329,7 +302,6 @@
       </select>
 
       <label class="field-label" for="plan">Choose a data plan</label>
-
       <select id="plan" required disabled>
         <option value="">Select a network first</option>
       </select>
@@ -343,17 +315,14 @@
           <span>Network</span>
           <strong id="summaryNetwork">Not selected</strong>
         </div>
-
         <div class="summary-row">
           <span>Phone number</span>
           <strong id="summaryPhone">Not entered</strong>
         </div>
-
         <div class="summary-row">
           <span>Data plan</span>
           <strong id="summaryPlan">Not selected</strong>
         </div>
-
         <div class="summary-row">
           <span>Supplier amount</span>
           <strong class="total" id="summaryAmount">₦0</strong>
@@ -382,7 +351,7 @@
   const SUPABASE_URL =
     "https://klgsiayrnvsdssyzghaw.supabase.co";
 
-  // Public browser key. Never place a secret/service-role key here.
+  // Public browser key only. Never put a secret key in this file.
   const SUPABASE_KEY =
     "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
 
@@ -431,94 +400,82 @@
       plan ? plan.name : "Not selected";
 
     document.getElementById("summaryAmount").textContent =
-      plan
-        ? "₦" + plan.amount.toLocaleString("en-NG")
-        : "₦0";
+      plan ? "₦" + plan.amount.toLocaleString("en-NG") : "₦0";
   }
 
   function showMessage(message) {
     result.replaceChildren();
     result.style.display = "block";
-    result.textContent = message;
+    result.textContent = String(message);
   }
 
   function setPlanHint(message) {
     planHint.textContent = message;
   }
 
-  // Read an HTTP error body returned by Supabase Functions.
-  // Never display authorization headers or secret values.
-  async function getCatalogErrorDetails(error) {
-    let message = error?.message || "Catalog request failed.";
+  // Extract safe diagnostic information from a Supabase error.
+  // Do not display request headers, tokens, or secret values.
+  async function readFunctionError(error) {
+    const fallback =
+      error?.message || "The server returned an error.";
 
     try {
       const response = error?.context;
 
-      if (response && typeof response.clone === "function") {
-        const responseText = await response.clone().text();
-
-        if (responseText) {
-          let body;
-
-          try {
-            body = JSON.parse(responseText);
-          } catch {
-            body = null;
-          }
-
-          if (body && typeof body === "object") {
-            const details = body.details;
-
-            let upstreamMessage = "";
-
-            if (typeof details === "string") {
-              upstreamMessage = details;
-            } else if (details && typeof details === "object") {
-              upstreamMessage = JSON.stringify(details).slice(0, 220);
-            }
-
-            const providerStatus = body.upstream_status
-              ? " (provider HTTP " + body.upstream_status + ")"
-              : "";
-
-            if (upstreamMessage) {
-              message = upstreamMessage + providerStatus;
-            } else if (providerStatus) {
-              message += providerStatus;
-            } else if (typeof body.error === "string") {
-              message = body.error;
-            }
-          }
-        }
+      if (!response || typeof response.clone !== "function") {
+        return fallback;
       }
-    } catch (diagnosticError) {
-      console.warn(
-        "Could not read catalog error response:",
-        diagnosticError
-      );
-    }
 
-    return String(message).slice(0, 260);
+      const raw = await response.clone().text();
+      if (!raw) return fallback;
+
+      let body;
+      try {
+        body = JSON.parse(raw);
+      } catch {
+        return raw.slice(0, 500);
+      }
+
+      const candidates = [
+        body.message,
+        body.error_description,
+        body.error,
+        body.details,
+        body.hint
+      ];
+
+      const parts = candidates
+        .filter(value => typeof value === "string" && value.trim())
+        .map(value => value.trim());
+
+      if (body.code && !parts.includes(String(body.code))) {
+        parts.unshift("Code: " + String(body.code));
+      }
+
+      if (parts.length) {
+        return parts.join(" | ").slice(0, 700);
+      }
+
+      return JSON.stringify(body).slice(0, 700);
+    } catch (readError) {
+      console.warn("Could not read function error response.");
+      return fallback;
+    }
   }
 
   function findPlanRecords(value, found = [], depth = 0) {
     if (depth > 8 || value == null) return found;
 
     if (Array.isArray(value)) {
-      value.forEach(item =>
-        findPlanRecords(item, found, depth + 1)
-      );
+      value.forEach(item => findPlanRecords(item, found, depth + 1));
       return found;
     }
 
     if (typeof value !== "object") return found;
 
     const item = value;
-
     const token =
-      item.plan_token ??
-      item.planToken ??
-      item.token;
+      item.plan_token ?? item.planToken ?? item.token;
 
     const rawAmount =
       item.amount ??
@@ -550,7 +507,7 @@
       found.push({
         token: String(token),
         name: String(rawName),
-        amount: amount
+        amount
       });
 
       return found;
@@ -569,10 +526,8 @@
     const planType = planTypeSelect.value;
 
     availablePlans = [];
-
     planSelect.innerHTML =
       '<option value="">Loading plans...</option>';
-
     planSelect.disabled = true;
     loadingPlans = true;
 
@@ -581,10 +536,8 @@
 
     if (!network) {
       loadingPlans = false;
-
       planSelect.innerHTML =
         '<option value="">Select a network first</option>';
-
       setPlanHint("Select a network to load available plans.");
       return;
     }
@@ -595,52 +548,36 @@
         {
           body: {
             action: "plans",
-            network: network,
+            network,
             plan_type: planType
           }
         }
       );
 
-      // Ignore older responses if the user changed the selection.
       if (requestNumber !== loadSequence) return;
 
       if (error) {
-        console.error("Catalog invocation error:", error);
-
-        const detail = await getCatalogErrorDetails(error);
-        throw new Error(detail);
+        console.error("Catalog function error:", error);
+        throw new Error(await readFunctionError(error));
       }
 
       if (!data || data.error || data.success === false) {
-        console.error("Catalog supplier error response:", data);
+        console.error("Catalog response:", data);
 
         const detail =
           typeof data?.message === "string"
             ? data.message
             : typeof data?.error === "string"
               ? data.error
-              : "Supplier returned an error.";
+              : JSON.stringify(data || "Empty catalog response");
 
-        const status = data?.upstream_status
-          ? " (provider HTTP " + data.upstream_status + ")"
-          : "";
-
-        const providerDetails =
-          data?.details &&
-          typeof data.details === "object"
-            ? " " + JSON.stringify(data.details).slice(0, 220)
-            : "";
-
-        throw new Error(
-          detail + status + providerDetails
-        );
+        throw new Error(String(detail).slice(0, 500));
       }
 
-      availablePlans = findPlanRecords(data);
-
+      const records = findPlanRecords(data);
       const uniquePlans = new Map();
 
-      availablePlans.forEach(plan => {
+      records.forEach(plan => {
         if (!uniquePlans.has(plan.token)) {
           uniquePlans.set(plan.token, plan);
         }
@@ -648,15 +585,15 @@
 
       availablePlans = Array.from(uniquePlans.values());
 
-      if (availablePlans.length === 0) {
+      if (!availablePlans.length) {
         planSelect.innerHTML =
           '<option value="">No recognized plans returned</option>';
 
         setPlanHint(
-          "The supplier returned data, but no plans in a format this page recognizes. Check the Edge Function logs."
+          "The supplier returned no plans in the format this page recognizes. Check the function logs."
         );
 
-        console.log("NaijaGateway catalog response:", data);
+        console.log("Catalog response for debugging:", data);
         return;
       }
 
@@ -665,34 +602,31 @@
 
       availablePlans.forEach(plan => {
         const option = document.createElement("option");
-
         option.value = plan.token;
         option.textContent =
           plan.name + " — ₦" +
           plan.amount.toLocaleString("en-NG");
-
         planSelect.appendChild(option);
       });
 
       planSelect.disabled = false;
 
       setPlanHint(
-        "Supplier prices loaded. Final customer selling prices are not configured."
+        "Plans loaded. Prices shown are supplier amounts; customer selling prices are not configured here."
       );
 
     } catch (error) {
       if (requestNumber !== loadSequence) return;
 
-      console.error("Catalog request error:", error);
+      console.error("Catalog lookup failed:", error);
 
       planSelect.innerHTML =
         '<option value="">Could not load plans</option>';
 
-      const detail = error?.message
-        ? String(error.message).slice(0, 260)
-        : "No error details were returned.";
-
-      setPlanHint("Plan lookup failed: " + detail);
+      setPlanHint(
+        "Plan lookup failed: " +
+        String(error?.message || "Unknown error").slice(0, 500)
+      );
 
     } finally {
       if (requestNumber === loadSequence) {
@@ -702,9 +636,7 @@
     }
   }
 
-  document.querySelectorAll(
-    'input[name="network"]'
-  ).forEach(input => {
+  document.querySelectorAll('input[name="network"]').forEach(input => {
     input.addEventListener("change", loadPlans);
   });
 
@@ -737,7 +669,7 @@
     }
 
     if (loadingPlans || !plan) {
-      showMessage("Wait for the plans to load and choose a plan.");
+      showMessage("Wait for plans to load, then choose a plan.");
       return;
     }
 
@@ -755,8 +687,7 @@
 
       if (!sessionData.session) {
         window.location.href =
-          "login.html?next=" +
-          encodeURIComponent("data.html");
+          "login.html?next=" + encodeURIComponent("data.html");
         return;
       }
 
@@ -764,8 +695,8 @@
         "naijagateway-test-purchase",
         {
           body: {
-            network: network,
-            phone: phone,
+            network,
+            phone,
             plan_type: planTypeSelect.value,
             plan_token: plan.token
           }
@@ -773,19 +704,24 @@
       );
 
       if (error) {
-        console.error("Test purchase function error:", error);
+        console.error("Purchase function error:", error);
 
-        throw new Error(
-          "The server did not confirm the request: " +
-          (error.message || "No error details were returned.") +
-          ". Check Orders before trying again."
+        // Show the actual response body from the Edge Function.
+        const detail = await readFunctionError(error);
+
+        showMessage(
+          "Purchase request was not confirmed.\n\n" +
+          detail +
+          "\n\nCheck Orders before retrying to avoid duplicate requests."
         );
+        return;
       }
 
       if (!data) {
-        throw new Error(
-          "No response was returned. Check Orders before retrying."
+        showMessage(
+          "The server returned an empty response. Check Orders before retrying."
         );
+        return;
       }
 
       if (data.error || data.success === false) {
@@ -794,16 +730,17 @@
             ? data.message
             : typeof data.error === "string"
               ? data.error
-              : "The server reported an error.";
+              : JSON.stringify(data);
 
         showMessage(
-          detail + " Check Orders before retrying."
+          String(detail).slice(0, 700) +
+          "\n\nCheck Orders before retrying."
         );
         return;
       }
 
       const messageParts = [
-        data.message || "Test request returned."
+        data.message || "The test request returned a response."
       ];
 
       if (data.order_id) {
@@ -814,24 +751,22 @@
         messageParts.push("Status: " + data.status);
       }
 
-      showMessage(messageParts.join(" "));
+      showMessage(messageParts.join("\n"));
 
       if (data.order_id) {
         const link = document.createElement("a");
-
         link.href = "orders.html";
         link.textContent = "View My Orders";
-
-        result.appendChild(document.createTextNode(" "));
+        result.appendChild(document.createTextNode("\n"));
         result.appendChild(link);
       }
 
     } catch (error) {
-      console.error("Test purchase error:", error);
+      console.error("Unexpected purchase error:", error);
 
       showMessage(
-        (error?.message || "Test request failed.") +
-        " Check Orders before retrying to avoid duplicate requests."
+        String(error?.message || "Unexpected error") +
+        "\n\nCheck Orders before retrying to avoid duplicate requests."
       );
 
     } finally {
