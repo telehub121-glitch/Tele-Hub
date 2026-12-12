@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0b0811">
   <title>Buy Data | TeleHub</title>
+
   <style>
     :root {
       --bg: #0b0811;
@@ -15,7 +16,9 @@
       --text: #f6f1fc;
       --muted: #b5a9c3;
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       padding: 16px;
@@ -23,16 +26,20 @@
       color: var(--text);
       font-family: Arial, sans-serif;
     }
+
     main {
       max-width: 650px;
       margin: 0 auto;
     }
+
     .brand {
       font-size: 21px;
       font-weight: 800;
       margin: 18px 0;
     }
+
     .brand span { color: var(--purple); }
+
     .back-dashboard {
       display: inline-flex;
       align-items: center;
@@ -47,21 +54,25 @@
       font-size: 14px;
       font-weight: 700;
     }
+
     .eyebrow {
       color: var(--purple);
       font-size: 12px;
       font-weight: 800;
       letter-spacing: 2px;
     }
+
     h1 {
       margin: 8px 0;
       font-size: 30px;
     }
+
     .muted {
       color: var(--muted);
       font-size: 14px;
       line-height: 1.6;
     }
+
     .notice {
       margin: 20px 0;
       padding: 14px;
@@ -72,23 +83,27 @@
       font-size: 13px;
       line-height: 1.6;
     }
+
     .panel {
       padding: 20px;
       border: 1px solid var(--border);
       border-radius: 22px;
       background: var(--panel);
     }
+
     .field-label {
       display: block;
       margin: 20px 0 10px;
       font-size: 14px;
       font-weight: 700;
     }
+
     .networks {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
+
     .network {
       display: flex;
       align-items: center;
@@ -100,10 +115,12 @@
       border-radius: 14px;
       cursor: pointer;
     }
+
     .network:has(input:checked) {
       border-color: var(--purple);
       background: #21152d;
     }
+
     .network input {
       width: 18px;
       height: 18px;
@@ -111,6 +128,7 @@
       accent-color: var(--purple);
       flex-shrink: 0;
     }
+
     .network-mark {
       display: inline-flex;
       align-items: center;
@@ -123,10 +141,12 @@
       font-size: 12px;
       font-weight: 800;
     }
+
     .network-name {
       font-size: 13px;
       font-weight: 700;
     }
+
     input[type="tel"],
     select {
       display: block;
@@ -138,14 +158,18 @@
       color: var(--text);
       font-size: 15px;
     }
+
     select:disabled {
       opacity: .65;
       cursor: wait;
     }
-    input:focus, select:focus {
+
+    input:focus,
+    select:focus {
       outline: 2px solid var(--purple);
       outline-offset: 1px;
     }
+
     .hint {
       margin-top: 8px;
       color: var(--muted);
@@ -153,6 +177,7 @@
       line-height: 1.5;
       overflow-wrap: anywhere;
     }
+
     .summary {
       margin-top: 18px;
       padding: 15px;
@@ -160,6 +185,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
     }
+
     .summary-row {
       display: flex;
       justify-content: space-between;
@@ -167,15 +193,19 @@
       margin: 8px 0;
       font-size: 13px;
     }
+
     .summary-row span:first-child { color: var(--muted); }
+
     .summary-row strong {
       text-align: right;
       overflow-wrap: anywhere;
     }
+
     .total {
       color: var(--purple);
       font-size: 20px;
     }
+
     button {
       width: 100%;
       margin-top: 20px;
@@ -188,10 +218,12 @@
       font-weight: 800;
       cursor: pointer;
     }
+
     button:disabled {
       opacity: .6;
       cursor: wait;
     }
+
     .result {
       display: none;
       margin-top: 18px;
@@ -202,7 +234,12 @@
       overflow-wrap: anywhere;
       font-size: 13px;
     }
-    .result a, .orders-link { color: var(--purple); }
+
+    .result a,
+    .orders-link {
+      color: var(--purple);
+    }
+
     @media (max-width: 360px) {
       body { padding: 12px; }
       .panel { padding: 14px; }
@@ -211,51 +248,63 @@
     }
   </style>
 </head>
+
 <body>
 <main>
   <header>
     <div class="brand">Tele<span>Hub</span></div>
+
     <a class="back-dashboard" href="dashboard.html">
       <span aria-hidden="true">←</span> Back to Dashboard
     </a>
+
     <div class="eyebrow">STAY CONNECTED</div>
     <h1>Buy Data</h1>
+
     <p class="muted">
       Choose your network and data plan. Review your details before submitting.
     </p>
   </header>
+
   <div class="notice">
     <strong>Test mode:</strong>
     Available plans are loaded through NaijaGateway. Purchase requests
     use the server-side test integration. No TeleHub customer wallet
     deduction or live data delivery is enabled by this page.
   </div>
+
   <section class="panel">
     <form id="dataForm">
       <span class="field-label">Choose your network</span>
+
       <div class="networks">
         <label class="network">
           <input type="radio" name="network" value="mtn" required>
           <span class="network-mark">M</span>
           <span class="network-name">MTN</span>
         </label>
+
         <label class="network">
           <input type="radio" name="network" value="airtel" required>
           <span class="network-mark">A</span>
           <span class="network-name">Airtel</span>
         </label>
+
         <label class="network">
           <input type="radio" name="network" value="glo" required>
           <span class="network-mark">G</span>
           <span class="network-name">Glo</span>
         </label>
+
         <label class="network">
           <input type="radio" name="network" value="9mobile" required>
           <span class="network-mark">9</span>
           <span class="network-name">9mobile / T2</span>
         </label>
       </div>
+
       <label class="field-label" for="phone">Phone number</label>
+
       <input
         id="phone"
         type="tel"
@@ -266,64 +315,83 @@
         pattern="0[0-9]{10}"
         required
       >
+
       <p class="hint">
         Enter the Nigerian phone number that should receive the data.
       </p>
+
       <label class="field-label" for="planType">Choose plan type</label>
+
       <select id="planType" required>
         <option value="sme">SME</option>
         <option value="gifting">Gifting</option>
         <option value="corporate-gifting">Corporate Gifting</option>
         <option value="data">Data</option>
       </select>
+
       <label class="field-label" for="plan">Choose a data plan</label>
+
       <select id="plan" required disabled>
         <option value="">Select a network first</option>
       </select>
+
       <p id="planHint" class="hint" aria-live="polite">
         Select a network to load available plans.
       </p>
+
       <div class="summary" aria-live="polite">
         <div class="summary-row">
           <span>Network</span>
           <strong id="summaryNetwork">Not selected</strong>
         </div>
+
         <div class="summary-row">
           <span>Phone number</span>
           <strong id="summaryPhone">Not entered</strong>
         </div>
+
         <div class="summary-row">
           <span>Data plan</span>
           <strong id="summaryPlan">Not selected</strong>
         </div>
+
         <div class="summary-row">
           <span>Supplier amount</span>
           <strong class="total" id="summaryAmount">₦0</strong>
         </div>
       </div>
+
       <button id="submitButton" type="submit">
         Submit Test Order Request
       </button>
     </form>
+
     <div id="result" class="result" role="status" aria-live="polite"></div>
   </section>
+
   <p class="muted">
     <a class="orders-link" href="orders.html">View My Orders</a>
   </p>
 </main>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 (() => {
   "use strict";
+
   const SUPABASE_URL =
     "https://klgsiayrnvsdssyzghaw.supabase.co";
-  // This is the existing public browser key, not a server secret.
+
+  // Public browser key. Never place a secret/service-role key here.
   const SUPABASE_KEY =
     "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
+
   const db = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
   );
+
   const form = document.getElementById("dataForm");
   const phoneInput = document.getElementById("phone");
   const planSelect = document.getElementById("plan");
@@ -331,57 +399,129 @@
   const planHint = document.getElementById("planHint");
   const submitButton = document.getElementById("submitButton");
   const result = document.getElementById("result");
+
   let availablePlans = [];
   let loadingPlans = false;
   let loadSequence = 0;
   let submitting = false;
+
   function selectedNetwork() {
     return document.querySelector(
       'input[name="network"]:checked'
     )?.value || "";
   }
+
   function selectedPlan() {
     return availablePlans.find(
       plan => plan.token === planSelect.value
     ) || null;
   }
+
   function updateSummary() {
     const network = selectedNetwork();
     const phone = phoneInput.value.trim();
     const plan = selectedPlan();
+
     document.getElementById("summaryNetwork").textContent =
       network ? network.toUpperCase() : "Not selected";
+
     document.getElementById("summaryPhone").textContent =
       phone || "Not entered";
+
     document.getElementById("summaryPlan").textContent =
       plan ? plan.name : "Not selected";
+
     document.getElementById("summaryAmount").textContent =
       plan
         ? "₦" + plan.amount.toLocaleString("en-NG")
         : "₦0";
   }
+
   function showMessage(message) {
     result.replaceChildren();
     result.style.display = "block";
     result.textContent = message;
   }
+
   function setPlanHint(message) {
     planHint.textContent = message;
   }
+
+  // Read an HTTP error body returned by Supabase Functions.
+  // Do not display authorization headers or secret values.
+  async function getCatalogErrorDetails(error) {
+    let message = error?.message || "Catalog request failed.";
+
+    try {
+      const response = error?.context;
+
+      if (response && typeof response.clone === "function") {
+        const responseText = await response.clone().text();
+
+        if (responseText) {
+          let body;
+
+          try {
+            body = JSON.parse(responseText);
+          } catch {
+            body = null;
+          }
+
+          if (body && typeof body === "object") {
+            const details = body.details;
+
+            let upstreamMessage = "";
+
+            if (typeof details === "string") {
+              upstreamMessage = details;
+            } else if (details && typeof details === "object") {
+              // Limit the output in case the provider returns a large body.
+              upstreamMessage = JSON.stringify(details).slice(0, 220);
+            }
+
+            const providerStatus = body.upstream_status
+              ? " (provider HTTP " + body.upstream_status + ")"
+              : "";
+
+            if (upstreamMessage) {
+              message = upstreamMessage + providerStatus;
+            } else if (providerStatus) {
+              message += providerStatus;
+            } else if (typeof body.error === "string") {
+              message = body.error;
+            }
+          }
+        }
+      }
+    } catch (diagnosticError) {
+      console.warn(
+        "Could not read catalog error response:",
+        diagnosticError
+      );
+    }
+
+    return String(message).slice(0, 260);
+  }
+
   function findPlanRecords(value, found = [], depth = 0) {
     if (depth > 8 || value == null) return found;
+
     if (Array.isArray(value)) {
       value.forEach(item =>
         findPlanRecords(item, found, depth + 1)
       );
       return found;
     }
+
     if (typeof value !== "object") return found;
+
     const item = value;
+
     const token =
       item.plan_token ??
       item.planToken ??
       item.token;
+
     const rawAmount =
       item.amount ??
       item.price ??
@@ -389,7 +529,9 @@
       item.sellingPrice ??
       item.plan_amount ??
       item.cost;
+
     const amount = Number(rawAmount);
+
     if (
       token != null &&
       rawAmount != null &&
@@ -406,36 +548,49 @@
         item.plan ??
         item.validity ??
         "Data plan";
+
       found.push({
         token: String(token),
         name: String(rawName),
         amount: amount
       });
+
       return found;
     }
+
     Object.values(item).forEach(child =>
       findPlanRecords(child, found, depth + 1)
     );
+
     return found;
   }
+
   async function loadPlans() {
     const requestNumber = ++loadSequence;
     const network = selectedNetwork();
     const planType = planTypeSelect.value;
+
     availablePlans = [];
+
     planSelect.innerHTML =
       '<option value="">Loading plans...</option>';
+
     planSelect.disabled = true;
     loadingPlans = true;
+
     setPlanHint("Requesting plans from NaijaGateway...");
     updateSummary();
+
     if (!network) {
       loadingPlans = false;
+
       planSelect.innerHTML =
         '<option value="">Select a network first</option>';
+
       setPlanHint("Select a network to load available plans.");
       return;
     }
+
     try {
       const { data, error } = await db.functions.invoke(
         "naijagateway-catalog",
@@ -447,63 +602,102 @@
           }
         }
       );
+
+      // Ignore older responses if the user changed the selection.
       if (requestNumber !== loadSequence) return;
+
       if (error) {
         console.error("Catalog invocation error:", error);
-        throw new Error(
-          error.message || "Catalog request failed."
-        );
+
+        // NEW DIAGNOSTICS: show the supplier's response when available.
+        const detail = await getCatalogErrorDetails(error);
+
+        throw new Error(detail);
       }
-      if (!data || data.error) {
+
+      if (!data || data.error || data.success === false) {
         console.error("Catalog supplier error response:", data);
+
         const detail =
           typeof data?.message === "string"
             ? data.message
             : typeof data?.error === "string"
               ? data.error
               : "Supplier returned an error.";
-        throw new Error(detail);
+
+        const status = data?.upstream_status
+          ? " (provider HTTP " + data.upstream_status + ")"
+          : "";
+
+        const providerDetails =
+          data?.details &&
+          typeof data.details === "object"
+            ? " " + JSON.stringify(data.details).slice(0, 220)
+            : "";
+
+        throw new Error(
+          detail + status + providerDetails
+        );
       }
+
       availablePlans = findPlanRecords(data);
+
       const uniquePlans = new Map();
+
       availablePlans.forEach(plan => {
         if (!uniquePlans.has(plan.token)) {
           uniquePlans.set(plan.token, plan);
         }
       });
+
       availablePlans = Array.from(uniquePlans.values());
+
       if (availablePlans.length === 0) {
         planSelect.innerHTML =
           '<option value="">No recognized plans returned</option>';
+
         setPlanHint(
           "The supplier returned data, but no plans in a format this page recognizes. Check the Edge Function logs."
         );
+
         console.log("NaijaGateway catalog response:", data);
         return;
       }
+
       planSelect.innerHTML =
         '<option value="">Choose a plan</option>';
+
       availablePlans.forEach(plan => {
         const option = document.createElement("option");
+
         option.value = plan.token;
         option.textContent =
           plan.name + " — ₦" +
           plan.amount.toLocaleString("en-NG");
+
         planSelect.appendChild(option);
       });
+
       planSelect.disabled = false;
+
       setPlanHint(
         "Supplier prices loaded. Final customer selling prices are not configured."
       );
+
     } catch (error) {
       if (requestNumber !== loadSequence) return;
+
       console.error("Catalog request error:", error);
+
       planSelect.innerHTML =
         '<option value="">Could not load plans</option>';
+
       const detail = error?.message
-        ? String(error.message).slice(0, 250)
+        ? String(error.message).slice(0, 260)
         : "No error details were returned.";
+
       setPlanHint("Plan lookup failed: " + detail);
+
     } finally {
       if (requestNumber === loadSequence) {
         loadingPlans = false;
@@ -511,50 +705,65 @@
       }
     }
   }
+
   document.querySelectorAll(
     'input[name="network"]'
   ).forEach(input => {
     input.addEventListener("change", loadPlans);
   });
+
   planTypeSelect.addEventListener("change", () => {
     if (selectedNetwork()) loadPlans();
   });
+
   planSelect.addEventListener("change", updateSummary);
   phoneInput.addEventListener("input", updateSummary);
+
   form.addEventListener("submit", async event => {
     event.preventDefault();
+
     if (submitting) return;
+
     result.style.display = "none";
+
     const network = selectedNetwork();
     const phone = phoneInput.value.trim();
     const plan = selectedPlan();
+
     if (!network) {
       showMessage("Please choose a network.");
       return;
     }
+
     if (!/^0[0-9]{10}$/.test(phone)) {
       showMessage("Enter a valid 11-digit Nigerian phone number.");
       return;
     }
+
     if (loadingPlans || !plan) {
       showMessage("Wait for the plans to load and choose a plan.");
       return;
     }
+
     submitting = true;
     submitButton.disabled = true;
     submitButton.textContent = "Sending test request...";
+
     try {
       const {
         data: sessionData,
         error: sessionError
       } = await db.auth.getSession();
+
       if (sessionError) throw sessionError;
+
       if (!sessionData.session) {
         window.location.href =
           "login.html?next=" +
           encodeURIComponent("data.html");
         return;
       }
+
       const { data, error } = await db.functions.invoke(
         "naijagateway-test-purchase",
         {
@@ -566,63 +775,76 @@
           }
         }
       );
+
       if (error) {
         console.error("Test purchase function error:", error);
-        const detail = error?.message
-          ? String(error.message).slice(0, 250)
-          : "No error details were returned.";
+
         throw new Error(
           "The server did not confirm the request: " +
-          detail +
+          (error.message || "No error details were returned.") +
           ". Check Orders before trying again."
         );
       }
+
       if (!data) {
         throw new Error(
           "No response was returned. Check Orders before retrying."
         );
       }
-      if (data.error) {
+
+      if (data.error || data.success === false) {
         const detail =
           typeof data.message === "string"
             ? data.message
             : typeof data.error === "string"
               ? data.error
               : "The server reported an error.";
+
         showMessage(
           detail + " Check Orders before retrying."
         );
         return;
       }
+
       const messageParts = [
         data.message || "Test request returned."
       ];
+
       if (data.order_id) {
         messageParts.push("Order reference: " + data.order_id);
       }
+
       if (data.status) {
         messageParts.push("Status: " + data.status);
       }
+
       showMessage(messageParts.join(" "));
+
       if (data.order_id) {
         const link = document.createElement("a");
+
         link.href = "orders.html";
         link.textContent = "View My Orders";
+
         result.appendChild(document.createTextNode(" "));
         result.appendChild(link);
       }
+
     } catch (error) {
       console.error("Test purchase error:", error);
+
       showMessage(
         (error?.message || "Test request failed.") +
         " Check Orders before retrying to avoid duplicate requests."
       );
+
     } finally {
       submitting = false;
       submitButton.disabled = false;
       submitButton.textContent = "Submit Test Order Request";
     }
   });
+
   updateSummary();
 })();
 </script>
