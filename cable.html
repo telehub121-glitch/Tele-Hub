@@ -375,6 +375,36 @@
         placeholder="Choose a bouquet"
       >
 
+      <!-- Selected plan details panel -->
+      <section id="selectedPlanDetails" class="details" aria-live="polite">
+        <h2>Selected Plan Details</h2>
+        <p class="details-intro">
+          The details below update when you select a different bouquet.
+        </p>
+
+        <div class="detail-grid">
+          <div class="detail-card">
+            <span class="detail-label">Provider</span>
+            <span id="planProvider" class="detail-value">—</span>
+          </div>
+
+          <div class="detail-card">
+            <span class="detail-label">Plan Name</span>
+            <span id="planName" class="detail-value">—</span>
+          </div>
+
+          <div class="detail-card">
+            <span class="detail-label">Plan Price</span>
+            <span id="planPrice" class="detail-value">—</span>
+          </div>
+
+          <div class="detail-card">
+            <span class="detail-label">Plan Code</span>
+            <span id="planCode" class="detail-value">—</span>
+          </div>
+        </div>
+      </section>
+
       <button id="testButton" type="button" disabled>
         Submit Test Order
       </button>
@@ -400,10 +430,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
-    /*
-      Put your existing Supabase publishable key below.
-      Do not put a Supabase secret/service-role key here.
-    */
     const SUPABASE_URL =
       "https://klgsiayrnvsdssyzghaw.supabase.co";
 
@@ -425,6 +451,7 @@
     const message = $("message");
     const orderMessage = $("orderMessage");
     const customerDetails = $("customerDetails");
+    const selectedPlanDetails = $("selectedPlanDetails");
 
     let validatedCustomer = null;
     let loadedPlans = [];
@@ -466,11 +493,6 @@
       }).format(number);
     }
 
-    /*
-      Search the response and nested objects for a matching field.
-      This supports names such as customer_name, customerName,
-      Customer_Name and nested customer details.
-    */
     function findField(source, aliases) {
       const wanted = aliases.map(normaliseKey);
       const queue = [source];
@@ -490,18 +512,16 @@
           continue;
         }
 
-        // Check exact aliases on this object first.
         for (const [key, value] of Object.entries(current)) {
           if (
             wanted.includes(normaliseKey(key)) &&
             hasValue(value) &&
-            (typeof value !== "object")
+            typeof value !== "object"
           ) {
             return value;
           }
         }
 
-        // Then inspect nested objects and JSON strings.
         for (const [key, value] of Object.entries(current)) {
           if (value && typeof value === "object") {
             queue.push(value);
@@ -515,7 +535,7 @@
                 queue.push(parsed);
               }
             } catch (_) {
-              // Ignore ordinary text strings.
+              // Ignore ordinary text.
             }
           }
         }
@@ -557,6 +577,12 @@
       bouquet.disabled = true;
       amount.value = "";
       testButton.disabled = true;
+      selectedPlanDetails.style.display = "none";
+
+      $("planProvider").textContent = "—";
+      $("planName").textContent = "—";
+      $("planPrice").textContent = "—";
+      $("planCode").textContent = "—";
 
       $("bouquetHint").textContent =
         "Available bouquets will appear after validation.";
@@ -583,11 +609,6 @@
       return data.user;
     }
 
-    /*
-      The Edge Function wraps the provider response:
-      outer.data = provider response.
-      Provider validation data is usually in providerResponse.data.
-    */
     async function invokeCatalog(action, extra = {}) {
       const { data: outer, error } = await db.functions.invoke(
         "naijagateway-cable-catalog",
@@ -629,66 +650,35 @@
     }
 
     function displayCustomer(responseData, cardNumber) {
-      /*
-        The documented provider example has:
-        response.data.customer_name
-        response.data.smartcard_number
-        response.data.current_bouquet
-        response.data.renewal_amount
-        response.data.due_date
-
-        Search responseData recursively to support other response shapes.
-      */
       const name = findField(responseData, [
-        "customer_name",
-        "customerName",
-        "customer_full_name",
-        "customerFullName",
-        "full_name",
-        "fullName",
-        "fullname",
-        "name"
+        "customer_name", "customerName",
+        "customer_full_name", "customerFullName",
+        "full_name", "fullName", "fullname", "name"
       ]);
 
       const card = findField(responseData, [
-        "smartcard_number",
-        "smartcardNumber",
-        "smart_card_number",
-        "smart_card",
-        "billersCode",
-        "billers_code",
-        "customer_number",
-        "customerNumber",
-        "iuc",
-        "smartcard"
+        "smartcard_number", "smartcardNumber",
+        "smart_card_number", "smart_card",
+        "billersCode", "billers_code",
+        "customer_number", "customerNumber",
+        "iuc", "smartcard"
       ]) || cardNumber;
 
       const current = findField(responseData, [
-        "current_bouquet",
-        "currentBouquet",
-        "current_package",
-        "currentPackage",
-        "bouquet"
+        "current_bouquet", "currentBouquet",
+        "current_package", "currentPackage", "bouquet"
       ]);
 
       const due = findField(responseData, [
-        "due_date",
-        "dueDate",
-        "expiry_date",
-        "expiryDate",
-        "subscription_due_date",
-        "subscriptionDueDate",
-        "next_due_date",
-        "nextDueDate"
+        "due_date", "dueDate", "expiry_date", "expiryDate",
+        "subscription_due_date", "subscriptionDueDate",
+        "next_due_date", "nextDueDate"
       ]);
 
       const renewal = findField(responseData, [
-        "renewal_amount",
-        "renewalAmount",
-        "renewal_price",
-        "renewalPrice",
-        "subscription_amount",
-        "subscriptionAmount"
+        "renewal_amount", "renewalAmount",
+        "renewal_price", "renewalPrice",
+        "subscription_amount", "subscriptionAmount"
       ]);
 
       setDetail("customerName", name);
@@ -737,16 +727,9 @@
           cardNumber !== smartcard.value.trim()
         ) return;
 
-        /*
-          response is the provider response.
-          Its data property contains the validation result.
-        */
         const customerData = response.data;
 
-        if (
-          !customerData ||
-          typeof customerData !== "object"
-        ) {
+        if (!customerData || typeof customerData !== "object") {
           throw new Error(
             "The provider returned no customer information."
           );
@@ -763,7 +746,7 @@
         if (!hasValue(customerName)) {
           showMessage(
             message,
-            "The smartcard was checked, but the provider response did not contain a recognised customer-name field. The page is checking the returned data correctly; we need the provider's actual response to confirm the field name.",
+            "The smartcard was checked, but the provider did not supply a recognised customer name. The returned details need to be verified with the provider.",
             "info"
           );
         } else {
@@ -774,7 +757,11 @@
           );
         }
 
-        await loadPlans(thisRequest, selectedProvider, cardNumber);
+        await loadPlans(
+          thisRequest,
+          selectedProvider,
+          cardNumber
+        );
 
       } catch (error) {
         if (thisRequest !== requestNumber) return;
@@ -792,7 +779,11 @@
       }
     }
 
-    async function loadPlans(expectedRequest, expectedProvider, expectedCard) {
+    async function loadPlans(
+      expectedRequest,
+      expectedProvider,
+      expectedCard
+    ) {
       try {
         const response = await invokeCatalog("plans");
 
@@ -809,7 +800,7 @@
 
           showMessage(
             message,
-            "The customer lookup finished, but the provider returned no bouquets.",
+            "The provider returned no bouquets.",
             "error"
           );
           return;
@@ -855,8 +846,9 @@
           `${loadedPlans.length} bouquet(s) loaded from the provider.`;
 
         if (hasValue(findField(validatedCustomer, [
-          "customer_name", "customerName", "customer_full_name",
-          "customerFullName", "full_name", "fullName", "name"
+          "customer_name", "customerName",
+          "customer_full_name", "customerFullName",
+          "full_name", "fullName", "name"
         ]))) {
           showMessage(
             message,
@@ -881,6 +873,10 @@
       }
     }
 
+    /*
+      This function updates the price field and the selected-plan panel
+      whenever the customer chooses a bouquet.
+    */
     function updateSelectedBouquet() {
       const selected = loadedPlans.find(
         plan => String(plan.variation_code) === bouquet.value
@@ -889,6 +885,29 @@
       amount.value = selected
         ? formatNaira(selected.variation_amount)
         : "";
+
+      if (!selected) {
+        selectedPlanDetails.style.display = "none";
+
+        $("planProvider").textContent = "—";
+        $("planName").textContent = "—";
+        $("planPrice").textContent = "—";
+        $("planCode").textContent = "—";
+      } else {
+        $("planProvider").textContent =
+          provider.options[provider.selectedIndex].text;
+
+        $("planName").textContent =
+          selected.name || selected.variation_code || "Not supplied";
+
+        $("planPrice").textContent =
+          formatNaira(selected.variation_amount) || "Price unavailable";
+
+        $("planCode").textContent =
+          selected.variation_code || "Not supplied";
+
+        selectedPlanDetails.style.display = "block";
+      }
 
       testButton.disabled = !(
         validatedCustomer &&
@@ -914,6 +933,7 @@
       }
 
       const cardNumber = smartcard.value.trim();
+
       if (!cardNumber) {
         showMessage(
           orderMessage,
@@ -933,8 +953,8 @@
 
         /*
           TEST ONLY:
-          This writes a pending order to the existing orders table.
-          It does not call the cable subscription or payment endpoint.
+          This inserts a pending order.
+          It does not call the subscription or payment endpoint.
         */
         const order = {
           user_id: user.id,
@@ -947,13 +967,9 @@
             provider: provider.value,
             smartcard: cardNumber,
             customer_name: findField(validatedCustomer, [
-              "customer_name",
-              "customerName",
-              "customer_full_name",
-              "customerFullName",
-              "full_name",
-              "fullName",
-              "name"
+              "customer_name", "customerName",
+              "customer_full_name", "customerFullName",
+              "full_name", "fullName", "name"
             ]),
             package: selected.name || selected.variation_code,
             variation_code: selected.variation_code,
@@ -1042,17 +1058,6 @@
 
     bouquet.addEventListener("change", updateSelectedBouquet);
     testButton.addEventListener("click", submitTestOrder);
-
-    if (
-      SUPABASE_PUBLISHABLE_KEY ===
-      "PASTE_YOUR_EXISTING_SUPABASE_PUBLISHABLE_KEY_HERE"
-    ) {
-      showMessage(
-        message,
-        "Setup needed: add your existing Supabase publishable key in the code before testing.",
-        "error"
-      );
-    }
   </script>
 </body>
 </html>
