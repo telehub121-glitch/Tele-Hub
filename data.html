@@ -28,7 +28,10 @@
       font-family: Arial, sans-serif;
     }
 
-    main { max-width: 650px; margin: 0 auto; }
+    main {
+      max-width: 650px;
+      margin: 0 auto;
+    }
 
     .brand {
       font-size: 21px;
@@ -60,7 +63,10 @@
       letter-spacing: 2px;
     }
 
-    h1 { margin: 8px 0; font-size: 30px; }
+    h1 {
+      margin: 8px 0;
+      font-size: 30px;
+    }
 
     .muted {
       color: var(--muted);
@@ -143,8 +149,6 @@
     }
 
     input[type="tel"],
-    input[type="text"],
-    input[type="number"],
     select {
       display: block;
       width: 100%;
@@ -253,15 +257,15 @@
     <div class="eyebrow">STAY CONNECTED</div>
     <h1>Buy Data</h1>
     <p class="muted">
-      Choose your network and available data plan. Review your details before submitting.
+      Choose your network and data plan. Review your details before submitting.
     </p>
   </header>
 
   <div class="notice">
-    <strong>Testing mode:</strong>
-    Plans are requested from NaijaGateway. Submitting this form
-    saves a pending order request only. It does not purchase or
-    deliver data and does not deduct money from your wallet.
+    <strong>Test mode:</strong>
+    Available plans are loaded through NaijaGateway. Purchase requests
+    use the server-side test integration. No TeleHub customer wallet
+    deduction or live data delivery is enabled by this page.
   </div>
 
   <section class="panel">
@@ -305,6 +309,7 @@
         pattern="0[0-9]{10}"
         required
       >
+
       <p class="hint">
         Enter the Nigerian phone number that should receive the data.
       </p>
@@ -362,8 +367,11 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 (() => {
+  "use strict";
+
   const SUPABASE_URL =
     "https://klgsiayrnvsdssyzghaw.supabase.co";
 
@@ -386,6 +394,7 @@
   let availablePlans = [];
   let loadingPlans = false;
   let loadSequence = 0;
+  let submitting = false;
 
   function selectedNetwork() {
     return document.querySelector(
@@ -428,10 +437,6 @@
     planHint.textContent = message;
   }
 
-  /*
-   * Extract likely plan records from the supplier response.
-   * The actual response format must be confirmed during testing.
-   */
   function findPlanRecords(value, found = [], depth = 0) {
     if (depth > 8 || value == null) return found;
 
@@ -444,56 +449,58 @@
 
     if (typeof value !== "object") return found;
 
+    const item = value;
+
     const token =
-      value.plan_token ??
-      value.planToken ??
-      value.token;
+      item.plan_token ??
+      item.planToken ??
+      item.token;
 
-    const amountValue =
-      value.amount ??
-      value.price ??
-      value.selling_price ??
-      value.sellingPrice ??
-      value.plan_amount ??
-      value.cost;
+    const rawAmount =
+      item.amount ??
+      item.price ??
+      item.selling_price ??
+      item.sellingPrice ??
+      item.plan_amount ??
+      item.cost;
 
-    const amount = Number(amountValue);
+    const amount = Number(rawAmount);
 
     if (
       token != null &&
-      amountValue != null &&
+      rawAmount != null &&
       Number.isFinite(amount) &&
       amount > 0
     ) {
-      const name =
-        value.plan_name ??
-        value.planName ??
-        value.name ??
-        value.title ??
-        value.description ??
-        value.size ??
-        value.plan ??
-        value.validity ??
+      const rawName =
+        item.plan_name ??
+        item.planName ??
+        item.name ??
+        item.title ??
+        item.description ??
+        item.size ??
+        item.plan ??
+        item.validity ??
         "Data plan";
 
       found.push({
         token: String(token),
-        name: String(name),
-        amount
+        name: String(rawName),
+        amount: amount
       });
 
       return found;
     }
 
-    Object.values(value).forEach(item =>
-      findPlanRecords(item, found, depth + 1)
+    Object.values(item).forEach(child =>
+      findPlanRecords(child, found, depth + 1)
     );
 
     return found;
   }
 
   async function loadPlans() {
-    const thisRequest = ++loadSequence;
+    const requestNumber = ++loadSequence;
     const network = selectedNetwork();
     const planType = planTypeSelect.value;
 
@@ -526,19 +533,17 @@
         }
       );
 
-      if (thisRequest !== loadSequence) return;
+      if (requestNumber !== loadSequence) return;
 
       if (error) {
-        throw new Error(
-          error.message || "Could not call the catalog function."
-        );
+        throw new Error(error.message || "Catalog request failed.");
       }
 
       if (!data || data.error) {
         throw new Error(
           data?.message ||
           data?.error ||
-          "The supplier returned an error."
+          "Supplier returned an error."
         );
       }
 
@@ -556,10 +561,10 @@
 
       if (availablePlans.length === 0) {
         planSelect.innerHTML =
-          '<option value="">Plans could not be interpreted</option>';
+          '<option value="">No recognized plans returned</option>';
 
         setPlanHint(
-          "The supplier responded, but its plan format was not recognized. Check the function response before continuing."
+          "The supplier response format needs checking."
         );
 
         console.log("NaijaGateway catalog response:", data);
@@ -583,21 +588,21 @@
       planSelect.disabled = false;
 
       setPlanHint(
-        "Supplier plan prices displayed for testing. Final selling prices have not been configured."
+        "Supplier prices loaded. Final customer selling prices are not configured."
       );
     } catch (error) {
-      if (thisRequest !== loadSequence) return;
+      if (requestNumber !== loadSequence) return;
 
-      console.error("NaijaGateway plan lookup failed:", error);
+      console.error("Catalog request error:", error);
 
       planSelect.innerHTML =
         '<option value="">Could not load plans</option>';
 
       setPlanHint(
-        "Plans could not be loaded. Check your login, Edge Function deployment and supplier response."
+        "Could not load plans. Check your session, Edge Function and supplier response."
       );
     } finally {
-      if (thisRequest === loadSequence) {
+      if (requestNumber === loadSequence) {
         loadingPlans = false;
         updateSummary();
       }
@@ -610,12 +615,18 @@
     input.addEventListener("change", loadPlans);
   });
 
-  planTypeSelect.addEventListener("change", loadPlans);
+  planTypeSelect.addEventListener("change", () => {
+    if (selectedNetwork()) loadPlans();
+  });
+
   planSelect.addEventListener("change", updateSummary);
   phoneInput.addEventListener("input", updateSummary);
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
+
+    if (submitting) return;
+
     result.style.display = "none";
 
     const network = selectedNetwork();
@@ -633,12 +644,13 @@
     }
 
     if (loadingPlans || !plan) {
-      showMessage("Please wait for the available plans and choose one.");
+      showMessage("Wait for the plans to load and choose a plan.");
       return;
     }
 
+    submitting = true;
     submitButton.disabled = true;
-    submitButton.textContent = "Submitting...";
+    submitButton.textContent = "Sending test request...";
 
     try {
       const {
@@ -655,65 +667,65 @@
         return;
       }
 
-      const user = sessionData.session.user;
-
-      /*
-       * TEST MODE ONLY:
-       * This records a pending request. It does not call
-       * NaijaGateway's purchase endpoint or deduct money.
-       *
-       * Production orders must verify plan tokens and prices
-       * on the server before charging a wallet.
-       */
-      const { data, error } = await db
-        .from("orders")
-        .insert({
-          user_id: user.id,
-          service_type: "data",
-          service_name:
-            network.toUpperCase() + " " + plan.name,
-          customer_details: {
+      const { data, error } = await db.functions.invoke(
+        "naijagateway-test-purchase",
+        {
+          body: {
             network: network,
             phone: phone,
             plan_type: planTypeSelect.value,
-            plan_name: plan.name,
-            plan_token: plan.token,
-            supplier_amount: plan.amount
-          },
-          amount: plan.amount,
-          status: "pending"
-        })
-        .select("id")
-        .single();
-
-      if (error) throw error;
-
-      showMessage(
-        "Pending test order request saved. No data was purchased and no wallet money was deducted. Reference: " +
-        data.id
+            plan_token: plan.token
+          }
+        }
       );
 
-      form.reset();
-      availablePlans = [];
+      if (error) {
+        throw new Error(
+          "The server did not confirm the request. Check Orders before trying again."
+        );
+      }
 
-      planSelect.innerHTML =
-        '<option value="">Select a network first</option>';
+      if (!data) {
+        throw new Error(
+          "No response was returned. Check Orders before retrying."
+        );
+      }
 
-      planSelect.disabled = true;
+      const messageParts = [
+        data.message || "Test request returned."
+      ];
 
-      setPlanHint(
-        "Select a network to load available plans."
-      );
+      if (data.order_id) {
+        messageParts.push("Order reference: " + data.order_id);
+      }
 
-      updateSummary();
+      if (data.status) {
+        messageParts.push("Status: " + data.status);
+      }
+
+      showMessage(messageParts.join(" "));
+
+      if (data.order_id) {
+        const link = document.createElement("a");
+        link.href = "orders.html";
+        link.textContent = " View My Orders";
+        result.appendChild(document.createTextNode(" "));
+        result.appendChild(link);
+      }
+
+      if (data.error) {
+        showMessage(data.error);
+      }
+
     } catch (error) {
-      console.error("Data order error:", error);
+      console.error("Test purchase error:", error);
 
       showMessage(
-        "Could not save the order request. Please try again. " +
-        (error.message || "Unknown error")
+        (error.message || "Test request failed.") +
+        " Check Orders before retrying to avoid duplicate requests."
       );
     } finally {
+      submitting = false;
       submitButton.disabled = false;
       submitButton.textContent = "Submit Test Order Request";
     }
