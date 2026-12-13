@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -413,8 +414,6 @@
     planHint.textContent = message;
   }
 
-  // Extract safe diagnostic information from a Supabase error.
-  // Do not display request headers, tokens, or secret values.
   async function readFunctionError(error) {
     const fallback =
       error?.message || "The server returned an error.";
@@ -457,8 +456,7 @@
       }
 
       return JSON.stringify(body).slice(0, 700);
-    } catch (readError) {
-      console.warn("Could not read function error response.");
+    } catch {
       return fallback;
     }
   }
@@ -706,7 +704,6 @@
       if (error) {
         console.error("Purchase function error:", error);
 
-        // Show the actual response body from the Edge Function.
         const detail = await readFunctionError(error);
 
         showMessage(
@@ -779,5 +776,8 @@
   updateSummary();
 })();
 </script>
+
+<!-- Authentication guard: keep this before the closing body tag. -->
+<script src="auth-guard.js"></script>
 </body>
 </html>
