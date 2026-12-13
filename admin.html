@@ -2,886 +2,342 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#10091c">
-  <meta name="description" content="Tele-Hub admin order dashboard">
-  <title>Admin Dashboard | Tele-Hub</title>
-
-  <style>
-    :root {
-      --bg: #0b0712;
-      --panel: #151020;
-      --panel2: #211630;
-      --purple: #a855f7;
-      --light-purple: #d8b4fe;
-      --silver: #e4e0eb;
-      --muted: #a69bb5;
-      --border: rgba(192,132,252,.24);
-      --green: #86efac;
-      --yellow: #fde68a;
-      --red: #fca5a5;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background:
-        radial-gradient(ellipse at 50% -15%, #382052 0%, transparent 48%),
-        var(--bg);
-      color: var(--silver);
-      font-family: Arial, Helvetica, sans-serif;
-    }
-
-    button, input, select {
-      font: inherit;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 1150px;
-      margin: auto;
-      padding: 22px 16px 50px;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-      margin-bottom: 32px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      font-size: 22px;
-      font-weight: 900;
-    }
-
-    .brand-icon {
-      display: grid;
-      place-items: center;
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      background: linear-gradient(145deg, #c084fc, #6b21a8);
-      color: white;
-    }
-
-    .brand-name span {
-      color: var(--light-purple);
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      flex-wrap: wrap;
-    }
-
-    .button {
-      padding: 11px 14px;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      background: var(--panel2);
-      color: var(--silver);
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .button.primary {
-      border-color: var(--purple);
-      background: var(--purple);
-      color: white;
-    }
-
-    .button:disabled {
-      cursor: not-allowed;
-      opacity: .6;
-    }
-
-    .eyebrow {
-      margin-bottom: 9px;
-      color: var(--light-purple);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      margin: 0 0 10px;
-      color: white;
-      font-size: clamp(27px, 6vw, 38px);
-    }
-
-    .intro {
-      margin: 0;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.7;
-    }
-
-    .notice {
-      margin: 22px 0;
-      padding: 14px 16px;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      background: rgba(33,22,48,.8);
-      color: #e9d5ff;
-      font-size: 13px;
-      line-height: 1.6;
-      overflow-wrap: anywhere;
-    }
-
-    .notice.error {
-      border-color: #9f354b;
-      background: #32131f;
-      color: #fecdd3;
-    }
-
-    .notice.success {
-      border-color: #286b48;
-      background: #123323;
-      color: #bbf7d0;
-    }
-
-    .notice[hidden] {
-      display: none;
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 13px;
-      margin: 25px 0 30px;
-    }
-
-    .stat {
-      min-width: 0;
-      padding: 20px 17px;
-      border: 1px solid var(--border);
-      border-radius: 17px;
-      background: linear-gradient(145deg, #231931, #110c1a);
-    }
-
-    .stat-label {
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .stat-number {
-      margin-top: 13px;
-      color: white;
-      font-size: clamp(25px, 4vw, 34px);
-      font-weight: 900;
-      overflow-wrap: anywhere;
-    }
-
-    .stat.pending .stat-number {
-      color: var(--yellow);
-    }
-
-    .stat.successful .stat-number {
-      color: var(--green);
-    }
-
-    .section {
-      margin-top: 25px;
-      padding: 20px;
-      border: 1px solid var(--border);
-      border-radius: 19px;
-      background: rgba(21,16,32,.95);
-    }
-
-    .section-heading {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 17px;
-    }
-
-    h2 {
-      margin: 0;
-      color: white;
-      font-size: 19px;
-    }
-
-    .subheading {
-      margin: 6px 0 0;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.6;
-    }
-
-    .filters {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(145px, 220px);
-      gap: 10px;
-      margin-bottom: 17px;
-    }
-
-    .field {
-      width: 100%;
-      min-width: 0;
-      padding: 13px 12px;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      outline: none;
-      background: #100b18;
-      color: var(--silver);
-      font-size: 14px;
-    }
-
-    .field:focus {
-      border-color: var(--purple);
-      box-shadow: 0 0 0 3px rgba(168,85,247,.13);
-    }
-
-    select option {
-      background: #151020;
-      color: white;
-    }
-
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-    }
-
-    table {
-      width: 100%;
-      min-width: 700px;
-      border-collapse: collapse;
-      text-align: left;
-    }
-
-    th, td {
-      padding: 15px 13px;
-      border-bottom: 1px solid rgba(192,132,252,.12);
-      vertical-align: middle;
-      font-size: 13px;
-    }
-
-    th {
-      background: #211630;
-      color: var(--light-purple);
-      font-size: 11px;
-      letter-spacing: .6px;
-      text-transform: uppercase;
-    }
-
-    td {
-      color: var(--silver);
-    }
-
-    tbody tr:last-child td {
-      border-bottom: none;
-    }
-
-    tbody tr:hover {
-      background: rgba(168,85,247,.05);
-    }
-
-    .order-id {
-      display: block;
-      max-width: 175px;
-      overflow-wrap: anywhere;
-      color: var(--light-purple);
-      font-size: 11px;
-    }
-
-    .service-name {
-      font-weight: 700;
-      color: white;
-    }
-
-    .muted {
-      margin-top: 5px;
-      color: var(--muted);
-      font-size: 11px;
-    }
-
-    .status {
-      display: inline-block;
-      padding: 6px 9px;
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      background: #211630;
-      color: var(--silver);
-      font-size: 10px;
-      font-weight: 800;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    .status.pending {
-      border-color: #8a6b25;
-      color: var(--yellow);
-    }
-
-    .status.processing {
-      border-color: #6b4aa0;
-      color: #d8b4fe;
-    }
-
-    .status.successful {
-      border-color: #286b48;
-      color: var(--green);
-    }
-
-    .status.failed,
-    .status.cancelled {
-      border-color: #883448;
-      color: var(--red);
-    }
-
-    .status.refunded {
-      border-color: #426b9a;
-      color: #bfdbfe;
-    }
-
-    .empty {
-      padding: 32px 15px;
-      color: var(--muted);
-      text-align: center;
-      font-size: 13px;
-      line-height: 1.7;
-    }
-
-    .footer {
-      margin-top: 25px;
-      color: var(--muted);
-      text-align: center;
-      font-size: 11px;
-      line-height: 1.7;
-    }
-
-    .loading {
-      opacity: .7;
-    }
-
-    @media (max-width: 760px) {
-      .stats {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .section {
-        padding: 14px;
-      }
-    }
-
-    @media (max-width: 420px) {
-      .container {
-        padding-right: 12px;
-        padding-left: 12px;
-      }
-
-      .filters {
-        grid-template-columns: 1fr;
-      }
-
-      .stat {
-        padding: 16px 13px;
-      }
-
-      .topbar {
-        align-items: flex-start;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10091c">
+<title>Tele-Hub Admin</title>
+<style>
+:root{--bg:#0b0712;--panel:#171021;--purple:#a855f7;--silver:#e4e0eb;--muted:#a69bb5;--border:#49305f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--silver);font-family:Arial,sans-serif}
+main{max-width:1100px;margin:auto;padding:20px 14px 45px}
+header,.toolbar,.filters{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+header{margin-bottom:30px}
+.brand{font-size:24px;font-weight:900;color:white}
+.brand span{color:#d8b4fe}
+h1{font-size:30px;color:white;margin-bottom:8px}
+h2{font-size:20px;color:white}
+p{color:var(--muted);line-height:1.6;font-size:14px}
+button,input,select{font:inherit}
+button{padding:11px 14px;border:1px solid var(--border);border-radius:10px;background:#251733;color:white;cursor:pointer}
+button.primary{background:var(--purple);border-color:var(--purple)}
+button:disabled{opacity:.5}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px;margin:20px 0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:16px;overflow-wrap:anywhere}
+.stat small{color:var(--muted)}
+.stat strong{display:block;font-size:27px;margin-top:12px;color:white}
+input,select{background:#100b18;color:white;border:1px solid var(--border);border-radius:10px;padding:12px;min-width:0}
+.filters{margin:16px 0}
+#search{flex:1}
+.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:700px;text-align:left}
+th,td{padding:13px;border-bottom:1px solid #33223f;font-size:13px;vertical-align:middle}
+th{background:#251733;color:#d8b4fe}
+.id{font-size:11px;overflow-wrap:anywhere;max-width:150px}
+.badge{display:inline-block;padding:6px 9px;border:1px solid var(--border);border-radius:20px;font-size:10px;text-transform:uppercase}
+.pending{color:#fde68a}.processing{color:#d8b4fe}.successful{color:#86efac}.failed,.cancelled{color:#fca5a5}.refunded{color:#bfdbfe}
+.notice{padding:13px;border-radius:10px;background:#251733;color:#e9d5ff;overflow-wrap:anywhere}
+.notice.error{background:#391722;color:#fecdd3}
+.notice[hidden]{display:none}
+.empty{text-align:center;padding:25px;color:var(--muted)}
+dialog{width:min(600px,94%);max-height:85vh;overflow:auto;background:#171021;color:var(--silver);border:1px solid #8b5bb2;border-radius:16px;padding:20px}
+dialog::backdrop{background:#000b}
+.detail{border-bottom:1px solid #392648;padding:12px 0}
+.detail b{display:block;color:#d8b4fe;font-size:12px;margin-bottom:7px}
+.detail pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 Arial,sans-serif;margin:0}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:25px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:26px}.panel{padding:12px}.filters{align-items:stretch}.filters input,.filters select{width:100%}}
+</style>
 </head>
-
 <body>
-  <main class="container">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">TH</div>
-        <div class="brand-name">Tele<span>Hub</span></div>
-      </div>
+<main>
+<header>
+  <div class="brand">Tele<span>Hub</span> Admin</div>
+  <div class="toolbar">
+    <button id="refresh">Refresh</button>
+    <button id="logout">Log out</button>
+  </div>
+</header>
 
-      <div class="top-actions">
-        <button class="button" id="refreshTop" type="button">
-          Refresh orders
-        </button>
-        <button class="button" id="logoutButton" type="button">
-          Log out
-        </button>
-      </div>
-    </header>
+<div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
 
-    <section>
-      <div class="eyebrow">Administration</div>
-      <h1>Order Dashboard</h1>
-      <p class="intro">
-        Review customer order records and monitor their current statuses.
-      </p>
-    </section>
+<h1>Order Dashboard</h1>
+<p>Review orders and inspect their recorded details. Payment and fulfilment are not performed here.</p>
 
-    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+<section class="stats">
+  <div class="stat"><small>Orders loaded</small><strong id="total">—</strong></div>
+  <div class="stat"><small>Pending</small><strong id="pending">—</strong></div>
+  <div class="stat"><small>Processing</small><strong id="processing">—</strong></div>
+  <div class="stat"><small>Successful</small><strong id="successful">—</strong></div>
+</section>
 
-    <section class="stats" aria-label="Order summary">
-      <div class="stat">
-        <div class="stat-label">Orders loaded</div>
-        <div class="stat-number" id="totalCount">—</div>
-      </div>
+<section class="panel">
+  <h2>Customer Orders</h2>
+  <div class="filters">
+    <input id="search" type="search" placeholder="Search order ID or service">
+    <select id="filter">
+      <option value="all">All statuses</option>
+      <option value="pending">Pending</option>
+      <option value="processing">Processing</option>
+      <option value="successful">Successful</option>
+      <option value="failed">Failed</option>
+      <option value="cancelled">Cancelled</option>
+      <option value="refunded">Refunded</option>
+    </select>
+  </div>
+  <p id="summary">Checking administrator access…</p>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>Order</th><th>Service</th><th>Amount</th><th>Status</th><th>Action</th></tr>
+      </thead>
+      <tbody id="orders">
+        <tr><td colspan="5" class="empty">Loading orders…</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Up to 200 recent orders are loaded per refresh. An order amount does not confirm payment.</p>
+</section>
 
-      <div class="stat pending">
-        <div class="stat-label">Pending</div>
-        <div class="stat-number" id="pendingCount">—</div>
-      </div>
+<dialog id="details">
+  <h2>Order Details</h2>
+  <p>These are recorded order details, not independent proof of payment or fulfilment.</p>
+  <div id="detailContent"></div>
+  <div class="toolbar" style="margin-top:20px">
+    <button id="closeDetails" class="primary">Close details</button>
+  </div>
+</dialog>
 
-      <div class="stat">
-        <div class="stat-label">Processing</div>
-        <div class="stat-number" id="processingCount">—</div>
-      </div>
+<footer>Tele-Hub · Restricted administrator area</footer>
+</main>
 
-      <div class="stat successful">
-        <div class="stat-label">Successful</div>
-        <div class="stat-number" id="successfulCount">—</div>
-      </div>
-    </section>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
 
-    <section class="section">
-      <div class="section-heading">
-        <div>
-          <h2>Customer Orders</h2>
-          <p class="subheading" id="resultSummary">
-            Sign-in and administrator verification required.
-          </p>
-        </div>
+const SUPABASE_URL = "https://klgsiayrnvsdssyzghaw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        <button class="button primary" id="refreshButton" type="button">
-          Refresh
-        </button>
-      </div>
+const $ = id => document.getElementById(id);
+let ordersData = [];
+let loading = false;
+let verifiedUserId = null;
 
-      <div class="filters">
-        <input
-          class="field"
-          id="searchInput"
-          type="search"
-          placeholder="Search order ID or service..."
-          aria-label="Search orders"
-          autocomplete="off"
-        >
+function message(text, error = false) {
+  $("notice").textContent = text;
+  $("notice").className = error ? "notice error" : "notice";
+  $("notice").hidden = false;
+}
 
-        <select class="field" id="statusFilter" aria-label="Filter by status">
-          <option value="all">All statuses</option>
-          <option value="pending">Pending</option>
-          <option value="processing">Processing</option>
-          <option value="successful">Successful</option>
-          <option value="failed">Failed</option>
-          <option value="cancelled">Cancelled</option>
-          <option value="refunded">Refunded</option>
-        </select>
-      </div>
+function statusOf(value) {
+  const s = String(value || "").toLowerCase();
+  return ["pending","processing","successful","failed","cancelled","refunded"].includes(s)
+    ? s : "unknown";
+}
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Order</th>
-              <th>Service</th>
-              <th>Amount</th>
-              <th>Status</th>
-              <th>Date</th>
-            </tr>
-          </thead>
+function money(value) {
+  const n = Number(value);
+  return Number.isFinite(n)
+    ? new Intl.NumberFormat("en-NG", {
+        style:"currency", currency:"NGN", maximumFractionDigits:2
+      }).format(n)
+    : "—";
+}
 
-          <tbody id="ordersBody">
-            <tr>
-              <td colspan="5" class="empty">Checking your admin access...</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+function dateText(value) {
+  if (!value) return "—";
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleString("en-NG");
+}
 
-      <p class="subheading" style="margin-top:14px">
-        This page loads up to 200 recent orders per refresh. Amounts are
-        order records, not confirmation that a payment was received.
-      </p>
-    </section>
+function cell(text) {
+  const td = document.createElement("td");
+  td.textContent = String(text ?? "—");
+  return td;
+}
 
-    <footer class="footer">
-      Tele-Hub Admin · Restricted access<br>
-      This dashboard does not approve payments or fulfil orders.
-    </footer>
-  </main>
+async function checkAdmin() {
+  const {data, error} = await db.auth.getSession();
+  if (error) throw error;
 
-  <!-- Supabase browser client -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  if (!data.session) {
+    message("Please sign in. Redirecting to login…");
+    setTimeout(() => location.replace("login.html"), 1000);
+    return false;
+  }
 
-  <script>
-    "use strict";
+  verifiedUserId = data.session.user.id;
 
-    // Your existing Tele-Hub Supabase project.
-    // The publishable key is intended for frontend use.
-    const SUPABASE_URL =
-      "https://klgsiayrnvsdssyzghaw.supabase.co";
+  const {data:isAdmin, error:adminError} = await db.rpc("is_active_admin");
+  if (adminError) throw new Error("Administrator verification failed. Check your Supabase admin function and permissions.");
+  if (isAdmin !== true) {
+    message("Access denied. This account is not an active administrator.", true);
+    return false;
+  }
 
-    const SUPABASE_PUBLISHABLE_KEY =
-      "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
+  return true;
+}
 
-    const client = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_PUBLISHABLE_KEY,
-      {
-        auth: {
-          persistSession: true,
-          autoRefreshToken: true,
-          detectSessionInUrl: true
-        }
-      }
-    );
+async function loadOrders() {
+  if (loading) return;
+  loading = true;
+  $("refresh").disabled = true;
+  $("refresh").textContent = "Loading…";
 
-    const notice = document.getElementById("notice");
-    const ordersBody = document.getElementById("ordersBody");
-    const searchInput = document.getElementById("searchInput");
-    const statusFilter = document.getElementById("statusFilter");
-    const refreshButton = document.getElementById("refreshButton");
-    const refreshTop = document.getElementById("refreshTop");
-    const logoutButton = document.getElementById("logoutButton");
+  try {
+    const allowed = await checkAdmin();
+    if (!allowed) return;
 
-    let allOrders = [];
-    let loading = false;
-    let currentUserId = null;
+    const {data, error} = await db
+      .from("orders")
+      .select("id,user_id,service_type,service_name,customer_details,amount,status,provider_reference,created_at,updated_at")
+      .order("created_at", {ascending:false})
+      .limit(200);
 
-    function showNotice(message, type = "info") {
-      notice.textContent = message;
-      notice.className = "notice" +
-        (type === "error" ? " error" :
-         type === "success" ? " success" : "");
-      notice.hidden = false;
+    if (error) throw error;
+
+    const {data:latest} = await db.auth.getSession();
+    if (!latest.session || latest.session.user.id !== verifiedUserId) {
+      ordersData = [];
+      render();
+      message("Your login session changed. Please sign in again.", true);
+      return;
     }
 
-    function hideNotice() {
-      notice.hidden = true;
-      notice.textContent = "";
+    ordersData = data || [];
+    render();
+    message("Orders refreshed. " + ordersData.length + " records loaded.");
+  } catch (e) {
+    console.error("Admin order loading failed:", e.message);
+    message("Could not load orders or verify administrator access. Check the Supabase permissions and connection.", true);
+    $("orders").replaceChildren();
+    const tr = document.createElement("tr");
+    const td = cell("Orders could not be loaded.");
+    td.colSpan = 5;
+    td.className = "empty";
+    tr.appendChild(td);
+    $("orders").appendChild(tr);
+  } finally {
+    loading = false;
+    $("refresh").disabled = false;
+    $("refresh").textContent = "Refresh";
+  }
+}
+
+function render() {
+  $("total").textContent = ordersData.length;
+  $("pending").textContent = ordersData.filter(o => statusOf(o.status) === "pending").length;
+  $("processing").textContent = ordersData.filter(o => statusOf(o.status) === "processing").length;
+  $("successful").textContent = ordersData.filter(o => statusOf(o.status) === "successful").length;
+
+  const term = $("search").value.trim().toLowerCase();
+  const chosen = $("filter").value;
+
+  const filtered = ordersData.filter(o => {
+    const searchText = [o.id,o.service_type,o.service_name].filter(Boolean).join(" ").toLowerCase();
+    return searchText.includes(term) && (chosen === "all" || statusOf(o.status) === chosen);
+  });
+
+  $("summary").textContent = filtered.length + " shown · " + ordersData.length + " loaded";
+  $("orders").replaceChildren();
+
+  if (!filtered.length) {
+    const tr = document.createElement("tr");
+    const td = cell("No matching orders.");
+    td.colSpan = 5;
+    td.className = "empty";
+    tr.appendChild(td);
+    $("orders").appendChild(tr);
+    return;
+  }
+
+  for (const order of filtered) {
+    const tr = document.createElement("tr");
+    const id = cell(order.id);
+    id.className = "id";
+    const service = cell((order.service_name || "Unnamed service") + " · " + (order.service_type || "Unspecified"));
+    const amount = cell(money(order.amount));
+
+    const statusCell = document.createElement("td");
+    const badge = document.createElement("span");
+    const status = statusOf(order.status);
+    badge.className = "badge " + status;
+    badge.textContent = status;
+    statusCell.appendChild(badge);
+
+    const actionCell = document.createElement("td");
+    const button = document.createElement("button");
+    button.textContent = "View Details";
+    button.className = "primary";
+    button.addEventListener("click", () => showDetails(order));
+    actionCell.appendChild(button);
+
+    tr.append(id,service,amount,statusCell,actionCell);
+    $("orders").appendChild(tr);
+  }
+}
+
+function showDetails(order) {
+  const container = $("detailContent");
+  container.replaceChildren();
+
+  function addDetail(label, value) {
+    const section = document.createElement("div");
+    section.className = "detail";
+    const heading = document.createElement("b");
+    heading.textContent = label;
+    const pre = document.createElement("pre");
+
+    if (value === null || value === undefined || value === "") {
+      pre.textContent = "Not supplied";
+    } else if (typeof value === "object") {
+      pre.textContent = JSON.stringify(value, null, 2);
+    } else {
+      pre.textContent = String(value);
     }
 
-    function showTableMessage(message) {
-      ordersBody.replaceChildren();
-
-      const row = document.createElement("tr");
-      const cell = document.createElement("td");
-
-      cell.colSpan = 5;
-      cell.className = "empty";
-      cell.textContent = message;
-
-      row.appendChild(cell);
-      ordersBody.appendChild(row);
-    }
-
-    function formatMoney(amount) {
-      const number = Number(amount);
-
-      if (!Number.isFinite(number)) {
-        return "—";
-      }
-
-      return new Intl.NumberFormat("en-NG", {
-        style: "currency",
-        currency: "NGN",
-        maximumFractionDigits: 2
-      }).format(number);
-    }
-
-    function formatDate(value) {
-      if (!value) return "—";
-
-      const date = new Date(value);
-
-      if (Number.isNaN(date.getTime())) {
-        return "—";
-      }
-
-      return date.toLocaleString("en-NG", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit"
-      });
-    }
-
-    function normaliseStatus(status) {
-      const allowed = [
-        "pending",
-        "processing",
-        "successful",
-        "failed",
-        "cancelled",
-        "refunded"
-      ];
-
-      const value = String(status || "").toLowerCase();
-
-      return allowed.includes(value) ? value : "unknown";
-    }
-
-    function updateCounts(orders) {
-      document.getElementById("totalCount").textContent =
-        orders.length;
-
-      document.getElementById("pendingCount").textContent =
-        orders.filter(o => normaliseStatus(o.status) === "pending").length;
-
-      document.getElementById("processingCount").textContent =
-        orders.filter(o => normaliseStatus(o.status) === "processing").length;
-
-      document.getElementById("successfulCount").textContent =
-        orders.filter(o => normaliseStatus(o.status) === "successful").length;
-    }
-
-    function createCell(text) {
-      const cell = document.createElement("td");
-      cell.textContent = text;
-      return cell;
-    }
-
-    function renderOrders() {
-      const search = searchInput.value.trim().toLowerCase();
-      const selectedStatus = statusFilter.value;
-
-      const filtered = allOrders.filter(order => {
-        const status = normaliseStatus(order.status);
-
-        const searchableText = [
-          order.id,
-          order.service_type,
-          order.service_name
-        ].filter(Boolean).join(" ").toLowerCase();
-
-        const matchesSearch = searchableText.includes(search);
-        const matchesStatus =
-          selectedStatus === "all" || status === selectedStatus;
-
-        return matchesSearch && matchesStatus;
-      });
-
-      document.getElementById("resultSummary").textContent =
-        `${filtered.length} shown · ${allOrders.length} orders loaded`;
-
-      ordersBody.replaceChildren();
-
-      if (filtered.length === 0) {
-        showTableMessage(
-          allOrders.length === 0
-            ? "No orders were returned. Refresh to check again."
-            : "No orders match your search or status filter."
-        );
-        return;
-      }
-
-      for (const order of filtered) {
-        const row = document.createElement("tr");
-
-        const idCell = document.createElement("td");
-        const idText = document.createElement("span");
-        idText.className = "order-id";
-        idText.textContent = order.id || "No order ID";
-        idCell.appendChild(idText);
-
-        const serviceCell = document.createElement("td");
-        const serviceName = document.createElement("div");
-        serviceName.className = "service-name";
-        serviceName.textContent = order.service_name || "Unnamed service";
-        serviceCell.appendChild(serviceName);
-
-        const serviceType = document.createElement("div");
-        serviceType.className = "muted";
-        serviceType.textContent = order.service_type || "Unspecified type";
-        serviceCell.appendChild(serviceType);
-
-        const amountCell = createCell(formatMoney(order.amount));
-
-        const statusCell = document.createElement("td");
-        const statusBadge = document.createElement("span");
-        const status = normaliseStatus(order.status);
-
-        statusBadge.className = "status " + status;
-        statusBadge.textContent = status;
-        statusCell.appendChild(statusBadge);
-
-        const dateCell = createCell(formatDate(order.created_at));
-
-        row.append(
-          idCell,
-          serviceCell,
-          amountCell,
-          statusCell,
-          dateCell
-        );
-
-        ordersBody.appendChild(row);
-      }
-    }
-
-    async function verifyAdmin() {
-      const { data: sessionData, error: sessionError } =
-        await client.auth.getSession();
-
-      if (sessionError) {
-        throw new Error("Could not check your login session. Please try again.");
-      }
-
-      const session = sessionData?.session;
-
-      if (!session) {
-        showNotice(
-          "You are not logged in. Redirecting to the Tele-Hub login page."
-        );
-
-        window.setTimeout(() => {
-          window.location.replace("login.html");
-        }, 1000);
-
-        return false;
-      }
-
-      currentUserId = session.user.id;
-
-      const { data: isAdmin, error: adminError } =
-        await client.rpc("is_active_admin");
-
-      if (adminError) {
-        console.error("Admin verification failed:", adminError.message);
-
-        throw new Error(
-          "Admin verification failed. Check that the is_active_admin() " +
-          "database function exists and that you are signed in."
-        );
-      }
-
-      if (isAdmin !== true) {
-        showNotice(
-          "Access denied. This account is not an active Tele-Hub administrator.",
-          "error"
-        );
-
-        showTableMessage("Administrator access is required.");
-        return false;
-      }
-
-      return true;
-    }
-
-    async function loadOrders() {
-      if (loading) return;
-
-      loading = true;
-      hideNotice();
-
-      refreshButton.disabled = true;
-      refreshTop.disabled = true;
-      refreshButton.textContent = "Loading...";
-      document.body.classList.add("loading");
-
-      showTableMessage("Loading orders from Supabase...");
-
-      try {
-        // Verify the current user before requesting order records.
-        const allowed = await verifyAdmin();
-
-        if (!allowed) return;
-
-        const { data, error } = await client
-          .from("orders")
-          .select(
-            "id, service_type, service_name, amount, status, created_at"
-          )
-          .order("created_at", { ascending: false })
-          .limit(200);
-
-        if (error) {
-          console.error("Order query failed:", error.message);
-
-          throw new Error(
-            "Could not load orders. Check the orders table permissions " +
-            "and the Admins can read all orders policy in Supabase."
-          );
-        }
-
-        // Confirm the login has not switched accounts during the request.
-        const { data: latestSession } = await client.auth.getSession();
-
-        if (!latestSession?.session ||
-            latestSession.session.user.id !== currentUserId) {
-          allOrders = [];
-          updateCounts(allOrders);
-          showTableMessage("Your login session changed. Please sign in again.");
-          return;
-        }
-
-        allOrders = Array.isArray(data) ? data : [];
-
-        updateCounts(allOrders);
-        renderOrders();
-
-        showNotice(
-          `Orders refreshed successfully. ${allOrders.length} order records loaded.`,
-          "success"
-        );
-      } catch (error) {
-        console.error("Admin dashboard error:", error);
-
-        showNotice(
-          error.message || "Something went wrong while loading the dashboard.",
-          "error"
-        );
-
-        showTableMessage("Orders could not be loaded. See the message above.");
-      } finally {
-        loading = false;
-        refreshButton.disabled = false;
-        refreshTop.disabled = false;
-        refreshButton.textContent = "Refresh";
-        document.body.classList.remove("loading");
-      }
-    }
-
-    async function logout() {
-      logoutButton.disabled = true;
-
-      try {
-        const { error } = await client.auth.signOut();
-
-        if (error) {
-          throw error;
-        }
-
-        window.location.replace("login.html");
-      } catch (error) {
-        console.error("Logout error:", error);
-        showNotice("Logout failed. Please try again.", "error");
-        logoutButton.disabled = false;
-      }
-    }
-
-    searchInput.addEventListener("input", renderOrders);
-    statusFilter.addEventListener("change", renderOrders);
-    refreshButton.addEventListener("click", loadOrders);
-    refreshTop.addEventListener("click", loadOrders);
-    logoutButton.addEventListener("click", logout);
-
-    // Load the dashboard once the page is ready.
-    loadOrders();
-  </script>
+    section.append(heading,pre);
+    container.appendChild(section);
+  }
+
+  addDetail("Order ID", order.id);
+  addDetail("Customer account ID", order.user_id);
+  addDetail("Service", order.service_name);
+  addDetail("Service type", order.service_type);
+  addDetail("Amount recorded", money(order.amount));
+  addDetail("Order status", statusOf(order.status));
+  addDetail("Customer details", order.customer_details);
+  addDetail("Provider reference", order.provider_reference);
+  addDetail("Created at", dateText(order.created_at));
+  addDetail("Last updated", dateText(order.updated_at));
+
+  const warning = document.createElement("p");
+  warning.className = "notice";
+  warning.textContent = "Important: this record alone does not verify payment or provider fulfilment. Do not mark an order successful based only on its amount or customer-provided proof.";
+  container.appendChild(warning);
+
+  $("details").showModal();
+}
+
+$("refresh").addEventListener("click", loadOrders);
+$("search").addEventListener("input", render);
+$("filter").addEventListener("change", render);
+$("closeDetails").addEventListener("click", () => $("details").close());
+
+$("logout").addEventListener("click", async () => {
+  $("logout").disabled = true;
+  const {error} = await db.auth.signOut();
+  if (error) {
+    message("Logout failed. Please try again.", true);
+    $("logout").disabled = false;
+    return;
+  }
+  location.replace("login.html");
+});
+
+loadOrders();
+</script>
 </body>
 </html>
