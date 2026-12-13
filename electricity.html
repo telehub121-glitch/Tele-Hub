@@ -361,17 +361,16 @@
             id="amount"
             type="number"
             inputmode="decimal"
-            min="1"
+            min="500"
             step="1"
             placeholder="e.g. 5000"
             required
           >
           <small class="helper" id="amountHint">
-            Enter the amount you want to pay.
+            Minimum purchase: ₦500.
           </small>
         </div>
 
-        <!-- Customer details and amount are shown together -->
         <section class="details-box" aria-live="polite">
           <div class="details-heading">
             <h2>Customer details</h2>
@@ -409,7 +408,7 @@
               <strong id="detailAmount">₦0</strong>
             </div>
             <small class="helper" id="minimumText">
-              Provider minimum will appear here if available.
+              Minimum purchase: ₦500.
             </small>
           </div>
         </section>
@@ -417,7 +416,8 @@
         <div class="notice">
           <strong>Purchasing is not enabled yet.</strong>
           Meter validation does not make a payment. Electricity vending
-          remains unavailable until a secure payment flow is integrated.
+          remains unavailable until a secure payment flow is integrated
+          and verified.
         </div>
 
         <button type="button" class="purchase" disabled>
@@ -445,6 +445,10 @@
 
     const FUNCTION_NAME = "naijagateway-electricity";
 
+    // NaijaGateway documentation states a minimum of ₦500.
+    // If the provider supplies a higher minimum, use the higher value.
+    const DOCUMENTED_MINIMUM = 500;
+
     const providerNames = {
       "ikeja-electric": "Ikeja Electric",
       "eko-electric": "Eko Electric",
@@ -470,7 +474,7 @@
     let requestId = 0;
     let lastSignature = "";
     let verifiedCustomer = false;
-    let minimumAmount = null;
+    let minimumAmount = DOCUMENTED_MINIMUM;
 
     function getMeterType() {
       return document.querySelector(
@@ -501,11 +505,13 @@
 
     function clearValidation() {
       verifiedCustomer = false;
-      minimumAmount = null;
+      minimumAmount = DOCUMENTED_MINIMUM;
       lastSignature = "";
+
       $("detailName").textContent = "Not validated";
       $("minimumText").textContent =
-        "Provider minimum will appear here if available.";
+        "Minimum purchase: " + naira(DOCUMENTED_MINIMUM) + ".";
+
       amountInput.setCustomValidity("");
     }
 
@@ -531,24 +537,21 @@
 
       if (raw === "") {
         $("amountHint").textContent =
-          "Enter the amount you want to pay.";
+          "Enter an amount of at least " +
+          naira(DOCUMENTED_MINIMUM) + ".";
       } else if (!Number.isFinite(amount) || amount <= 0) {
         $("amountHint").textContent =
-          "Enter an amount greater than zero.";
-      } else if (
-        minimumAmount !== null &&
-        amount < minimumAmount
-      ) {
+          "Enter a valid amount greater than zero.";
+      } else if (amount < minimumAmount) {
         amountInput.setCustomValidity(
           "Amount is below the provider minimum."
         );
+
         $("amountHint").textContent =
           "Minimum amount: " + naira(minimumAmount) + ".";
       } else {
         $("amountHint").textContent =
-          minimumAmount !== null
-            ? "Provider minimum: " + naira(minimumAmount) + "."
-            : "Amount entered. Provider minimum not supplied.";
+          "Minimum amount: " + naira(minimumAmount) + ".";
       }
     }
 
@@ -573,17 +576,17 @@
       if (
         amountInput.value.trim() === "" ||
         !Number.isFinite(amount) ||
-        amount <= 0
+        amount < DOCUMENTED_MINIMUM
       ) {
         setStatus(
-          "",
-          "Waiting",
-          "Enter a valid amount to start automatic validation."
+          "bad",
+          "Amount too low",
+          "Enter at least " + naira(DOCUMENTED_MINIMUM) + "."
         );
         return false;
       }
 
-      if (minimumAmount !== null && amount < minimumAmount) {
+      if (amount < minimumAmount) {
         setStatus(
           "bad",
           "Amount too low",
@@ -597,13 +600,16 @@
 
     function parseMinimum(value) {
       if (value === null || value === undefined || value === "") {
-        return null;
+        return DOCUMENTED_MINIMUM;
       }
 
       const number = Number(value);
-      return Number.isFinite(number) && number >= 0
-        ? number
-        : null;
+
+      if (!Number.isFinite(number) || number < 0) {
+        return DOCUMENTED_MINIMUM;
+      }
+
+      return Math.max(DOCUMENTED_MINIMUM, number);
     }
 
     async function validateMeter() {
@@ -677,25 +683,20 @@
           );
         }
 
+        // Enforce ₦500 even if the provider returns 0 or no minimum.
+        // Respect any higher minimum returned by the provider.
         minimumAmount = parseMinimum(customer.min_purchase_amount);
-        $("detailName").textContent = name;
 
-        if (minimumAmount !== null) {
-          $("minimumText").textContent =
-            "Provider minimum: " + naira(minimumAmount);
-        } else {
-          $("minimumText").textContent =
-            "The provider did not return a minimum amount.";
-        }
+        $("detailName").textContent = name;
+        $("minimumText").textContent =
+          "Minimum purchase: " + naira(minimumAmount) + ".";
 
         verifiedCustomer = true;
         lastSignature = currentSignature;
+
         updateDetails();
 
-        if (
-          minimumAmount !== null &&
-          Number(amountInput.value) < minimumAmount
-        ) {
+        if (Number(amountInput.value) < minimumAmount) {
           setStatus(
             "bad",
             "Amount too low",
@@ -749,12 +750,13 @@
       if (
         amountInput.value.trim() === "" ||
         !Number.isFinite(amount) ||
-        amount <= 0
+        amount < DOCUMENTED_MINIMUM
       ) {
         setStatus(
-          "",
-          "Waiting",
-          "Enter your amount to start automatic validation."
+          "bad",
+          "Amount too low",
+          "Enter at least " + naira(DOCUMENTED_MINIMUM) +
+          " before validation."
         );
         return;
       }
@@ -782,7 +784,8 @@
         const amount = Number(amountInput.value);
 
         if (
-          minimumAmount !== null &&
+          amountInput.value.trim() === "" ||
+          !Number.isFinite(amount) ||
           amount < minimumAmount
         ) {
           setStatus(
@@ -790,14 +793,12 @@
             "Amount too low",
             "Enter at least " + naira(minimumAmount) + "."
           );
-        } else if (amount > 0 && amountInput.value.trim() !== "") {
+        } else {
           setStatus(
             "good",
             "Verified",
             "Meter verified. Review the amount and customer details."
           );
-        } else {
-          setStatus("", "Waiting", "Enter a valid amount.");
         }
       } else {
         scheduleValidation();
