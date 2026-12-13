@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#10091c">
-  <title>Dashboard | TeleHub</title>
+  <title>Dashboard | Tele-Hub</title>
 
   <style>
     :root {
@@ -102,6 +102,7 @@
     .profile-avatar svg { width: 21px; height: 21px; }
 
     .welcome { margin-bottom: 24px; }
+
     .eyebrow {
       margin-bottom: 10px;
       color: var(--light-purple);
@@ -205,8 +206,18 @@
       font-size: 23px;
     }
 
-    .service-card h3 { margin: 0 0 7px; color: #f4f0fa; font-size: 15px; }
-    .service-card p { margin: 0; color: #a99cb8; font-size: 11px; line-height: 1.6; }
+    .service-card h3 {
+      margin: 0 0 7px;
+      color: #f4f0fa;
+      font-size: 15px;
+    }
+
+    .service-card p {
+      margin: 0;
+      color: #a99cb8;
+      font-size: 11px;
+      line-height: 1.6;
+    }
 
     .activity-card {
       margin-bottom: 25px;
@@ -216,7 +227,27 @@
       background: rgba(21,16,32,.92);
     }
 
-    .empty-state { padding: 25px 10px 19px; text-align: center; }
+    .activity-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .activity-row:last-child { border-bottom: 0; }
+    .activity-name { color: #f4f0fa; font-weight: 700; }
+    .activity-date { margin-top: 5px; color: var(--muted); }
+    .activity-amount { text-align: right; }
+    .activity-status { margin-top: 5px; color: var(--light-purple); }
+
+    .empty-state {
+      padding: 25px 10px 19px;
+      text-align: center;
+    }
+
     .empty-icon { margin-bottom: 13px; font-size: 30px; }
     .empty-state h3 { color: #e9e1f2; font-size: 14px; }
     .empty-state p { color: var(--muted); font-size: 12px; line-height: 1.7; }
@@ -247,7 +278,7 @@
 
     .nav-item.active { color: var(--light-purple); }
 
-    #logoutMessage {
+    #pageMessage {
       margin: 10px 0;
       color: #e9d5ff;
       font-size: 13px;
@@ -257,6 +288,7 @@
       .container { padding: 30px 26px; }
       .services { gap: 17px; }
       .service-card { min-height: 180px; padding: 22px; }
+
       .bottom-nav {
         right: auto;
         left: 50%;
@@ -273,7 +305,7 @@
 <body>
   <main class="container">
     <header class="header">
-      <a class="brand" href="index.html" aria-label="TeleHub home">
+      <a class="brand" href="index.html" aria-label="Tele-Hub home">
         <div class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">
             <path d="M4 16.5 9 7l3 6 2-4 6 7.5"
@@ -283,13 +315,14 @@
               stroke-width="1.6" stroke-linecap="round"/>
           </svg>
         </div>
-        <div class="brand-name">Tele<span>Hub</span></div>
+        <div class="brand-name">Tele<span>-Hub</span></div>
       </a>
 
       <div class="header-right">
         <button class="logout-button" id="logoutBtn" type="button">
           Log Out
         </button>
+
         <a class="profile-avatar" href="profile.html" aria-label="Your profile">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
             stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -300,11 +333,11 @@
       </div>
     </header>
 
-    <p id="logoutMessage" role="status"></p>
+    <p id="pageMessage" role="status"></p>
 
     <section class="welcome">
       <div class="eyebrow">Your digital space</div>
-      <h1>Welcome to TeleHub</h1>
+      <h1 id="welcomeTitle">Welcome to Tele-Hub</h1>
       <p>Manage your digital services in one place. What would you like to do today?</p>
     </section>
 
@@ -313,7 +346,9 @@
         <div class="wallet-label">Wallet Balance</div>
         <div class="wallet-symbol" aria-hidden="true">₦</div>
       </div>
-      <div class="balance">₦0.00</div>
+
+      <div class="balance" id="walletBalance">Loading...</div>
+
       <div class="wallet-bottom">
         <div class="wallet-note">Your available balance</div>
         <a class="fund-button" href="fund.html">＋ Fund Wallet</a>
@@ -330,25 +365,25 @@
 
       <div class="services">
         <a class="service-card" href="data.html">
-          <div class="service-icon">⌁</div>
+          <div class="service-icon" aria-hidden="true">⌁</div>
           <h3>Buy Data</h3>
           <p>Affordable data plans for your network.</p>
         </a>
 
         <a class="service-card" href="airtime.html">
-          <div class="service-icon">▯</div>
+          <div class="service-icon" aria-hidden="true">▯</div>
           <h3>Buy Airtime</h3>
           <p>Top up your phone quickly and conveniently.</p>
         </a>
 
-        <a class="service-card" href="social.html">
-          <div class="service-icon">◎</div>
-          <h3>Social Media</h3>
-          <p>Explore available social media services.</p>
+        <a class="service-card" href="electricity.html">
+          <div class="service-icon" aria-hidden="true">ϟ</div>
+          <h3>Electricity</h3>
+          <p>Access electricity bill payment services.</p>
         </a>
 
         <a class="service-card" href="cable.html">
-          <div class="service-icon">▣</div>
+          <div class="service-icon" aria-hidden="true">▣</div>
           <h3>Cable TV</h3>
           <p>Manage your television subscriptions.</p>
         </a>
@@ -359,16 +394,16 @@
       <div class="section-heading">
         <div>
           <h2 id="activity-title">Recent Transactions</h2>
-          <p>Keep track of your activity</p>
+          <p>Your latest wallet activity and orders</p>
         </div>
         <a class="section-link" href="history.html">View history →</a>
       </div>
 
-      <div class="activity-card">
+      <div class="activity-card" id="recentActivity">
         <div class="empty-state">
           <div class="empty-icon" aria-hidden="true">▤</div>
-          <h3>No transactions yet</h3>
-          <p>Your transactions will appear here when transaction history is connected.</p>
+          <h3>Loading activity...</h3>
+          <p>Your recent activity will appear here.</p>
         </div>
       </div>
     </section>
@@ -388,26 +423,182 @@
       "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np"
     );
 
-    document.getElementById("logoutBtn").addEventListener("click", async function () {
-      const button = this;
-      const message = document.getElementById("logoutMessage");
+    const money = amount =>
+      new Intl.NumberFormat("en-NG", {
+        style: "currency",
+        currency: "NGN"
+      }).format(Number(amount || 0));
 
-      button.disabled = true;
-      button.textContent = "Logging out...";
-      message.textContent = "";
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[character]);
+    }
+
+    function formatDate(value) {
+      if (!value) return "";
+      const date = new Date(value);
+
+      return Number.isNaN(date.getTime())
+        ? ""
+        : date.toLocaleString("en-NG", {
+            dateStyle: "medium",
+            timeStyle: "short"
+          });
+    }
+
+    async function loadDashboard() {
+      const message = document.getElementById("pageMessage");
 
       try {
-        const { error } = await supabaseClient.auth.signOut();
+        const { data: authData, error: authError } =
+          await supabaseClient.auth.getUser();
 
-        if (error) throw error;
+        if (authError || !authData.user) {
+          window.location.replace("login.html");
+          return;
+        }
 
-        window.location.replace("login.html");
+        const user = authData.user;
+        const metadataName = user.user_metadata?.full_name?.trim();
+
+        let firstName = metadataName
+          ? metadataName.split(/\s+/)[0]
+          : "";
+
+        const { data: profile } = await supabaseClient
+          .from("profiles")
+          .select("display_name")
+          .eq("id", user.id)
+          .maybeSingle();
+
+        if (profile?.display_name?.trim()) {
+          firstName = profile.display_name.trim().split(/\s+/)[0];
+        }
+
+        if (!firstName && user.email) {
+          firstName = user.email.split("@")[0];
+        }
+
+        document.getElementById("welcomeTitle").textContent =
+          firstName ? `Welcome, ${firstName}!` : "Welcome to Tele-Hub";
+
+        const { data: wallet, error: walletError } =
+          await supabaseClient
+            .from("wallets")
+            .select("balance, currency")
+            .eq("user_id", user.id)
+            .maybeSingle();
+
+        document.getElementById("walletBalance").textContent =
+          walletError ? "Unavailable" : money(wallet?.balance ?? 0);
+
+        await loadRecentActivity(user.id);
+
       } catch (error) {
-        message.textContent = "Logout failed. Check your connection and try again.";
-        button.disabled = false;
-        button.textContent = "Log Out";
+        message.textContent =
+          "We couldn't load all your account details. Please refresh and try again.";
+
+        document.getElementById("walletBalance").textContent = "Unavailable";
+
+        document.getElementById("recentActivity").innerHTML =
+          '<div class="empty-state"><h3>Activity unavailable</h3><p>Please check your connection and refresh.</p></div>';
       }
-    });
+    }
+
+    async function loadRecentActivity(userId) {
+      const container = document.getElementById("recentActivity");
+
+      const [transactionsResult, ordersResult] = await Promise.all([
+        supabaseClient
+          .from("wallet_transactions")
+          .select("transaction_type, amount, status, description, created_at")
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false })
+          .limit(5),
+
+        supabaseClient
+          .from("orders")
+          .select("service_type, amount, status, created_at")
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false })
+          .limit(5)
+      ]);
+
+      if (transactionsResult.error && ordersResult.error) {
+        container.innerHTML =
+          '<div class="empty-state"><h3>Activity unavailable</h3><p>Your activity could not be loaded right now.</p></div>';
+        return;
+      }
+
+      const transactions = (transactionsResult.data || []).map(item => ({
+        name: item.description || item.transaction_type || "Wallet transaction",
+        amount: Number(item.amount || 0),
+        status: item.status || "pending",
+        date: item.created_at
+      }));
+
+      const orders = (ordersResult.data || []).map(item => ({
+        name: `${item.service_type || "Service"} order`,
+        amount: Number(item.amount || 0),
+        status: item.status || "pending",
+        date: item.created_at
+      }));
+
+      const activities = [...transactions, ...orders]
+        .sort((a, b) => new Date(b.date) - new Date(a.date))
+        .slice(0, 5);
+
+      if (!activities.length) {
+        container.innerHTML =
+          '<div class="empty-state"><div class="empty-icon" aria-hidden="true">▤</div><h3>No transactions yet</h3><p>Your activity will appear here when you start using Tele-Hub.</p></div>';
+        return;
+      }
+
+      container.innerHTML = activities.map(item => `
+        <div class="activity-row">
+          <div>
+            <div class="activity-name">${escapeHTML(item.name)}</div>
+            <div class="activity-date">${escapeHTML(formatDate(item.date))}</div>
+          </div>
+          <div class="activity-amount">
+            <div>${escapeHTML(money(item.amount))}</div>
+            <div class="activity-status">${escapeHTML(item.status)}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("logoutBtn").addEventListener(
+      "click",
+      async function () {
+        const button = this;
+        const message = document.getElementById("pageMessage");
+
+        button.disabled = true;
+        button.textContent = "Logging out...";
+        message.textContent = "";
+
+        try {
+          const { error } = await supabaseClient.auth.signOut();
+
+          if (error) throw error;
+
+          window.location.replace("login.html");
+        } catch (error) {
+          message.textContent =
+            "Logout failed. Check your connection and try again.";
+          button.disabled = false;
+          button.textContent = "Log Out";
+        }
+      }
+    );
+
+    loadDashboard();
   </script>
 </body>
 </html>
