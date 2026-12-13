@@ -250,10 +250,6 @@ function formatNaira(value) {
   }).format(number);
 }
 
-/*
- * Search nested objects, arrays and JSON text for a matching field.
- * The function does not invent missing provider information.
- */
 function findField(source, aliases) {
   const wanted = aliases.map(normaliseKey);
   const queue = [source];
@@ -270,9 +266,7 @@ function findField(source, aliases) {
           queue.push(parsed);
           continue;
         }
-      } catch (_) {
-        // Not JSON. Check for a simple key/value representation.
-      }
+      } catch (_) {}
 
       const pattern =
         /["']?([A-Za-z][A-Za-z0-9 _-]*)["']?\s*:\s*(?:"([^"]*)"|'([^']*)'|([^,}\s]+))/g;
@@ -295,7 +289,6 @@ function findField(source, aliases) {
       continue;
     }
 
-    // Check matching keys before searching deeper.
     for (const [key, value] of Object.entries(current)) {
       if (
         wanted.includes(normaliseKey(key)) &&
@@ -484,11 +477,6 @@ async function validateCard() {
       cardNumber !== smartcard.value.trim()
     ) return;
 
-    /*
-     * IMPORTANT FIX:
-     * Keep the complete provider response so findField can search
-     * both the response wrapper and all nested customer fields.
-     */
     const customerData = response;
 
     if (!customerData || typeof customerData !== "object") {
@@ -612,8 +600,6 @@ function updateSelectedBouquet() {
       selected.name || selected.variation_code;
     $("planPrice").textContent = formatNaira(selected.variation_amount);
     $("planCode").textContent = selected.variation_code;
-
-    // Show the combined panel only after validation and plan selection.
     detailsPanel.style.display = "block";
   }
 
@@ -732,5 +718,8 @@ provider.addEventListener("change", () => {
 bouquet.addEventListener("change", updateSelectedBouquet);
 testButton.addEventListener("click", submitTestOrder);
 </script>
+
+<!-- Require a signed-in user on this protected page. -->
+<script src="auth-guard.js"></script>
 </body>
 </html>
