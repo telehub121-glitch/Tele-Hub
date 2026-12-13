@@ -7,47 +7,114 @@
 <meta name="theme-color" content="#10091c">
 <title>Tele-Hub Admin</title>
 <style>
-:root{--bg:#0b0712;--panel:#171021;--purple:#a855f7;--silver:#e4e0eb;--muted:#a69bb5;--border:#49305f}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--silver);font-family:Arial,sans-serif}
-main{max-width:1100px;margin:auto;padding:20px 14px 45px}
-header,.toolbar,.filters{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
-header{margin-bottom:30px}
-.brand{font-size:24px;font-weight:900;color:white}
-.brand span{color:#d8b4fe}
-h1{font-size:30px;color:white;margin-bottom:8px}
-h2{font-size:20px;color:white}
-p{color:var(--muted);line-height:1.6;font-size:14px}
-button,input,select{font:inherit}
-button{padding:11px 14px;border:1px solid var(--border);border-radius:10px;background:#251733;color:white;cursor:pointer}
-button.primary{background:var(--purple);border-color:var(--purple)}
-button:disabled{opacity:.5}
-.panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px;margin:20px 0}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0}
-.stat{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:16px;overflow-wrap:anywhere}
-.stat small{color:var(--muted)}
-.stat strong{display:block;font-size:27px;margin-top:12px;color:white}
-input,select{background:#100b18;color:white;border:1px solid var(--border);border-radius:10px;padding:12px;min-width:0}
-.filters{margin:16px 0}
-#search{flex:1}
-.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
-table{border-collapse:collapse;width:100%;min-width:700px;text-align:left}
-th,td{padding:13px;border-bottom:1px solid #33223f;font-size:13px;vertical-align:middle}
-th{background:#251733;color:#d8b4fe}
-.id{font-size:11px;overflow-wrap:anywhere;max-width:150px}
-.badge{display:inline-block;padding:6px 9px;border:1px solid var(--border);border-radius:20px;font-size:10px;text-transform:uppercase}
-.pending{color:#fde68a}.processing{color:#d8b4fe}.successful{color:#86efac}.failed,.cancelled{color:#fca5a5}.refunded{color:#bfdbfe}
-.notice{padding:13px;border-radius:10px;background:#251733;color:#e9d5ff;overflow-wrap:anywhere}
-.notice.error{background:#391722;color:#fecdd3}
-.notice[hidden]{display:none}
-.empty{text-align:center;padding:25px;color:var(--muted)}
-dialog{width:min(600px,94%);max-height:85vh;overflow:auto;background:#171021;color:var(--silver);border:1px solid #8b5bb2;border-radius:16px;padding:20px}
-dialog::backdrop{background:#000b}
-.detail{border-bottom:1px solid #392648;padding:12px 0}
-.detail b{display:block;color:#d8b4fe;font-size:12px;margin-bottom:7px}
-.detail pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 Arial,sans-serif;margin:0}
-footer{text-align:center;color:var(--muted);font-size:12px;margin-top:25px}
-@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:26px}.panel{padding:12px}.filters{align-items:stretch}.filters input,.filters select{width:100%}}
+:root {
+  --bg:#0b0712;
+  --panel:#171021;
+  --purple:#a855f7;
+  --silver:#e4e0eb;
+  --muted:#a69bb5;
+  --border:#49305f;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--silver);
+  font-family:Arial,sans-serif;
+}
+main { max-width:1100px; margin:auto; padding:20px 14px 45px; }
+header,.toolbar,.filters {
+  display:flex; gap:10px; justify-content:space-between;
+  align-items:center; flex-wrap:wrap;
+}
+header { margin-bottom:30px; }
+.brand { font-size:24px; font-weight:900; color:white; }
+.brand span { color:#d8b4fe; }
+h1 { font-size:28px; color:white; margin-bottom:8px; }
+h2 { font-size:20px; color:white; }
+p { color:var(--muted); line-height:1.6; font-size:14px; }
+button,input,select { font:inherit; }
+button {
+  padding:11px 14px; border:1px solid var(--border);
+  border-radius:10px; background:#251733; color:white;
+  cursor:pointer;
+}
+button.primary { background:var(--purple); border-color:var(--purple); }
+button:disabled { opacity:.5; cursor:not-allowed; }
+.panel {
+  background:var(--panel); border:1px solid var(--border);
+  border-radius:16px; padding:16px; margin:20px 0;
+}
+.stats {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px; margin:20px 0;
+}
+.stat {
+  background:var(--panel); border:1px solid var(--border);
+  border-radius:13px; padding:16px; overflow-wrap:anywhere;
+}
+.stat small { color:var(--muted); }
+.stat strong {
+  display:block; font-size:25px; margin-top:12px; color:white;
+}
+input,select {
+  background:#100b18; color:white; border:1px solid var(--border);
+  border-radius:10px; padding:12px; min-width:0;
+}
+.filters { margin:16px 0; }
+.filters input { flex:1; }
+.tablewrap {
+  overflow-x:auto; border:1px solid var(--border); border-radius:10px;
+}
+table {
+  border-collapse:collapse; width:100%; min-width:720px; text-align:left;
+}
+th,td {
+  padding:13px; border-bottom:1px solid #33223f;
+  font-size:13px; vertical-align:middle;
+}
+th { background:#251733; color:#d8b4fe; }
+.id { font-size:11px; overflow-wrap:anywhere; max-width:170px; }
+.badge {
+  display:inline-block; padding:6px 9px;
+  border:1px solid var(--border); border-radius:20px;
+  font-size:10px; text-transform:uppercase;
+}
+.pending { color:#fde68a; }
+.processing { color:#d8b4fe; }
+.successful,.verified { color:#86efac; }
+.failed,.cancelled,.rejected { color:#fca5a5; }
+.refunded { color:#bfdbfe; }
+.notice {
+  padding:13px; border-radius:10px;
+  background:#251733; color:#e9d5ff; overflow-wrap:anywhere;
+}
+.notice.error { background:#391722; color:#fecdd3; }
+.notice[hidden] { display:none; }
+.empty { text-align:center; padding:25px; color:var(--muted); }
+.smalltext { font-size:12px; overflow-wrap:anywhere; }
+dialog {
+  width:min(600px,94%); max-height:85vh; overflow:auto;
+  background:#171021; color:var(--silver);
+  border:1px solid #8b5bb2; border-radius:16px; padding:20px;
+}
+dialog::backdrop { background:#000b; }
+.detail { border-bottom:1px solid #392648; padding:12px 0; }
+.detail b {
+  display:block; color:#d8b4fe; font-size:12px; margin-bottom:7px;
+}
+.detail pre {
+  white-space:pre-wrap; overflow-wrap:anywhere;
+  font:13px/1.6 Arial,sans-serif; margin:0;
+}
+footer { text-align:center; color:var(--muted); font-size:12px; margin-top:25px; }
+@media(max-width:600px) {
+  .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  h1 { font-size:25px; }
+  .panel { padding:12px; }
+  .filters { align-items:stretch; }
+  .filters input,.filters select { width:100%; }
+}
 </style>
 </head>
 <body>
@@ -55,29 +122,29 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:25px}
 <header>
   <div class="brand">Tele<span>Hub</span> Admin</div>
   <div class="toolbar">
-    <button id="refresh">Refresh</button>
+    <button id="refresh">Refresh All</button>
     <button id="logout">Log out</button>
   </div>
 </header>
 
 <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
 
-<h1>Order Dashboard</h1>
-<p>Review orders and inspect their recorded details. Payment and fulfilment are not performed here.</p>
+<h1>Admin Dashboard</h1>
+<p>Review customer orders and submitted payment records. Payment verification and service fulfilment are not performed by this page.</p>
 
 <section class="stats">
   <div class="stat"><small>Orders loaded</small><strong id="total">—</strong></div>
-  <div class="stat"><small>Pending</small><strong id="pending">—</strong></div>
-  <div class="stat"><small>Processing</small><strong id="processing">—</strong></div>
-  <div class="stat"><small>Successful</small><strong id="successful">—</strong></div>
+  <div class="stat"><small>Pending orders</small><strong id="pending">—</strong></div>
+  <div class="stat"><small>Processing orders</small><strong id="processing">—</strong></div>
+  <div class="stat"><small>Successful orders</small><strong id="successful">—</strong></div>
 </section>
 
 <section class="panel">
   <h2>Customer Orders</h2>
   <div class="filters">
-    <input id="search" type="search" placeholder="Search order ID or service">
-    <select id="filter">
-      <option value="all">All statuses</option>
+    <input id="orderSearch" type="search" placeholder="Search order ID or service">
+    <select id="orderFilter">
+      <option value="all">All order statuses</option>
       <option value="pending">Pending</option>
       <option value="processing">Processing</option>
       <option value="successful">Successful</option>
@@ -86,7 +153,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:25px}
       <option value="refunded">Refunded</option>
     </select>
   </div>
-  <p id="summary">Checking administrator access…</p>
+  <p id="orderSummary">Checking administrator access…</p>
   <div class="tablewrap">
     <table>
       <thead>
@@ -97,15 +164,53 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:25px}
       </tbody>
     </table>
   </div>
-  <p>Up to 200 recent orders are loaded per refresh. An order amount does not confirm payment.</p>
+  <p>Up to 200 recent orders are loaded per refresh. An order amount does not prove payment was received.</p>
+</section>
+
+<section class="panel">
+  <h2>Payment Review</h2>
+  <p>View payment submissions and their proof locations. Confirm each transfer independently in your actual bank or payment-provider records before treating it as paid.</p>
+  <div class="filters">
+    <input id="paymentSearch" type="search" placeholder="Search payment reference or submission ID">
+    <select id="paymentFilter">
+      <option value="all">All payment statuses</option>
+      <option value="pending">Pending</option>
+      <option value="verified">Verified</option>
+      <option value="rejected">Rejected</option>
+    </select>
+  </div>
+  <p id="paymentSummary">Loading payment submissions…</p>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Submission</th><th>Amount</th><th>Reference</th>
+          <th>Status</th><th>Date</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="payments">
+        <tr><td colspan="6" class="empty">Loading payment submissions…</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="smalltext">This section is view-only. A proof path is a stored file location, not proof that funds reached your account. No approval, rejection, wallet credit, or order activation happens here.</p>
 </section>
 
 <dialog id="details">
   <h2>Order Details</h2>
-  <p>These are recorded order details, not independent proof of payment or fulfilment.</p>
+  <p>These details are records stored by the website, not independent proof of payment or fulfilment.</p>
   <div id="detailContent"></div>
   <div class="toolbar" style="margin-top:20px">
     <button id="closeDetails" class="primary">Close details</button>
+  </div>
+</dialog>
+
+<dialog id="paymentDetails">
+  <h2>Payment Submission Details</h2>
+  <p>Check the actual bank or payment-provider record separately. Do not rely on a screenshot alone.</p>
+  <div id="paymentDetailContent"></div>
+  <div class="toolbar" style="margin-top:20px">
+    <button id="closePaymentDetails" class="primary">Close details</button>
   </div>
 </dialog>
 
@@ -121,9 +226,12 @@ const SUPABASE_KEY = "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const $ = id => document.getElementById(id);
+
 let ordersData = [];
+let paymentsData = [];
 let loading = false;
 let verifiedUserId = null;
+let adminAllowed = false;
 
 function message(text, error = false) {
   $("notice").textContent = text;
@@ -133,8 +241,11 @@ function message(text, error = false) {
 
 function statusOf(value) {
   const s = String(value || "").toLowerCase();
-  return ["pending","processing","successful","failed","cancelled","refunded"].includes(s)
-    ? s : "unknown";
+  const allowed = [
+    "pending","processing","successful","failed",
+    "cancelled","refunded","verified","rejected"
+  ];
+  return allowed.includes(s) ? s : "unknown";
 }
 
 function money(value) {
@@ -158,11 +269,23 @@ function cell(text) {
   return td;
 }
 
+function emptyRow(tbodyId, colspan, text) {
+  const tbody = $(tbodyId);
+  tbody.replaceChildren();
+  const tr = document.createElement("tr");
+  const td = cell(text);
+  td.colSpan = colspan;
+  td.className = "empty";
+  tr.appendChild(td);
+  tbody.appendChild(tr);
+}
+
 async function checkAdmin() {
   const {data, error} = await db.auth.getSession();
   if (error) throw error;
 
   if (!data.session) {
+    adminAllowed = false;
     message("Please sign in. Redirecting to login…");
     setTimeout(() => location.replace("login.html"), 1000);
     return false;
@@ -171,16 +294,38 @@ async function checkAdmin() {
   verifiedUserId = data.session.user.id;
 
   const {data:isAdmin, error:adminError} = await db.rpc("is_active_admin");
-  if (adminError) throw new Error("Administrator verification failed. Check your Supabase admin function and permissions.");
+  if (adminError) {
+    throw new Error("Administrator verification failed. Check the Supabase admin function and permissions.");
+  }
+
   if (isAdmin !== true) {
+    adminAllowed = false;
     message("Access denied. This account is not an active administrator.", true);
+    return false;
+  }
+
+  adminAllowed = true;
+  return true;
+}
+
+async function confirmSameSession() {
+  const {data, error} = await db.auth.getSession();
+  if (error) throw error;
+
+  if (!data.session || data.session.user.id !== verifiedUserId) {
+    adminAllowed = false;
+    ordersData = [];
+    paymentsData = [];
+    renderOrders();
+    renderPayments();
+    message("Your login session changed. Please sign in again.", true);
     return false;
   }
 
   return true;
 }
 
-async function loadOrders() {
+async function loadAll() {
   if (loading) return;
   loading = true;
   $("refresh").disabled = true;
@@ -190,74 +335,90 @@ async function loadOrders() {
     const allowed = await checkAdmin();
     if (!allowed) return;
 
-    const {data, error} = await db
-      .from("orders")
-      .select("id,user_id,service_type,service_name,customer_details,amount,status,provider_reference,created_at,updated_at")
-      .order("created_at", {ascending:false})
-      .limit(200);
+    const [ordersResult, paymentsResult] = await Promise.all([
+      db.from("orders")
+        .select("id,user_id,service_type,service_name,customer_details,amount,status,provider_reference,created_at,updated_at")
+        .order("created_at", {ascending:false})
+        .limit(200),
 
-    if (error) throw error;
+      db.from("payment_submissions")
+        .select("id,user_id,amount,payment_reference,status,notes,created_at,proof_path")
+        .order("created_at", {ascending:false})
+        .limit(200)
+    ]);
 
-    const {data:latest} = await db.auth.getSession();
-    if (!latest.session || latest.session.user.id !== verifiedUserId) {
-      ordersData = [];
-      render();
-      message("Your login session changed. Please sign in again.", true);
-      return;
+    if (ordersResult.error) {
+      console.error("Order query failed:", ordersResult.error.message);
+      throw new Error("Could not load orders. Check the orders table permissions.");
     }
 
-    ordersData = data || [];
-    render();
-    message("Orders refreshed. " + ordersData.length + " records loaded.");
+    if (paymentsResult.error) {
+      console.error("Payment query failed:", paymentsResult.error.message);
+      throw new Error("Could not load payment submissions. Check payment_submissions table permissions.");
+    }
+
+    if (!await confirmSameSession()) return;
+
+    ordersData = ordersResult.data || [];
+    paymentsData = paymentsResult.data || [];
+
+    renderOrders();
+    renderPayments();
+
+    message(
+      "Dashboard refreshed. " + ordersData.length +
+      " orders and " + paymentsData.length + " payment submissions loaded."
+    );
   } catch (e) {
-    console.error("Admin order loading failed:", e.message);
-    message("Could not load orders or verify administrator access. Check the Supabase permissions and connection.", true);
-    $("orders").replaceChildren();
-    const tr = document.createElement("tr");
-    const td = cell("Orders could not be loaded.");
-    td.colSpan = 5;
-    td.className = "empty";
-    tr.appendChild(td);
-    $("orders").appendChild(tr);
+    console.error("Admin dashboard loading failed:", e.message);
+    message(e.message || "Could not load dashboard data.", true);
   } finally {
     loading = false;
     $("refresh").disabled = false;
-    $("refresh").textContent = "Refresh";
+    $("refresh").textContent = "Refresh All";
   }
 }
 
-function render() {
+function renderOrders() {
   $("total").textContent = ordersData.length;
-  $("pending").textContent = ordersData.filter(o => statusOf(o.status) === "pending").length;
-  $("processing").textContent = ordersData.filter(o => statusOf(o.status) === "processing").length;
-  $("successful").textContent = ordersData.filter(o => statusOf(o.status) === "successful").length;
+  $("pending").textContent =
+    ordersData.filter(o => statusOf(o.status) === "pending").length;
+  $("processing").textContent =
+    ordersData.filter(o => statusOf(o.status) === "processing").length;
+  $("successful").textContent =
+    ordersData.filter(o => statusOf(o.status) === "successful").length;
 
-  const term = $("search").value.trim().toLowerCase();
-  const chosen = $("filter").value;
+  const term = $("orderSearch").value.trim().toLowerCase();
+  const chosen = $("orderFilter").value;
 
   const filtered = ordersData.filter(o => {
-    const searchText = [o.id,o.service_type,o.service_name].filter(Boolean).join(" ").toLowerCase();
-    return searchText.includes(term) && (chosen === "all" || statusOf(o.status) === chosen);
+    const searchText = [o.id,o.service_type,o.service_name]
+      .filter(Boolean).join(" ").toLowerCase();
+    return searchText.includes(term) &&
+      (chosen === "all" || statusOf(o.status) === chosen);
   });
 
-  $("summary").textContent = filtered.length + " shown · " + ordersData.length + " loaded";
+  $("orderSummary").textContent =
+    filtered.length + " shown · " + ordersData.length + " loaded";
+
   $("orders").replaceChildren();
 
   if (!filtered.length) {
-    const tr = document.createElement("tr");
-    const td = cell("No matching orders.");
-    td.colSpan = 5;
-    td.className = "empty";
-    tr.appendChild(td);
-    $("orders").appendChild(tr);
+    emptyRow("orders", 5, "No matching orders.");
     return;
   }
 
   for (const order of filtered) {
     const tr = document.createElement("tr");
+
     const id = cell(order.id);
     id.className = "id";
-    const service = cell((order.service_name || "Unnamed service") + " · " + (order.service_type || "Unspecified"));
+
+    const service = cell(
+      (order.service_name || "Unnamed service") + " · " +
+      (order.service_type || "Unspecified")
+    );
+
     const amount = cell(money(order.amount));
 
     const statusCell = document.createElement("td");
@@ -271,73 +432,157 @@ function render() {
     const button = document.createElement("button");
     button.textContent = "View Details";
     button.className = "primary";
-    button.addEventListener("click", () => showDetails(order));
+    button.addEventListener("click", () => showOrderDetails(order));
     actionCell.appendChild(button);
 
-    tr.append(id,service,amount,statusCell,actionCell);
+    tr.append(id, service, amount, statusCell, actionCell);
     $("orders").appendChild(tr);
   }
 }
 
-function showDetails(order) {
+function addDetail(container, label, value) {
+  const section = document.createElement("div");
+  section.className = "detail";
+
+  const heading = document.createElement("b");
+  heading.textContent = label;
+
+  const pre = document.createElement("pre");
+
+  if (value === null || value === undefined || value === "") {
+    pre.textContent = "Not supplied";
+  } else if (typeof value === "object") {
+    pre.textContent = JSON.stringify(value, null, 2);
+  } else {
+    pre.textContent = String(value);
+  }
+
+  section.append(heading, pre);
+  container.appendChild(section);
+}
+
+function showOrderDetails(order) {
   const container = $("detailContent");
   container.replaceChildren();
 
-  function addDetail(label, value) {
-    const section = document.createElement("div");
-    section.className = "detail";
-    const heading = document.createElement("b");
-    heading.textContent = label;
-    const pre = document.createElement("pre");
-
-    if (value === null || value === undefined || value === "") {
-      pre.textContent = "Not supplied";
-    } else if (typeof value === "object") {
-      pre.textContent = JSON.stringify(value, null, 2);
-    } else {
-      pre.textContent = String(value);
-    }
-
-    section.append(heading,pre);
-    container.appendChild(section);
-  }
-
-  addDetail("Order ID", order.id);
-  addDetail("Customer account ID", order.user_id);
-  addDetail("Service", order.service_name);
-  addDetail("Service type", order.service_type);
-  addDetail("Amount recorded", money(order.amount));
-  addDetail("Order status", statusOf(order.status));
-  addDetail("Customer details", order.customer_details);
-  addDetail("Provider reference", order.provider_reference);
-  addDetail("Created at", dateText(order.created_at));
-  addDetail("Last updated", dateText(order.updated_at));
+  addDetail(container, "Order ID", order.id);
+  addDetail(container, "Customer account ID", order.user_id);
+  addDetail(container, "Service", order.service_name);
+  addDetail(container, "Service type", order.service_type);
+  addDetail(container, "Amount recorded", money(order.amount));
+  addDetail(container, "Order status", statusOf(order.status));
+  addDetail(container, "Customer details", order.customer_details);
+  addDetail(container, "Provider reference", order.provider_reference);
+  addDetail(container, "Created at", dateText(order.created_at));
+  addDetail(container, "Last updated", dateText(order.updated_at));
 
   const warning = document.createElement("p");
   warning.className = "notice";
-  warning.textContent = "Important: this record alone does not verify payment or provider fulfilment. Do not mark an order successful based only on its amount or customer-provided proof.";
+  warning.textContent =
+    "This order record alone does not verify payment or provider fulfilment. Do not mark an order successful based only on its amount or customer-provided proof.";
   container.appendChild(warning);
 
   $("details").showModal();
 }
 
-$("refresh").addEventListener("click", loadOrders);
-$("search").addEventListener("input", render);
-$("filter").addEventListener("change", render);
+function renderPayments() {
+  const term = $("paymentSearch").value.trim().toLowerCase();
+  const chosen = $("paymentFilter").value;
+
+  const filtered = paymentsData.filter(p => {
+    const searchText = [p.id, p.payment_reference, p.user_id]
+      .filter(Boolean).join(" ").toLowerCase();
+
+    return searchText.includes(term) &&
+      (chosen === "all" || statusOf(p.status) === chosen);
+  });
+
+  $("paymentSummary").textContent =
+    filtered.length + " shown · " + paymentsData.length + " loaded";
+
+  $("payments").replaceChildren();
+
+  if (!filtered.length) {
+    emptyRow("payments", 6, "No matching payment submissions.");
+    return;
+  }
+
+  for (const payment of filtered) {
+    const tr = document.createElement("tr");
+
+    const id = cell(payment.id);
+    id.className = "id";
+
+    const amount = cell(money(payment.amount));
+    const reference = cell(payment.payment_reference || "—");
+
+    const statusCell = document.createElement("td");
+    const badge = document.createElement("span");
+    const status = statusOf(payment.status);
+    badge.className = "badge " + status;
+    badge.textContent = status;
+    statusCell.appendChild(badge);
+
+    const date = cell(dateText(payment.created_at));
+
+    const actionCell = document.createElement("td");
+    const button = document.createElement("button");
+    button.textContent = "View Details";
+    button.className = "primary";
+    button.addEventListener("click", () => showPaymentDetails(payment));
+    actionCell.appendChild(button);
+
+    tr.append(id, amount, reference, statusCell, date, actionCell);
+    $("payments").appendChild(tr);
+  }
+}
+
+function showPaymentDetails(payment) {
+  const container = $("paymentDetailContent");
+  container.replaceChildren();
+
+  addDetail(container, "Submission ID", payment.id);
+  addDetail(container, "Customer account ID", payment.user_id);
+  addDetail(container, "Amount submitted", money(payment.amount));
+  addDetail(container, "Payment reference", payment.payment_reference);
+  addDetail(container, "Current submission status", statusOf(payment.status));
+  addDetail(container, "Submitted at", dateText(payment.created_at));
+  addDetail(container, "Proof file path", payment.proof_path);
+  addDetail(container, "Notes", payment.notes);
+
+  const warning = document.createElement("p");
+  warning.className = "notice";
+  warning.textContent =
+    "Read-only record. The proof path may be a private storage location and is not necessarily a public link. Verify the actual funds received using your bank or payment-provider records. This page does not approve or reject this submission.";
+  container.appendChild(warning);
+
+  $("paymentDetails").showModal();
+}
+
+$("refresh").addEventListener("click", loadAll);
+$("orderSearch").addEventListener("input", renderOrders);
+$("orderFilter").addEventListener("change", renderOrders);
+$("paymentSearch").addEventListener("input", renderPayments);
+$("paymentFilter").addEventListener("change", renderPayments);
+
 $("closeDetails").addEventListener("click", () => $("details").close());
+$("closePaymentDetails").addEventListener("click", () => $("paymentDetails").close());
 
 $("logout").addEventListener("click", async () => {
   $("logout").disabled = true;
+
   const {error} = await db.auth.signOut();
+
   if (error) {
     message("Logout failed. Please try again.", true);
     $("logout").disabled = false;
     return;
   }
+
   location.replace("login.html");
 });
 
-loadOrders();
+loadAll();
 </script>
 </body>
 </html>
