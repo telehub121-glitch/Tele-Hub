@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#0d0913">
   <title>My Orders | TeleHub</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
     :root {
       --bg: #0d0913;
@@ -16,8 +17,14 @@
       --silver: #d6d3df;
       --muted: #a39aaf;
     }
+
     * { box-sizing: border-box; }
-    html { min-height: 100%; background: var(--bg); }
+
+    html {
+      min-height: 100%;
+      background: var(--bg);
+    }
+
     body {
       min-height: 100vh;
       margin: 0;
@@ -27,64 +34,185 @@
       font-family: Arial, Helvetica, sans-serif;
       line-height: 1.5;
     }
-    .container { max-width: 760px; width: 100%; margin: auto; }
-    .brand { color: var(--purple); font-size: 13px; font-weight: bold; letter-spacing: 3px; }
-    h1 { margin: 12px 0 8px; font-size: 27px; }
+
+    button, a { -webkit-tap-highlight-color: transparent; }
+
+    .container {
+      max-width: 760px;
+      width: 100%;
+      margin: auto;
+    }
+
+    .brand {
+      color: var(--purple);
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 3px;
+    }
+
+    h1 {
+      margin: 12px 0 8px;
+      font-size: 27px;
+    }
+
     .muted { color: var(--muted); }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 18px; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 22px 0 18px;
+    }
+
     .filter {
-      padding: 8px 13px; border: 1px solid var(--border);
-      border-radius: 20px; background: var(--panel);
-      color: var(--silver); font-size: 13px; cursor: pointer;
+      padding: 8px 13px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: var(--panel);
+      color: var(--silver);
+      font-size: 13px;
+      cursor: pointer;
     }
-    .filter.active { background: #65328c; border-color: var(--purple); color: #fff; }
+
+    .filter.active {
+      background: #65328c;
+      border-color: var(--purple);
+      color: #fff;
+    }
+
     .order, .message {
-      margin-bottom: 12px; padding: 15px;
-      border: 1px solid var(--border); border-radius: 13px;
-      background: var(--panel); overflow-wrap: anywhere;
+      margin-bottom: 12px;
+      padding: 15px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--panel);
+      overflow-wrap: anywhere;
     }
-    .order-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .service { font-size: 15px; font-weight: bold; }
-    .amount { color: var(--silver); font-size: 14px; font-weight: bold; }
+
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .service {
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    .amount {
+      color: var(--silver);
+      font-size: 14px;
+      font-weight: bold;
+    }
+
     .status {
-      display: inline-block; margin-top: 10px; padding: 5px 9px;
-      border-radius: 18px; background: #30263f; color: #e9d5ff; font-size: 12px;
+      display: inline-block;
+      margin-top: 10px;
+      padding: 5px 9px;
+      border-radius: 18px;
+      background: #30263f;
+      color: #e9d5ff;
+      font-size: 12px;
     }
-    .details { margin-top: 10px; color: var(--muted); font-size: 12px; line-height: 1.8; }
-    .message { color: var(--silver); text-align: center; }
+
+    .details {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .message {
+      color: var(--silver);
+      text-align: center;
+    }
+
     .retry {
-      display: inline-block; margin-top: 12px; padding: 9px 15px;
-      border: 0; border-radius: 8px; background: #8b42c4;
-      color: #fff; font-size: 13px; cursor: pointer;
+      display: inline-block;
+      margin-top: 12px;
+      padding: 10px 15px;
+      border: 1px solid #a75be0;
+      border-radius: 8px;
+      background: #8b42c4;
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
     }
-    .retry:disabled { opacity: .65; cursor: wait; }
-    .login-link { display: inline-block; margin-top: 10px; color: var(--purple); }
+
+    .retry:disabled {
+      opacity: .65;
+      cursor: wait;
+    }
+
+    .login-link {
+      display: inline-block;
+      margin-top: 10px;
+      color: var(--purple);
+    }
+
     .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000;
-      display: flex; justify-content: space-around; align-items: center;
-      min-height: 72px; padding: 7px 6px calc(7px + env(safe-area-inset-bottom, 0px));
-      background: var(--bg); border-top: 1px solid #4b285e;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1000;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      min-height: 72px;
+      padding: 7px 6px calc(7px + env(safe-area-inset-bottom, 0px));
+      background: var(--bg);
+      border-top: 1px solid #4b285e;
     }
+
     .bottom-nav a {
-      flex: 1; min-width: 0; min-height: 54px; display: flex;
-      flex-direction: column; align-items: center; justify-content: center;
-      gap: 4px; color: #807488; text-decoration: none; text-align: center;
-      font-size: 13px; font-weight: 600;
+      flex: 1;
+      min-width: 0;
+      min-height: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: #807488;
+      text-decoration: none;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
     }
+
     .bottom-nav a.active { color: var(--purple); }
+
     .bottom-nav svg {
-      width: 17px; height: 17px; fill: none; stroke: currentColor;
-      stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+      width: 17px;
+      height: 17px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
-    footer { margin: 25px 0 10px; color: var(--muted); text-align: center; font-size: 12px; }
+
+    footer {
+      margin: 25px 0 10px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 12px;
+    }
   </style>
 </head>
+
 <body>
   <main class="container">
     <header>
       <div class="brand">TELEHUB</div>
       <h1>My Orders</h1>
-      <p class="muted">View your service orders and their latest recorded status.</p>
+      <p class="muted">
+        View your orders, check electricity transaction status,
+        and see the latest status recorded for each order.
+      </p>
     </header>
 
     <div class="toolbar" aria-label="Filter orders">
@@ -103,19 +231,31 @@
 
   <nav class="bottom-nav" aria-label="Main navigation">
     <a href="dashboard.html">
-      <svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6.5 10v10h11V10"/></svg>
+      <svg viewBox="0 0 24 24">
+        <path d="M4 11 12 4l8 7M6.5 10v10h11V10"/>
+      </svg>
       <span>Home</span>
     </a>
+
     <a href="orders.html" class="active" aria-current="page">
-      <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM7 8h10M7 12h10M7 16h10"/></svg>
+      <svg viewBox="0 0 24 24">
+        <path d="M4 4h16v16H4zM7 8h10M7 12h10M7 16h10"/>
+      </svg>
       <span>Orders</span>
     </a>
+
     <a href="history.html">
-      <svg viewBox="0 0 24 24"><path d="M5 8a8 8 0 1 1-1 7M4 3v5h5M12 7v5l3 2"/></svg>
+      <svg viewBox="0 0 24 24">
+        <path d="M5 8a8 8 0 1 1-1 7M4 3v5h5M12 7v5l3 2"/>
+      </svg>
       <span>Transactions</span>
     </a>
+
     <a href="profile.html">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6z"/></svg>
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="7" r="3"/>
+        <path d="M5 20c0-4 3-6 7-6s7 2 7 6z"/>
+      </svg>
       <span>Profile</span>
     </a>
   </nav>
@@ -123,45 +263,79 @@
   <script>
     "use strict";
 
-    const SUPABASE_URL = "https://klgsiayrnvsdssyzghaw.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const SUPABASE_URL =
+      "https://klgsiayrnvsdssyzghaw.supabase.co";
+
+    const SUPABASE_KEY =
+      "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
+
+    const db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
     const orderList = document.getElementById("orderList");
 
     let orders = [];
     let activeFilter = "all";
 
     function safeText(value, fallback = "Not provided") {
-      return value === null || value === undefined || value === ""
-        ? fallback : String(value);
+      return value === null ||
+        value === undefined ||
+        value === ""
+        ? fallback
+        : String(value);
     }
 
     function formatMoney(value) {
       const amount = Number(value);
-      if (!Number.isFinite(amount)) return "Amount unavailable";
+
+      if (!Number.isFinite(amount)) {
+        return "Amount unavailable";
+      }
+
       return amount.toLocaleString("en-NG", {
-        style: "currency", currency: "NGN"
+        style: "currency",
+        currency: "NGN"
       });
     }
 
     function formatDate(value) {
       if (!value) return "Date unavailable";
+
       const date = new Date(value);
-      if (Number.isNaN(date.getTime())) return "Date unavailable";
+
+      if (Number.isNaN(date.getTime())) {
+        return "Date unavailable";
+      }
+
       return date.toLocaleString("en-NG", {
-        dateStyle: "medium", timeStyle: "short"
+        dateStyle: "medium",
+        timeStyle: "short"
       });
     }
 
     function normalizeStatus(value) {
       const status = String(value || "pending").toLowerCase();
-      if (["completed", "complete", "success", "successful"].includes(status)) return "completed";
-      if (["failed", "cancelled", "canceled", "rejected"].includes(status)) return "failed";
+
+      if (
+        ["completed", "complete", "success", "successful"].includes(status)
+      ) {
+        return "completed";
+      }
+
+      if (
+        ["failed", "cancelled", "canceled", "rejected", "refunded"].includes(status)
+      ) {
+        return "failed";
+      }
+
       return "pending";
     }
 
     function showMessage(message, allowRetry = false) {
       orderList.replaceChildren();
+
       const box = document.createElement("div");
       box.className = "message";
       box.textContent = message;
@@ -172,6 +346,7 @@
         button.className = "retry";
         button.textContent = "Try Again";
         button.addEventListener("click", loadOrders);
+
         box.appendChild(document.createElement("br"));
         box.appendChild(button);
       }
@@ -179,17 +354,80 @@
       orderList.appendChild(box);
     }
 
+    async function reconcileElectricityOrder(order, button) {
+      const originalText = "Check provider status";
+
+      button.disabled = true;
+      button.textContent = "Checking status...";
+
+      try {
+        const { data, error } = await db.functions.invoke(
+          "naijagateway-electricity",
+          {
+            body: {
+              action: "reconcile",
+              order_id: order.id
+            }
+          }
+        );
+
+        if (error) throw error;
+
+        if (!data) {
+          throw new Error("The status service returned no response.");
+        }
+
+        const status = String(data.status || "").toLowerCase();
+
+        if (status === "successful") {
+          window.alert(
+            "The provider confirmed this electricity order as successful."
+          );
+        } else if (
+          status === "failed" ||
+          status === "refunded"
+        ) {
+          window.alert(
+            "The order has been confirmed as failed or refunded. " +
+            "Check your transaction history for the recorded refund."
+          );
+        } else {
+          window.alert(
+            data.error ||
+            "The order is still processing. Its wallet reservation " +
+            "has not been automatically released."
+          );
+        }
+
+        await loadOrders();
+      } catch (error) {
+        console.error("Electricity reconciliation error:", error);
+
+        window.alert(
+          "The provider status could not be confirmed. " +
+          "No new electricity purchase was initiated. " +
+          "Please try again later."
+        );
+
+        button.disabled = false;
+        button.textContent = originalText;
+      }
+    }
+
     function renderOrders() {
       orderList.replaceChildren();
 
-      const visible = orders.filter(order =>
-        activeFilter === "all" || normalizeStatus(order.status) === activeFilter
-      );
+      const visible = orders.filter(order => {
+        return activeFilter === "all" ||
+          normalizeStatus(order.status) === activeFilter;
+      });
 
       if (!visible.length) {
-        showMessage(orders.length === 0
-          ? "You have no orders recorded yet. Your orders will appear here when saved."
-          : "There are no orders matching this filter.");
+        showMessage(
+          orders.length === 0
+            ? "You have no orders recorded yet. Your orders will appear here when saved."
+            : "There are no orders matching this filter."
+        );
         return;
       }
 
@@ -202,18 +440,22 @@
 
         const service = document.createElement("div");
         service.className = "service";
-        service.textContent = safeText(order.service_name || order.service_type, "Service order");
+        service.textContent = safeText(
+          order.service_name || order.service_type,
+          "Service order"
+        );
 
         const amount = document.createElement("div");
         amount.className = "amount";
         amount.textContent = formatMoney(order.amount);
+
         top.append(service, amount);
 
         const status = document.createElement("span");
         status.className = "status";
         status.textContent = safeText(order.status, "pending")
           .replace(/[_-]/g, " ")
-          .replace(/\b\w/g, c => c.toUpperCase());
+          .replace(/\b\w/g, character => character.toUpperCase());
 
         const details = document.createElement("div");
         details.className = "details";
@@ -223,15 +465,46 @@
 
         const dateLine = document.createElement("div");
         dateLine.textContent = "Date: " + formatDate(order.created_at);
+
         details.append(idLine, dateLine);
 
         if (order.provider_reference) {
           const refLine = document.createElement("div");
-          refLine.textContent = "Reference: " + order.provider_reference;
+          refLine.textContent =
+            "Provider reference: " + safeText(order.provider_reference);
+
           details.appendChild(refLine);
         }
 
         card.append(top, status, details);
+
+        const isElectricity =
+          String(order.service_type || "").toLowerCase() === "electricity";
+
+        const isProcessing =
+          String(order.status || "").toLowerCase() === "processing";
+
+        if (isElectricity && isProcessing) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "retry";
+          button.textContent = "Check provider status";
+
+          button.addEventListener("click", () => {
+            reconcileElectricityOrder(order, button);
+          });
+
+          card.appendChild(button);
+
+          const note = document.createElement("div");
+          note.className = "details";
+          note.textContent =
+            "Checking status does not create another purchase. " +
+            "If the provider has not confirmed the outcome, this order stays processing.";
+
+          card.appendChild(note);
+        }
+
         orderList.appendChild(card);
       });
     }
@@ -240,36 +513,51 @@
       showMessage("Loading your orders...");
 
       try {
-        const { data: sessionData, error: sessionError } = await db.auth.getSession();
+        const {
+          data: sessionData,
+          error: sessionError
+        } = await db.auth.getSession();
+
         if (sessionError) throw sessionError;
 
         const user = sessionData.session?.user;
 
         if (!user) {
           showMessage("Please log in to view your orders.");
+
           const link = document.createElement("a");
           link.href = "login.html?next=orders.html";
           link.className = "login-link";
           link.textContent = "Go to Login";
-          orderList.firstElementChild.appendChild(document.createElement("br"));
+
+          orderList.firstElementChild.appendChild(
+            document.createElement("br")
+          );
+
           orderList.firstElementChild.appendChild(link);
           return;
         }
 
         const { data, error } = await db
           .from("orders")
-          .select("id, user_id, service_type, service_name, amount, status, provider_reference, created_at")
+          .select(
+            "id, user_id, service_type, service_name, amount, status, provider_reference, created_at"
+          )
           .eq("user_id", user.id)
           .order("created_at", { ascending: false })
           .limit(100);
 
         if (error) throw error;
+
         orders = data || [];
         renderOrders();
       } catch (error) {
         console.error("Unable to load orders:", error);
+
         showMessage(
-          "We couldn't load your orders. Check your connection. If this continues, the database table columns or permissions may need checking.",
+          "We couldn't load your orders. Check your connection. " +
+          "If this continues, your database table columns or permissions " +
+          "may need checking.",
           true
         );
       }
@@ -278,9 +566,11 @@
     document.querySelectorAll(".filter").forEach(button => {
       button.addEventListener("click", () => {
         activeFilter = button.dataset.filter;
+
         document.querySelectorAll(".filter").forEach(item => {
           item.classList.toggle("active", item === button);
         });
+
         renderOrders();
       });
     });
