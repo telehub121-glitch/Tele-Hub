@@ -309,6 +309,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
+    "use strict";
+
     const SUPABASE_URL =
       "https://klgsiayrnvsdssyzghaw.supabase.co";
 
@@ -321,6 +323,62 @@
     const passwordInput = document.getElementById("password");
     const togglePasswordButton =
       document.getElementById("toggle-password");
+
+    // Only allow redirects to known protected pages.
+    const ALLOWED_PAGES = new Set([
+      "dashboard.html",
+      "data.html",
+      "airtime.html",
+      "cable.html",
+      "electricity.html",
+      "fund.html",
+      "history.html",
+      "orders.html",
+      "profile.html",
+      "admin.html"
+    ]);
+
+    function getSafeDestination() {
+      const params = new URLSearchParams(
+        window.location.search
+      );
+
+      const next = params.get("next");
+
+      if (!next) {
+        return "dashboard.html";
+      }
+
+      // Reject absolute URLs, protocol-relative URLs,
+      // backslashes and other non-local destinations.
+      if (
+        next.startsWith("/") ||
+        next.startsWith("\\") ||
+        next.includes("\\") ||
+        /^[a-z][a-z0-9+.-]*:/i.test(next)
+      ) {
+        return "dashboard.html";
+      }
+
+      const destination = new URL(
+        next,
+        window.location.href
+      );
+
+      if (destination.origin !== window.location.origin) {
+        return "dashboard.html";
+      }
+
+      const page = destination.pathname.split("/").pop();
+
+      if (!ALLOWED_PAGES.has(page)) {
+        return "dashboard.html";
+      }
+
+      // Return only a validated local page and its optional
+      // query string or fragment.
+      return page + destination.search + destination.hash;
+    }
 
     // Show or hide the password.
     togglePasswordButton.addEventListener("click", function () {
@@ -391,17 +449,20 @@
           });
 
         if (error) {
-          showMessage(error.message, "error");
+          showMessage(
+            "Login failed. Check your email and password, and confirm your email if required.",
+            "error"
+          );
           return;
         }
 
-        if (data.session) {
+        if (data && data.session && data.user) {
           showMessage(
-            "Login successful! Opening your dashboard...",
+            "Login successful! Opening your account...",
             "success"
           );
 
-          window.location.replace("dashboard.html");
+          window.location.replace(getSafeDestination());
           return;
         }
 
@@ -411,6 +472,8 @@
         );
 
       } catch (error) {
+        console.error("Tele-Hub login error:", error);
+
         showMessage(
           "Unable to connect to the login service. Please try again.",
           "error"
