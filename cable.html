@@ -20,7 +20,9 @@
       --danger: #ff8585;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -42,7 +44,9 @@
       margin-bottom: 24px;
     }
 
-    .brand span { color: var(--light-purple); }
+    .brand span {
+      color: var(--light-purple);
+    }
 
     .back {
       display: inline-flex;
@@ -79,7 +83,8 @@
       margin-bottom: 24px;
     }
 
-    .notice, .panel {
+    .notice,
+    .panel {
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 20px;
@@ -93,7 +98,9 @@
       line-height: 1.8;
     }
 
-    .panel { background: var(--panel); }
+    .panel {
+      background: var(--panel);
+    }
 
     label {
       display: block;
@@ -103,9 +110,8 @@
       font-weight: 700;
     }
 
-    label:first-child { margin-top: 0; }
-
-    input, select {
+    input,
+    select {
       width: 100%;
       min-height: 53px;
       padding: 13px 14px;
@@ -117,7 +123,8 @@
       outline: none;
     }
 
-    input:focus, select:focus {
+    input:focus,
+    select:focus {
       border-color: var(--purple);
       box-shadow: 0 0 0 2px #9b5cff22;
     }
@@ -198,7 +205,9 @@
       background: #171023;
     }
 
-    .detail-card.full { grid-column: 1 / -1; }
+    .detail-card.full {
+      grid-column: 1 / -1;
+    }
 
     .detail-label {
       display: block;
@@ -248,7 +257,9 @@
       font-size: 19px;
     }
 
-    .footer-links { margin-top: 25px; }
+    .footer-links {
+      margin-top: 25px;
+    }
 
     .footer-links a {
       color: var(--light-purple);
@@ -263,9 +274,17 @@
     }
 
     @media (max-width: 430px) {
-      .detail-grid { grid-template-columns: 1fr; }
-      .detail-card.full { grid-column: auto; }
-      .panel { padding: 16px; }
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .detail-card.full {
+        grid-column: auto;
+      }
+
+      .panel {
+        padding: 16px;
+      }
     }
   </style>
 </head>
@@ -274,25 +293,29 @@
   <main class="container">
     <div class="brand">Tele<span>Hub</span></div>
 
-    <a class="back" href="dashboard.html">← Back to Dashboard</a>
+    <a class="back" href="dashboard.html">
+      ← Back to Dashboard
+    </a>
 
     <header>
       <div class="eyebrow">STAY CONNECTED</div>
       <h1>Cable TV Subscription</h1>
+
       <p class="subtitle">
-        Enter your smartcard or IUC number. Your customer information and
-        available bouquets will load automatically.
+        Choose your provider, enter your smartcard or IUC number,
+        and select a bouquet to review your subscription details.
       </p>
     </header>
 
     <div class="notice">
-      <strong>Test mode:</strong> Submit Test Order saves a pending order
-      to your Tele-Hub database. It does not charge money or activate a
-      subscription.
+      <strong>Test mode:</strong>
+      Submit Test Order saves a pending order to your Tele-Hub
+      database. It does not charge money or activate a subscription.
     </div>
 
     <section class="panel">
       <label for="provider">Cable provider</label>
+
       <select id="provider">
         <option value="dstv">DStv</option>
         <option value="gotv">GOtv</option>
@@ -301,6 +324,7 @@
       </select>
 
       <label for="smartcard">Smartcard / IUC number</label>
+
       <input
         id="smartcard"
         type="text"
@@ -311,54 +335,18 @@
       >
 
       <p class="hint">
-        Enter the number and tap outside the field to start validation.
+        Enter your number and tap outside the field to validate it.
       </p>
 
-      <div id="message" class="status" role="status" aria-live="polite"></div>
-
-      <section id="customerDetails" class="details">
-        <h2>Customer Details</h2>
-        <p class="details-intro">
-          These details are read from the cable provider's validation response.
-        </p>
-
-        <div class="detail-grid">
-          <div class="detail-card">
-            <span class="detail-label">Customer Name</span>
-            <span id="customerName" class="detail-value missing">
-              Waiting for validation
-            </span>
-          </div>
-
-          <div class="detail-card">
-            <span class="detail-label">Smartcard / IUC Number</span>
-            <span id="confirmedCard" class="detail-value">—</span>
-          </div>
-
-          <div class="detail-card">
-            <span class="detail-label">Current Bouquet</span>
-            <span id="currentBouquet" class="detail-value missing">
-              Not supplied
-            </span>
-          </div>
-
-          <div class="detail-card">
-            <span class="detail-label">Due Date</span>
-            <span id="dueDate" class="detail-value missing">
-              Not supplied
-            </span>
-          </div>
-
-          <div class="detail-card full">
-            <span class="detail-label">Current Renewal Amount</span>
-            <span id="renewalAmount" class="detail-value missing">
-              Not supplied
-            </span>
-          </div>
-        </div>
-      </section>
+      <div
+        id="message"
+        class="status"
+        role="status"
+        aria-live="polite"
+      ></div>
 
       <label for="bouquet">Available Bouquets</label>
+
       <select id="bouquet" disabled>
         <option value="">Validate your number first</option>
       </select>
@@ -368,6 +356,7 @@
       </p>
 
       <label for="amount">Selected Provider Price (₦)</label>
+
       <input
         id="amount"
         type="text"
@@ -375,32 +364,76 @@
         placeholder="Choose a bouquet"
       >
 
-      <!-- Selected plan details panel -->
-      <section id="selectedPlanDetails" class="details" aria-live="polite">
-        <h2>Selected Plan Details</h2>
+      <!-- One combined details panel -->
+      <section
+        id="selectedPlanDetails"
+        class="details"
+        aria-live="polite"
+      >
+        <h2>Subscription Details</h2>
+
         <p class="details-intro">
-          The details below update when you select a different bouquet.
+          Review the customer information, selected bouquet,
+          price, and due date before continuing. Details that
+          the provider does not return will be identified.
         </p>
 
         <div class="detail-grid">
+          <div class="detail-card">
+            <span class="detail-label">Customer Name</span>
+            <span
+              id="customerName"
+              class="detail-value missing"
+            >—</span>
+          </div>
+
+          <div class="detail-card">
+            <span class="detail-label">Smartcard / IUC Number</span>
+            <span id="confirmedCard" class="detail-value">—</span>
+          </div>
+
           <div class="detail-card">
             <span class="detail-label">Provider</span>
             <span id="planProvider" class="detail-value">—</span>
           </div>
 
           <div class="detail-card">
-            <span class="detail-label">Plan Name</span>
+            <span class="detail-label">Selected Bouquet</span>
             <span id="planName" class="detail-value">—</span>
           </div>
 
           <div class="detail-card">
-            <span class="detail-label">Plan Price</span>
+            <span class="detail-label">Selected Plan Price</span>
             <span id="planPrice" class="detail-value">—</span>
           </div>
 
           <div class="detail-card">
             <span class="detail-label">Plan Code</span>
             <span id="planCode" class="detail-value">—</span>
+          </div>
+
+          <div class="detail-card">
+            <span class="detail-label">Current Bouquet</span>
+            <span
+              id="currentBouquet"
+              class="detail-value missing"
+            >—</span>
+          </div>
+
+          <div class="detail-card">
+            <span class="detail-label">Due Date</span>
+            <span
+              id="dueDate"
+              class="detail-value missing"
+            >—</span>
+          </div>
+
+          <div class="detail-card full">
+            <span class="detail-label">Current Renewal Amount</span>
+            <span
+              id="renewalAmount"
+              class="detail-value missing"
+            >—</span>
           </div>
         </div>
       </section>
@@ -410,14 +443,20 @@
       </button>
 
       <p class="hint">
-        This test button records a pending order only. No live payment or
-        subscription purchase is made.
+        This button records a pending test order only.
+        No payment or subscription purchase is made.
       </p>
     </section>
 
     <section class="panel">
       <h2 class="section-title">Order Status</h2>
-      <div id="orderMessage" class="status" role="status" aria-live="polite"></div>
+
+      <div
+        id="orderMessage"
+        class="status"
+        role="status"
+        aria-live="polite"
+      ></div>
     </section>
 
     <div class="footer-links">
@@ -450,7 +489,6 @@
     const testButton = $("testButton");
     const message = $("message");
     const orderMessage = $("orderMessage");
-    const customerDetails = $("customerDetails");
     const selectedPlanDetails = $("selectedPlanDetails");
 
     let validatedCustomer = null;
@@ -477,13 +515,16 @@
     }
 
     function normaliseKey(key) {
-      return String(key).toLowerCase().replace(/[^a-z0-9]/g, "");
+      return String(key)
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
     }
 
     function formatNaira(value) {
       if (!hasValue(value)) return null;
 
       const number = Number(value);
+
       if (!Number.isFinite(number)) return null;
 
       return new Intl.NumberFormat("en-NG", {
@@ -503,12 +544,16 @@
 
         if (!current || typeof current !== "object") continue;
         if (seen.has(current)) continue;
+
         seen.add(current);
 
         if (Array.isArray(current)) {
           for (const item of current) {
-            if (item && typeof item === "object") queue.push(item);
+            if (item && typeof item === "object") {
+              queue.push(item);
+            }
           }
+
           continue;
         }
 
@@ -531,6 +576,7 @@
           ) {
             try {
               const parsed = JSON.parse(value);
+
               if (parsed && typeof parsed === "object") {
                 queue.push(parsed);
               }
@@ -562,21 +608,25 @@
     }
 
     function clearCustomerDetails() {
-      customerDetails.style.display = "none";
       setDetail("customerName", null);
       setDetail("confirmedCard", null);
       setDetail("currentBouquet", null);
       setDetail("dueDate", null);
       setDetail("renewalAmount", null);
+
+      selectedPlanDetails.style.display = "none";
     }
 
     function clearPlans() {
       loadedPlans = [];
+
       bouquet.innerHTML =
         '<option value="">Validate your number first</option>';
+
       bouquet.disabled = true;
       amount.value = "";
       testButton.disabled = true;
+
       selectedPlanDetails.style.display = "none";
 
       $("planProvider").textContent = "—";
@@ -592,6 +642,7 @@
       requestNumber++;
       validatedCustomer = null;
       validationReference = null;
+
       clearCustomerDetails();
       clearPlans();
       clearMessage(message);
@@ -623,13 +674,15 @@
 
       if (error) {
         throw new Error(
-          error.message || "Could not contact the cable service."
+          error.message ||
+          "Could not contact the cable service."
         );
       }
 
       if (!outer || outer.success !== true) {
         throw new Error(
-          outer?.error || "The server returned an unsuccessful response."
+          outer?.error ||
+          "The server returned an unsuccessful response."
         );
       }
 
@@ -637,12 +690,14 @@
 
       if (!providerResponse || providerResponse.success !== true) {
         const providerMessage = providerResponse?.message;
+
         const readable = Array.isArray(providerMessage)
           ? providerMessage.join(" ")
           : providerMessage;
 
         throw new Error(
-          readable || "The provider could not process the request."
+          readable ||
+          "The provider could not process the request."
         );
       }
 
@@ -651,34 +706,55 @@
 
     function displayCustomer(responseData, cardNumber) {
       const name = findField(responseData, [
-        "customer_name", "customerName",
-        "customer_full_name", "customerFullName",
-        "full_name", "fullName", "fullname", "name"
+        "customer_name",
+        "customerName",
+        "customer_full_name",
+        "customerFullName",
+        "full_name",
+        "fullName",
+        "fullname",
+        "name"
       ]);
 
       const card = findField(responseData, [
-        "smartcard_number", "smartcardNumber",
-        "smart_card_number", "smart_card",
-        "billersCode", "billers_code",
-        "customer_number", "customerNumber",
-        "iuc", "smartcard"
+        "smartcard_number",
+        "smartcardNumber",
+        "smart_card_number",
+        "smart_card",
+        "billersCode",
+        "billers_code",
+        "customer_number",
+        "customerNumber",
+        "iuc",
+        "smartcard"
       ]) || cardNumber;
 
       const current = findField(responseData, [
-        "current_bouquet", "currentBouquet",
-        "current_package", "currentPackage", "bouquet"
+        "current_bouquet",
+        "currentBouquet",
+        "current_package",
+        "currentPackage",
+        "bouquet"
       ]);
 
       const due = findField(responseData, [
-        "due_date", "dueDate", "expiry_date", "expiryDate",
-        "subscription_due_date", "subscriptionDueDate",
-        "next_due_date", "nextDueDate"
+        "due_date",
+        "dueDate",
+        "expiry_date",
+        "expiryDate",
+        "subscription_due_date",
+        "subscriptionDueDate",
+        "next_due_date",
+        "nextDueDate"
       ]);
 
       const renewal = findField(responseData, [
-        "renewal_amount", "renewalAmount",
-        "renewal_price", "renewalPrice",
-        "subscription_amount", "subscriptionAmount"
+        "renewal_amount",
+        "renewalAmount",
+        "renewal_price",
+        "renewalPrice",
+        "subscription_amount",
+        "subscriptionAmount"
       ]);
 
       setDetail("customerName", name);
@@ -687,7 +763,8 @@
       setDetail("dueDate", due);
       setDetail("renewalAmount", renewal, formatNaira);
 
-      customerDetails.style.display = "block";
+      // Customer information remains hidden until a plan is selected.
+      selectedPlanDetails.style.display = "none";
 
       return name;
     }
@@ -699,6 +776,7 @@
 
       validatedCustomer = null;
       validationReference = null;
+
       clearCustomerDetails();
       clearPlans();
       clearMessage(orderMessage);
@@ -725,11 +803,16 @@
           thisRequest !== requestNumber ||
           selectedProvider !== provider.value ||
           cardNumber !== smartcard.value.trim()
-        ) return;
+        ) {
+          return;
+        }
 
         const customerData = response.data;
 
-        if (!customerData || typeof customerData !== "object") {
+        if (
+          !customerData ||
+          typeof customerData !== "object"
+        ) {
           throw new Error(
             "The provider returned no customer information."
           );
@@ -746,13 +829,13 @@
         if (!hasValue(customerName)) {
           showMessage(
             message,
-            "The smartcard was checked, but the provider did not supply a recognised customer name. The returned details need to be verified with the provider.",
+            "Smartcard validation responded, but the provider did not supply a recognised customer name. Choose a plan to review the returned details.",
             "info"
           );
         } else {
           showMessage(
             message,
-            "Customer name loaded successfully. Loading available bouquets…",
+            "Smartcard validated. Loading available bouquets…",
             "success"
           );
         }
@@ -768,12 +851,14 @@
 
         validatedCustomer = null;
         validationReference = null;
+
         clearCustomerDetails();
         clearPlans();
 
         showMessage(
           message,
-          error.message || "Validation failed. Please try again.",
+          error.message ||
+            "Validation failed. Please try again.",
           "error"
         );
       }
@@ -791,7 +876,9 @@
           expectedRequest !== requestNumber ||
           expectedProvider !== provider.value ||
           expectedCard !== smartcard.value.trim()
-        ) return;
+        ) {
+          return;
+        }
 
         const plans = response.data?.plans;
 
@@ -803,6 +890,7 @@
             "The provider returned no bouquets.",
             "error"
           );
+
           return;
         }
 
@@ -822,6 +910,7 @@
             "No bouquets with valid prices were returned.",
             "error"
           );
+
           return;
         }
 
@@ -830,32 +919,33 @@
         const placeholder = document.createElement("option");
         placeholder.value = "";
         placeholder.textContent = "Choose a bouquet";
+
         bouquet.appendChild(placeholder);
 
         loadedPlans.forEach(plan => {
           const option = document.createElement("option");
+
           option.value = String(plan.variation_code);
+
           option.textContent =
-            `${plan.name || plan.variation_code} — ${formatNaira(plan.variation_amount)}`;
+            (plan.name || plan.variation_code) +
+            " — " +
+            formatNaira(plan.variation_amount);
+
           bouquet.appendChild(option);
         });
 
         bouquet.disabled = false;
 
         $("bouquetHint").textContent =
-          `${loadedPlans.length} bouquet(s) loaded from the provider.`;
+          loadedPlans.length +
+          " bouquet(s) loaded from the provider.";
 
-        if (hasValue(findField(validatedCustomer, [
-          "customer_name", "customerName",
-          "customer_full_name", "customerFullName",
-          "full_name", "fullName", "name"
-        ]))) {
-          showMessage(
-            message,
-            "Customer details and available bouquets loaded successfully.",
-            "success"
-          );
-        }
+        showMessage(
+          message,
+          "Choose your preferred bouquet to see the customer details and price.",
+          "success"
+        );
 
         updateSelectedBouquet();
 
@@ -873,20 +963,17 @@
       }
     }
 
-    /*
-      This function updates the price field and the selected-plan panel
-      whenever the customer chooses a bouquet.
-    */
     function updateSelectedBouquet() {
       const selected = loadedPlans.find(
-        plan => String(plan.variation_code) === bouquet.value
+        plan =>
+          String(plan.variation_code) === bouquet.value
       );
 
       amount.value = selected
         ? formatNaira(selected.variation_amount)
         : "";
 
-      if (!selected) {
+      if (!selected || !validatedCustomer) {
         selectedPlanDetails.style.display = "none";
 
         $("planProvider").textContent = "—";
@@ -898,14 +985,19 @@
           provider.options[provider.selectedIndex].text;
 
         $("planName").textContent =
-          selected.name || selected.variation_code || "Not supplied";
+          selected.name ||
+          selected.variation_code ||
+          "Not supplied";
 
         $("planPrice").textContent =
-          formatNaira(selected.variation_amount) || "Price unavailable";
+          formatNaira(selected.variation_amount) ||
+          "Price unavailable";
 
         $("planCode").textContent =
-          selected.variation_code || "Not supplied";
+          selected.variation_code ||
+          "Not supplied";
 
+        // Reveal the combined details only after both steps are complete.
         selectedPlanDetails.style.display = "block";
       }
 
@@ -920,7 +1012,8 @@
       if (isBusy) return;
 
       const selected = loadedPlans.find(
-        plan => String(plan.variation_code) === bouquet.value
+        plan =>
+          String(plan.variation_code) === bouquet.value
       );
 
       if (!validatedCustomer || !selected) {
@@ -929,6 +1022,7 @@
           "Validate your smartcard and choose a bouquet first.",
           "error"
         );
+
         return;
       }
 
@@ -940,49 +1034,70 @@
           "Enter a smartcard number and validate it again.",
           "error"
         );
+
         return;
       }
 
       isBusy = true;
       testButton.disabled = true;
       testButton.textContent = "Submitting Test Order…";
+
       clearMessage(orderMessage);
 
       try {
         const user = await getSignedInUser();
 
-        /*
-          TEST ONLY:
-          This inserts a pending order.
-          It does not call the subscription or payment endpoint.
-        */
+        // TEST ONLY: this creates a pending database order.
+        // It does not call the payment or subscription endpoint.
         const order = {
           user_id: user.id,
           service_type: "cable",
+
           service_name:
             provider.options[provider.selectedIndex].text +
-            " — " + (selected.name || selected.variation_code),
+            " — " +
+            (selected.name || selected.variation_code),
 
           customer_details: {
             provider: provider.value,
             smartcard: cardNumber,
+
             customer_name: findField(validatedCustomer, [
-              "customer_name", "customerName",
-              "customer_full_name", "customerFullName",
-              "full_name", "fullName", "name"
+              "customer_name",
+              "customerName",
+              "customer_full_name",
+              "customerFullName",
+              "full_name",
+              "fullName",
+              "name"
             ]),
-            package: selected.name || selected.variation_code,
+
+            package:
+              selected.name || selected.variation_code,
+
             variation_code: selected.variation_code,
-            provider_amount: Number(selected.variation_amount),
+
+            provider_amount:
+              Number(selected.variation_amount),
+
             validation_reference: validationReference,
+
             current_bouquet: findField(validatedCustomer, [
-              "current_bouquet", "currentBouquet",
-              "current_package", "currentPackage"
+              "current_bouquet",
+              "currentBouquet",
+              "current_package",
+              "currentPackage"
             ]),
+
             due_date: findField(validatedCustomer, [
-              "due_date", "dueDate", "expiry_date", "expiryDate",
-              "subscription_due_date", "subscriptionDueDate"
+              "due_date",
+              "dueDate",
+              "expiry_date",
+              "expiryDate",
+              "subscription_due_date",
+              "subscriptionDueDate"
             ]),
+
             integration_status: "pending_sandbox_test",
             test_mode: true
           },
@@ -1015,18 +1130,22 @@
       } catch (error) {
         showMessage(
           orderMessage,
-          error.message || "The test order could not be submitted.",
+          error.message ||
+            "The test order could not be submitted.",
           "error"
         );
+
       } finally {
         isBusy = false;
         testButton.textContent = "Submit Test Order";
+
         updateSelectedBouquet();
       }
     }
 
     smartcard.addEventListener("input", () => {
       clearTimeout(debounceTimer);
+
       resetValidation();
       clearMessage(orderMessage);
 
@@ -1056,8 +1175,15 @@
       }
     });
 
-    bouquet.addEventListener("change", updateSelectedBouquet);
-    testButton.addEventListener("click", submitTestOrder);
+    bouquet.addEventListener(
+      "change",
+      updateSelectedBouquet
+    );
+
+    testButton.addEventListener(
+      "click",
+      submitTestOrder
+    );
   </script>
 </body>
 </html>
