@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -67,7 +66,10 @@
       border-radius: 18px;
     }
 
-    .summary-label { font-size: 13px; color: var(--silver); }
+    .summary-label {
+      font-size: 13px;
+      color: var(--silver);
+    }
 
     .summary-amount {
       margin-top: 10px;
@@ -81,7 +83,10 @@
       margin-top: 8px;
     }
 
-    .section-heading { margin: 28px 0 14px; font-size: 18px; }
+    .section-heading {
+      margin: 28px 0 14px;
+      font-size: 18px;
+    }
 
     .filters {
       display: flex;
@@ -130,7 +135,10 @@
       font-size: 21px;
     }
 
-    .transaction-info { flex: 1; min-width: 0; }
+    .transaction-info {
+      flex: 1;
+      min-width: 0;
+    }
 
     .transaction-title {
       font-size: 14px;
@@ -143,6 +151,7 @@
       color: var(--muted);
       font-size: 12px;
       line-height: 1.5;
+      overflow-wrap: anywhere;
     }
 
     .transaction-right {
@@ -151,7 +160,12 @@
       max-width: 44%;
     }
 
-    .amount { font-weight: bold; font-size: 14px; }
+    .amount {
+      font-weight: bold;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
     .credit { color: var(--green); }
     .debit { color: var(--silver); }
 
@@ -166,9 +180,20 @@
       overflow-wrap: anywhere;
     }
 
-    .status-success { color: var(--green); background: #16352b; }
-    .status-failed { color: var(--red); background: #3b202c; }
-    .status-pending { color: #f5d28c; background: #3b3020; }
+    .status-success {
+      color: var(--green);
+      background: #16352b;
+    }
+
+    .status-failed {
+      color: var(--red);
+      background: #3b202c;
+    }
+
+    .status-pending {
+      color: #f5d28c;
+      background: #3b3020;
+    }
 
     .empty {
       margin-top: 15px;
@@ -179,7 +204,10 @@
       border-radius: 16px;
     }
 
-    .empty-icon { font-size: 35px; margin-bottom: 10px; }
+    .empty-icon {
+      font-size: 35px;
+      margin-bottom: 10px;
+    }
 
     .empty p {
       color: var(--muted);
@@ -191,10 +219,12 @@
       display: inline-block;
       margin-top: 12px;
       padding: 13px 18px;
+      border: 0;
       border-radius: 10px;
       background: var(--purple);
       color: white;
       font-weight: bold;
+      cursor: pointer;
     }
 
     .message {
@@ -217,7 +247,7 @@
       justify-content: space-around;
       gap: 5px;
       padding: 13px 8px calc(13px + env(safe-area-inset-bottom));
-      background: rgba(21,16,32,.97);
+      background: rgba(21, 16, 32, .97);
       border-top: 1px solid var(--border);
     }
 
@@ -238,8 +268,16 @@
     }
 
     @media (max-width: 380px) {
-      .transaction { gap: 9px; padding: 12px; }
-      .transaction-icon { width: 36px; height: 36px; }
+      .transaction {
+        gap: 9px;
+        padding: 12px;
+      }
+
+      .transaction-icon {
+        width: 36px;
+        height: 36px;
+      }
+
       .amount { font-size: 12px; }
     }
   </style>
@@ -251,6 +289,7 @@
 
     <div class="brand">TELEHUB</div>
     <h1>Transaction History</h1>
+
     <p class="intro">
       Review your wallet funding, service purchases, and transaction statuses.
     </p>
@@ -258,15 +297,23 @@
     <section class="summary">
       <div class="summary-label">Successful transactions</div>
       <div class="summary-amount" id="transactionCount">—</div>
-      <div class="summary-note">Based on your recorded transactions.</div>
+      <div class="summary-note">
+        Based on your recorded transactions.
+      </div>
     </section>
 
     <h2 class="section-heading">Recent activity</h2>
 
     <div class="filters" aria-label="Filter transactions">
-      <button class="filter active" data-filter="all" type="button">All</button>
-      <button class="filter" data-filter="funding" type="button">Wallet funding</button>
-      <button class="filter" data-filter="purchase" type="button">Purchases</button>
+      <button class="filter active" data-filter="all" type="button">
+        All
+      </button>
+      <button class="filter" data-filter="funding" type="button">
+        Wallet funding
+      </button>
+      <button class="filter" data-filter="purchase" type="button">
+        Purchases
+      </button>
     </div>
 
     <div id="pageMessage" class="message" role="status" aria-live="polite">
@@ -277,15 +324,26 @@
   </main>
 
   <nav class="bottom-nav" aria-label="Main navigation">
-    <a href="dashboard.html"><span>⌂</span>Home</a>
-    <a href="orders.html"><span>▤</span>Orders</a>
-    <a href="history.html" class="active"><span>↻</span>Transactions</a>
-    <a href="profile.html"><span>♙</span>Profile</a>
+    <a href="dashboard.html">
+      <span>⌂</span>Home
+    </a>
+    <a href="orders.html">
+      <span>▤</span>Orders
+    </a>
+    <a href="history.html" class="active">
+      <span>↻</span>Transactions
+    </a>
+    <a href="profile.html">
+      <span>♙</span>Profile
+    </a>
   </nav>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script>
-    const SUPABASE_URL = "https://klgsiayrnvsdssyzghaw.supabase.co";
+    const SUPABASE_URL =
+      "https://klgsiayrnvsdssyzghaw.supabase.co";
+
     const SUPABASE_PUBLISHABLE_KEY =
       "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
 
@@ -308,12 +366,18 @@
     }
 
     function normalize(value) {
-      return String(value || "").toLowerCase().trim().replace(/[\s-]+/g, "_");
+      return String(value || "")
+        .toLowerCase()
+        .trim()
+        .replace(/[\s-]+/g, "_");
     }
 
     function formatMoney(value) {
       const amount = Number(value);
-      if (!Number.isFinite(amount)) return "Amount unavailable";
+
+      if (!Number.isFinite(amount)) {
+        return "Amount unavailable";
+      }
 
       return new Intl.NumberFormat("en-NG", {
         style: "currency",
@@ -327,7 +391,10 @@
       if (!value) return "Date unavailable";
 
       const date = new Date(value);
-      if (Number.isNaN(date.getTime())) return "Date unavailable";
+
+      if (Number.isNaN(date.getTime())) {
+        return "Date unavailable";
+      }
 
       return date.toLocaleString("en-NG", {
         dateStyle: "medium",
@@ -336,13 +403,23 @@
     }
 
     function isSuccessful(status) {
-      return ["success", "successful", "completed", "complete", "paid"]
-        .includes(normalize(status));
+      return [
+        "success",
+        "successful",
+        "completed",
+        "complete",
+        "paid"
+      ].includes(normalize(status));
     }
 
     function isFailed(status) {
-      return ["failed", "failure", "rejected", "cancelled", "canceled"]
-        .includes(normalize(status));
+      return [
+        "failed",
+        "failure",
+        "rejected",
+        "cancelled",
+        "canceled"
+      ].includes(normalize(status));
     }
 
     function isFunding(transaction) {
@@ -354,12 +431,18 @@
     }
 
     function getTitle(transaction) {
-      if (transaction.description) return transaction.description;
+      if (transaction.description) {
+        return transaction.description;
+      }
 
-      const type = String(transaction.transaction_type || "Transaction")
-        .replace(/[_-]+/g, " ");
+      const type = String(
+        transaction.transaction_type || "Transaction"
+      ).replace(/[_-]+/g, " ");
 
-      return type.replace(/\b\w/g, letter => letter.toUpperCase());
+      return type.replace(
+        /\b\w/g,
+        letter => letter.toUpperCase()
+      );
     }
 
     function showEmpty(message, showFundButton) {
@@ -395,8 +478,14 @@
       list.replaceChildren();
 
       const filtered = transactions.filter(transaction => {
-        if (activeFilter === "funding") return isFunding(transaction);
-        if (activeFilter === "purchase") return !isFunding(transaction);
+        if (activeFilter === "funding") {
+          return isFunding(transaction);
+        }
+
+        if (activeFilter === "purchase") {
+          return !isFunding(transaction);
+        }
+
         return true;
       });
 
@@ -407,7 +496,11 @@
             ? "Your service-purchase transactions will appear here when available."
             : "Your recorded transactions will appear here when available.";
 
-        showEmpty(message, activeFilter === "all" || activeFilter === "funding");
+        showEmpty(
+          message,
+          activeFilter === "all" || activeFilter === "funding"
+        );
+
         return;
       }
 
@@ -431,13 +524,13 @@
         date.className = "transaction-date";
         date.textContent = formatDate(transaction.created_at);
 
+        info.append(title, date);
+
         if (transaction.reference) {
           const reference = document.createElement("div");
           reference.className = "transaction-date";
           reference.textContent = "Ref: " + transaction.reference;
-          info.append(title, date, reference);
-        } else {
-          info.append(title, date);
+          info.appendChild(reference);
         }
 
         const right = document.createElement("div");
@@ -446,7 +539,9 @@
         const amount = document.createElement("div");
         amount.className = "amount " +
           (isFunding(transaction) ? "credit" : "debit");
-        amount.textContent = (isFunding(transaction) ? "+" : "−") +
+
+        amount.textContent =
+          (isFunding(transaction) ? "+" : "−") +
           formatMoney(transaction.amount);
 
         const status = document.createElement("span");
@@ -460,7 +555,9 @@
           status.classList.add("status-pending");
         }
 
-        status.textContent = String(transaction.status || "Unknown")
+        status.textContent = String(
+          transaction.status || "Unknown"
+        )
           .replace(/[_-]+/g, " ")
           .replace(/\b\w/g, letter => letter.toUpperCase());
 
@@ -476,8 +573,10 @@
       countElement.textContent = "—";
 
       try {
-        const { data: sessionData, error: sessionError } =
-          await supabaseClient.auth.getSession();
+        const {
+          data: sessionData,
+          error: sessionError
+        } = await supabaseClient.auth.getSession();
 
         if (sessionError) throw sessionError;
 
@@ -488,18 +587,85 @@
 
         const user = sessionData.session.user;
 
-        const { data, error } = await supabaseClient
-          .from("wallet_transactions")
-          .select(
-            "id, transaction_type, amount, status, reference, description, created_at"
+        /*
+         * Load wallet transactions and service orders together.
+         * Both queries are restricted to the signed-in user.
+         */
+        const [
+          { data: walletRows, error: walletError },
+          { data: orderRows, error: orderError }
+        ] = await Promise.all([
+          supabaseClient
+            .from("wallet_transactions")
+            .select(
+              "id, transaction_type, amount, status, reference, description, metadata, created_at"
+            )
+            .eq("user_id", user.id)
+            .order("created_at", { ascending: false })
+            .limit(100),
+
+          supabaseClient
+            .from("orders")
+            .select(
+              "id, service_type, service_name, amount, status, provider_reference, created_at"
+            )
+            .eq("user_id", user.id)
+            .order("created_at", { ascending: false })
+            .limit(100)
+        ]);
+
+        if (walletError) throw walletError;
+        if (orderError) throw orderError;
+
+        const walletTransactions = (walletRows || []).map(
+          transaction => ({
+            ...transaction,
+            source_kind: "wallet"
+          })
+        );
+
+        /*
+         * Avoid showing the same order twice when a wallet
+         * transaction references that order.
+         */
+        const walletOrderIds = new Set(
+          walletTransactions
+            .map(transaction => [
+              transaction.reference,
+              transaction.metadata?.order_id
+            ])
+            .flat()
+            .filter(Boolean)
+            .map(String)
+        );
+
+        const orderTransactions = (orderRows || [])
+          .filter(order =>
+            !walletOrderIds.has(String(order.id))
           )
-          .eq("user_id", user.id)
-          .order("created_at", { ascending: false })
-          .limit(100);
+          .map(order => ({
+            id: order.id,
+            transaction_type: "purchase",
+            amount: order.amount,
+            status: order.status,
+            reference: order.provider_reference || order.id,
+            description:
+              order.service_name ||
+              order.service_type ||
+              "Service order",
+            created_at: order.created_at,
+            source_kind: "order"
+          }));
 
-        if (error) throw error;
-
-        transactions = data || [];
+        transactions = [
+          ...walletTransactions,
+          ...orderTransactions
+        ]
+          .sort((a, b) =>
+            new Date(b.created_at).getTime() -
+            new Date(a.created_at).getTime()
+          )
+          .slice(0, 100);
 
         countElement.textContent = transactions.filter(
           transaction => isSuccessful(transaction.status)
@@ -507,21 +673,25 @@
 
         setMessage(
           transactions.length
-            ? "Showing your latest " + transactions.length + " transaction(s)."
+            ? "Showing your latest " +
+              transactions.length +
+              " transaction(s)."
             : ""
         );
 
         if (!transactions.length) {
           showEmpty(
-            "No wallet transactions have been recorded for your account yet. Verified deposits and recorded purchases will appear here.",
+            "No wallet transactions or service orders have been recorded for your account yet. Recorded activity will appear here.",
             true
           );
           return;
         }
 
         renderTransactions();
+
       } catch (error) {
         console.error("Transaction history error:", error);
+
         setMessage(
           "We couldn't load your transaction history. Check your connection and try again."
         );
