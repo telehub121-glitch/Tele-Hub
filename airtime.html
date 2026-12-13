@@ -235,6 +235,7 @@
       border-radius: 12px;
       line-height: 1.6;
       overflow-wrap: anywhere;
+      white-space: pre-wrap;
     }
 
     .result a,
@@ -375,6 +376,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+  "use strict";
+
   const SUPABASE_URL =
     "https://klgsiayrnvsdssyzghaw.supabase.co";
 
@@ -391,6 +394,8 @@
   const phoneInput = document.getElementById("phone");
   const submitButton = document.getElementById("submitButton");
   const result = document.getElementById("result");
+
+  let submitting = false;
 
   function selectedNetwork() {
     return (
@@ -423,7 +428,7 @@
 
   function showMessage(message) {
     result.style.display = "block";
-    result.textContent = message;
+    result.textContent = String(message);
   }
 
   document.querySelectorAll('input[name="network"]').forEach(input => {
@@ -442,6 +447,9 @@
 
   form.addEventListener("submit", async function(event) {
     event.preventDefault();
+
+    if (submitting) return;
+
     result.style.display = "none";
 
     const network = selectedNetwork();
@@ -467,6 +475,7 @@
       return;
     }
 
+    submitting = true;
     submitButton.disabled = true;
     submitButton.textContent = "Sending sandbox request...";
 
@@ -512,6 +521,14 @@
         return;
       }
 
+      if (data.error || data.success === false) {
+        showMessage(
+          String(data.message || data.error || "The request was not successful") +
+          ". Check My Orders for the saved result."
+        );
+        return;
+      }
+
       const status = String(data.status || "unknown").toLowerCase();
       const orderId = data.order_id || "Not provided";
 
@@ -526,6 +543,7 @@
         form.reset();
         updateSummary();
       }
+
     } catch (error) {
       console.error("Sandbox airtime request error:", error);
 
@@ -533,7 +551,9 @@
         "The result is uncertain. Check My Orders before retrying. " +
         "Do not submit a second request yet."
       );
+
     } finally {
+      submitting = false;
       submitButton.disabled = false;
       submitButton.textContent = "Submit Airtime Order";
     }
@@ -541,5 +561,8 @@
 
   updateSummary();
 </script>
+
+<!-- Authentication guard -->
+<script src="auth-guard.js"></script>
 </body>
 </html>
