@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#100b1d">
-  <title>Fund Wallet | TeleHub</title>
+  <title>Fund Wallet | Tele-Hub</title>
 
   <style>
     :root {
@@ -15,6 +15,8 @@
       --silver: #d5d0e1;
       --muted: #a59bb7;
       --border: #332744;
+      --success: #86efac;
+      --error: #ffb4b4;
     }
 
     * {
@@ -53,6 +55,11 @@
       font-size: 30px;
     }
 
+    h2 {
+      margin-top: 0;
+      font-size: 18px;
+    }
+
     .intro {
       color: var(--muted);
       line-height: 1.6;
@@ -64,11 +71,6 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 18px;
-    }
-
-    h2 {
-      font-size: 18px;
-      margin-top: 0;
     }
 
     .notice {
@@ -103,12 +105,6 @@
       border-color: var(--purple);
     }
 
-    .bank-value {
-      color: var(--silver);
-      line-height: 1.8;
-      overflow-wrap: anywhere;
-    }
-
     button {
       width: 100%;
       margin-top: 20px;
@@ -120,6 +116,11 @@
       font-weight: bold;
       font-size: 15px;
       cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     button:active {
@@ -134,16 +135,55 @@
       text-decoration: none;
     }
 
-    #message {
-      margin-top: 14px;
-      line-height: 1.6;
-      font-size: 14px;
+    .bank-value {
+      color: var(--silver);
+      line-height: 1.8;
+      overflow-wrap: anywhere;
     }
 
     .small {
       color: var(--muted);
       font-size: 12px;
       line-height: 1.6;
+    }
+
+    .status {
+      margin-top: 14px;
+      line-height: 1.6;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .status.error {
+      color: var(--error);
+    }
+
+    .status.success {
+      color: var(--success);
+    }
+
+    .status.info {
+      color: #e2d5ff;
+    }
+
+    .checkout-details {
+      display: none;
+      margin-top: 16px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #0e0b16;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    .checkout-details strong {
+      color: var(--silver);
+    }
+
+    .checkout-details code {
+      color: #e2d5ff;
+      overflow-wrap: anywhere;
     }
   </style>
 </head>
@@ -155,15 +195,86 @@
       ← Back to dashboard
     </a>
 
-    <div class="brand">TELEHUB</div>
+    <div class="brand">TELE-HUB</div>
 
     <h1>Fund your wallet</h1>
 
     <p class="intro">
-      Fund your TeleHub wallet by bank transfer. After transferring,
-      enter your payment amount and Transaction ID for administrator review.
+      Add funds to your Tele-Hub account. You can prepare an
+      Interswitch sandbox test or submit bank-transfer details
+      for manual review.
     </p>
 
+    <!-- INTERSWITCH SANDBOX TEST -->
+    <section class="card">
+      <h2>Interswitch Sandbox Test</h2>
+
+      <div class="notice">
+        <strong>TEST MODE ONLY</strong><br>
+        This feature requests test checkout details from Tele-Hub's
+        secure Supabase function. It does not charge you, verify a
+        transaction, save a payment, or add money to your wallet.
+      </div>
+
+      <label for="testAmount">
+        Test amount (₦100–₦1,000)
+      </label>
+
+      <input
+        id="testAmount"
+        type="number"
+        min="100"
+        max="1000"
+        step="1"
+        value="100"
+        inputmode="numeric"
+        required
+      >
+
+      <button id="interswitchTestButton" type="button">
+        Prepare Sandbox Test
+      </button>
+
+      <div
+        id="interswitchMessage"
+        class="status"
+        role="status"
+        aria-live="polite"
+      ></div>
+
+      <div id="checkoutDetails" class="checkout-details">
+        <strong>Mode:</strong>
+        <span id="checkoutMode"></span>
+        <br>
+
+        <strong>Merchant code:</strong>
+        <span id="merchantCode"></span>
+        <br>
+
+        <strong>Pay item ID:</strong>
+        <span id="payItemId"></span>
+        <br>
+
+        <strong>Test amount:</strong>
+        <span id="checkoutAmount"></span>
+        <br>
+
+        <strong>Transaction reference:</strong>
+        <code id="checkoutReference"></code>
+        <br>
+
+        <strong>Currency code:</strong>
+        <span id="checkoutCurrency"></span>
+        <br>
+
+        <p class="small">
+          These are preparation details, not proof of a successful
+          payment. No wallet balance will change.
+        </p>
+      </div>
+    </section>
+
+    <!-- BANK TRANSFER DETAILS -->
     <section class="card">
       <h2>Bank transfer details</h2>
 
@@ -182,16 +293,17 @@
 
       <div class="notice">
         Only transfer to bank details officially confirmed by the
-        TeleHub administrator. Do not transfer money while these
+        Tele-Hub administrator. Do not transfer money while these
         details are unconfigured.
       </div>
 
       <p class="small">
-        These bank details are placeholders. The administrator must
-        configure the correct payment account before customers can use it.
+        The bank information above is a placeholder. Configure the
+        correct account details before accepting customer transfers.
       </p>
     </section>
 
+    <!-- MANUAL PAYMENT PROOF -->
     <section class="card">
       <h2>Submit payment proof</h2>
 
@@ -206,6 +318,7 @@
           min="100"
           step="1"
           placeholder="e.g. 2000"
+          inputmode="numeric"
           required
         >
 
@@ -222,16 +335,21 @@
         >
 
         <div class="notice">
-          Your payment will remain pending until an administrator
-          verifies that the money has arrived. Submitting this form
-          will not automatically credit your wallet.
+          This form is currently a demonstration. Your details are
+          not saved or sent to an administrator. Do not rely on this
+          form as confirmation that a payment has been received.
         </div>
 
         <button type="submit">
-          Submit for review
+          Check Form
         </button>
 
-        <div id="message" role="status" aria-live="polite"></div>
+        <div
+          id="message"
+          class="status"
+          role="status"
+          aria-live="polite"
+        ></div>
 
       </form>
     </section>
@@ -242,19 +360,227 @@
 
   </main>
 
-  <script>
-    /*
-      DEMO ONLY
+  <!-- Supabase JavaScript client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-      This page currently does not save payment submissions to a database.
-      Supabase integration and server-side verification are required before
-      accepting real payment submissions or crediting customer wallets.
+  <script>
+    "use strict";
+
+    /*
+      TELE-HUB SUPABASE CONFIGURATION
+
+      The publishable key is intended for frontend use.
+      Never place a Supabase secret/service-role key or a payment
+      provider's private production secret in this file.
+    */
+
+    const SUPABASE_URL =
+      "https://klgsiayrnvsdssyzghaw.supabase.co";
+
+    const SUPABASE_PUBLISHABLE_KEY =
+      "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
+
+    const supabaseClient =
+      window.supabase &&
+      window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_PUBLISHABLE_KEY
+      );
+
+    const testButton =
+      document.getElementById("interswitchTestButton");
+
+    const testAmountInput =
+      document.getElementById("testAmount");
+
+    const interswitchMessage =
+      document.getElementById("interswitchMessage");
+
+    const checkoutDetails =
+      document.getElementById("checkoutDetails");
+
+    function showStatus(element, text, type) {
+      element.textContent = text;
+      element.className = "status " + type;
+    }
+
+    function clearCheckoutDetails() {
+      checkoutDetails.style.display = "none";
+
+      document.getElementById("checkoutMode").textContent = "";
+      document.getElementById("merchantCode").textContent = "";
+      document.getElementById("payItemId").textContent = "";
+      document.getElementById("checkoutAmount").textContent = "";
+      document.getElementById("checkoutReference").textContent = "";
+      document.getElementById("checkoutCurrency").textContent = "";
+    }
+
+    /*
+      Prepare sandbox checkout details.
+
+      The Supabase Edge Function checks the signed-in user and
+      restricts test amounts to ₦100–₦1,000.
+
+      This does not open the provider checkout, verify a payment,
+      or credit a wallet.
+    */
+
+    testButton.addEventListener("click", async function () {
+      clearCheckoutDetails();
+
+      if (!supabaseClient) {
+        showStatus(
+          interswitchMessage,
+          "The Supabase client could not load. Check your internet connection and refresh the page.",
+          "error"
+        );
+        return;
+      }
+
+      const amountNaira = Number(testAmountInput.value);
+
+      if (
+        !Number.isInteger(amountNaira) ||
+        amountNaira < 100 ||
+        amountNaira > 1000
+      ) {
+        showStatus(
+          interswitchMessage,
+          "Enter a whole-number test amount from ₦100 to ₦1,000.",
+          "error"
+        );
+        return;
+      }
+
+      testButton.disabled = true;
+      testButton.textContent = "Preparing test...";
+      showStatus(
+        interswitchMessage,
+        "Checking your Tele-Hub sign-in session...",
+        "info"
+      );
+
+      try {
+        const {
+          data: { session },
+          error: sessionError
+        } = await supabaseClient.auth.getSession();
+
+        if (sessionError) {
+          throw new Error(sessionError.message);
+        }
+
+        if (!session || !session.access_token) {
+          showStatus(
+            interswitchMessage,
+            "Please sign in to Tele-Hub first, then return to this page.",
+            "error"
+          );
+          return;
+        }
+
+        showStatus(
+          interswitchMessage,
+          "Requesting sandbox test details...",
+          "info"
+        );
+
+        const response = await fetch(
+          SUPABASE_URL +
+            "/functions/v1/interswitch-test-checkout-config",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": SUPABASE_PUBLISHABLE_KEY,
+              "Authorization": "Bearer " + session.access_token
+            },
+            body: JSON.stringify({
+              amountNaira: amountNaira
+            })
+          }
+        );
+
+        let result;
+
+        try {
+          result = await response.json();
+        } catch {
+          throw new Error(
+            "The server returned an unreadable response. Please try again."
+          );
+        }
+
+        if (!response.ok) {
+          throw new Error(
+            result.error ||
+            "The sandbox request failed. Please try again."
+          );
+        }
+
+        if (
+          result.mode !== "TEST" ||
+          result.provider !== "interswitch-webpay" ||
+          !result.txn_ref ||
+          result.amount !== amountNaira * 100
+        ) {
+          throw new Error(
+            "The returned test configuration was incomplete or unexpected."
+          );
+        }
+
+        document.getElementById("checkoutMode").textContent =
+          result.mode;
+
+        document.getElementById("merchantCode").textContent =
+          result.merchant_code;
+
+        document.getElementById("payItemId").textContent =
+          result.pay_item_id;
+
+        document.getElementById("checkoutAmount").textContent =
+          "₦" + (result.amount / 100).toLocaleString("en-NG");
+
+        document.getElementById("checkoutReference").textContent =
+          result.txn_ref;
+
+        document.getElementById("checkoutCurrency").textContent =
+          String(result.currency);
+
+        checkoutDetails.style.display = "block";
+
+        showStatus(
+          interswitchMessage,
+          "Sandbox configuration prepared successfully. No payment has been made and your wallet has not been credited.",
+          "success"
+        );
+
+      } catch (error) {
+        console.error("Sandbox configuration error:", error);
+
+        showStatus(
+          interswitchMessage,
+          error.message ||
+            "Unable to prepare the sandbox test. Please try again.",
+          "error"
+        );
+      } finally {
+        testButton.disabled = false;
+        testButton.textContent = "Prepare Sandbox Test";
+      }
+    });
+
+    /*
+      MANUAL PAYMENT PROOF FORM
+
+      Demonstration only. It does not insert data into Supabase
+      or create a wallet credit.
     */
 
     const fundForm = document.getElementById("fundForm");
-    const message = document.getElementById("message");
+    const fundMessage = document.getElementById("message");
 
-    fundForm.addEventListener("submit", function(event) {
+    fundForm.addEventListener("submit", function (event) {
       event.preventDefault();
 
       const amount = Number(
@@ -266,26 +592,29 @@
         .value
         .trim();
 
-      if (!Number.isFinite(amount) || amount < 100) {
-        message.textContent =
-          "Please enter a valid amount of at least ₦100.";
-
-        message.style.color = "#ffb4b4";
+      if (!Number.isInteger(amount) || amount < 100) {
+        showStatus(
+          fundMessage,
+          "Enter a whole-number amount of at least ₦100.",
+          "error"
+        );
         return;
       }
 
       if (!transactionId) {
-        message.textContent =
-          "Please enter your Transaction ID.";
-
-        message.style.color = "#ffb4b4";
+        showStatus(
+          fundMessage,
+          "Please enter your bank transaction ID.",
+          "error"
+        );
         return;
       }
 
-      message.textContent =
-        "Demo only: your payment details have not been saved or submitted. Supabase must be connected before payment requests can be processed.";
-
-      message.style.color = "#e2d5ff";
+      showStatus(
+        fundMessage,
+        "Form check passed, but nothing was submitted or saved. Payment-proof database integration is not connected yet.",
+        "info"
+      );
     });
   </script>
 </body>
