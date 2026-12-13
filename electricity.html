@@ -1,0 +1,502 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0811">
+  <title>Electricity Payment | TeleHub</title>
+
+  <style>
+    :root {
+      --bg: #0b0811;
+      --panel: #17111f;
+      --panel2: #100c17;
+      --purple: #bd83ff;
+      --border: #382747;
+      --text: #f6f1fc;
+      --muted: #b5a9c3;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, sans-serif;
+    }
+
+    main {
+      max-width: 650px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      font-size: 21px;
+      font-weight: 800;
+      margin: 18px 0;
+    }
+
+    .brand span, .eyebrow, .total {
+      color: var(--purple);
+    }
+
+    .back-dashboard {
+      display: inline-block;
+      padding: 12px 15px;
+      margin-bottom: 22px;
+      color: var(--purple);
+      background: var(--panel);
+      border: 1px solid #70449a;
+      border-radius: 12px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    h1 { margin: 8px 0; font-size: 30px; }
+
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .notice {
+      margin: 20px 0;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--panel2);
+      color: #d4c7e2;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .panel {
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: var(--panel);
+    }
+
+    .field-label {
+      display: block;
+      margin: 20px 0 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    select, input {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel2);
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid var(--purple);
+      outline-offset: 1px;
+    }
+
+    .hint {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .summary {
+      margin-top: 18px;
+      padding: 15px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 8px 0;
+      font-size: 13px;
+    }
+
+    .summary-row span:first-child {
+      color: var(--muted);
+    }
+
+    .summary-row strong {
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .total { font-size: 20px; }
+
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 15px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--purple);
+      color: #160b20;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .secondary {
+      background: #30213d;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .result {
+      display: none;
+      margin-top: 18px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      font-size: 13px;
+    }
+
+    .orders-link { color: var(--purple); }
+
+    @media (max-width: 360px) {
+      body { padding: 12px; }
+      .panel { padding: 14px; }
+    }
+  </style>
+</head>
+
+<body>
+<main>
+  <header>
+    <div class="brand">Tele<span>Hub</span></div>
+
+    <a class="back-dashboard" href="dashboard.html">
+      ← Back to Dashboard
+    </a>
+
+    <div class="eyebrow">PAY YOUR BILLS</div>
+    <h1>Electricity Payment</h1>
+
+    <p class="muted">
+      Select your electricity provider, enter your meter details,
+      and review your order.
+    </p>
+  </header>
+
+  <div class="notice">
+    <strong>Test mode:</strong>
+    This page currently previews electricity orders only.
+    Provider verification, live payment, wallet deduction and
+    electricity token delivery are not enabled.
+  </div>
+
+  <section class="panel">
+    <form id="electricityForm">
+      <label class="field-label" for="disco">
+        Electricity distribution company
+      </label>
+
+      <select id="disco" required>
+        <option value="">Choose your electricity provider</option>
+        <option value="ikeja">Ikeja Electric (IKEDC)</option>
+        <option value="eko">Eko Electricity (EKEDC)</option>
+        <option value="abuja">Abuja Electricity (AEDC)</option>
+        <option value="ibadan">Ibadan Electricity (IBEDC)</option>
+        <option value="enugu">Enugu Electricity (EEDC)</option>
+        <option value="portharcourt">Port Harcourt Electricity (PHED)</option>
+        <option value="benin">Benin Electricity (BEDC)</option>
+        <option value="jos">Jos Electricity (JED)</option>
+        <option value="kaduna">Kaduna Electricity (KAEDCO)</option>
+        <option value="kano">Kano Electricity (KEDCO)</option>
+        <option value="other">Other provider</option>
+      </select>
+
+      <label class="field-label" for="meterType">Meter type</label>
+
+      <select id="meterType" required>
+        <option value="">Choose meter type</option>
+        <option value="prepaid">Prepaid</option>
+        <option value="postpaid">Postpaid</option>
+      </select>
+
+      <label class="field-label" for="meterNumber">
+        Meter number
+      </label>
+
+      <input
+        id="meterNumber"
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        placeholder="Enter meter number"
+        minlength="6"
+        maxlength="30"
+        pattern="[0-9]{6,30}"
+        required
+      >
+
+      <p class="hint">
+        Enter the meter number shown on your electricity meter
+        or bill. This test page does not verify meter ownership.
+      </p>
+
+      <label class="field-label" for="amount">
+        Amount (₦)
+      </label>
+
+      <input
+        id="amount"
+        type="number"
+        inputmode="numeric"
+        min="100"
+        max="1000000"
+        step="1"
+        placeholder="Enter amount"
+        required
+      >
+
+      <label class="field-label" for="phone">
+        Customer phone number
+      </label>
+
+      <input
+        id="phone"
+        type="tel"
+        inputmode="numeric"
+        autocomplete="tel"
+        placeholder="e.g. 08012345678"
+        maxlength="11"
+        pattern="0[0-9]{10}"
+        required
+      >
+
+      <div class="summary" aria-live="polite">
+        <div class="summary-row">
+          <span>Provider</span>
+          <strong id="summaryProvider">Not selected</strong>
+        </div>
+
+        <div class="summary-row">
+          <span>Meter type</span>
+          <strong id="summaryType">Not selected</strong>
+        </div>
+
+        <div class="summary-row">
+          <span>Meter number</span>
+          <strong id="summaryMeter">Not entered</strong>
+        </div>
+
+        <div class="summary-row">
+          <span>Phone number</span>
+          <strong id="summaryPhone">Not entered</strong>
+        </div>
+
+        <div class="summary-row">
+          <span>Requested amount</span>
+          <strong class="total" id="summaryAmount">₦0</strong>
+        </div>
+      </div>
+
+      <button type="submit" id="reviewButton">
+        Review Electricity Order
+      </button>
+    </form>
+
+    <div id="result" class="result" role="status"
+         aria-live="polite"></div>
+
+    <div id="reviewActions" hidden>
+      <button type="button" id="confirmButton">
+        Confirm Test Preview
+      </button>
+
+      <button type="button" class="secondary" id="cancelButton">
+        Cancel
+      </button>
+    </div>
+  </section>
+
+  <p class="muted">
+    <a class="orders-link" href="orders.html">View My Orders</a>
+  </p>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const form = document.getElementById("electricityForm");
+  const result = document.getElementById("result");
+  const reviewActions = document.getElementById("reviewActions");
+  const reviewButton = document.getElementById("reviewButton");
+  const confirmButton = document.getElementById("confirmButton");
+
+  const fields = {
+    disco: document.getElementById("disco"),
+    meterType: document.getElementById("meterType"),
+    meterNumber: document.getElementById("meterNumber"),
+    amount: document.getElementById("amount"),
+    phone: document.getElementById("phone")
+  };
+
+  const providerNames = {
+    ikeja: "Ikeja Electric (IKEDC)",
+    eko: "Eko Electricity (EKEDC)",
+    abuja: "Abuja Electricity (AEDC)",
+    ibadan: "Ibadan Electricity (IBEDC)",
+    enugu: "Enugu Electricity (EEDC)",
+    portharcourt: "Port Harcourt Electricity (PHED)",
+    benin: "Benin Electricity (BEDC)",
+    jos: "Jos Electricity (JED)",
+    kaduna: "Kaduna Electricity (KAEDCO)",
+    kano: "Kano Electricity (KEDCO)",
+    other: "Other provider"
+  };
+
+  let reviewedOrder = null;
+
+  function showResult(message) {
+    result.textContent = message;
+    result.style.display = "block";
+  }
+
+  function hideReview() {
+    reviewedOrder = null;
+    reviewActions.hidden = true;
+  }
+
+  function updateSummary() {
+    const amount = Number(fields.amount.value);
+
+    document.getElementById("summaryProvider").textContent =
+      providerNames[fields.disco.value] || "Not selected";
+
+    document.getElementById("summaryType").textContent =
+      fields.meterType.value
+        ? fields.meterType.value === "prepaid"
+          ? "Prepaid"
+          : "Postpaid"
+        : "Not selected";
+
+    document.getElementById("summaryMeter").textContent =
+      fields.meterNumber.value.trim() || "Not entered";
+
+    document.getElementById("summaryPhone").textContent =
+      fields.phone.value.trim() || "Not entered";
+
+    document.getElementById("summaryAmount").textContent =
+      Number.isSafeInteger(amount) && amount > 0
+        ? "₦" + amount.toLocaleString("en-NG")
+        : "₦0";
+  }
+
+  Object.values(fields).forEach(field => {
+    field.addEventListener("input", () => {
+      updateSummary();
+      hideReview();
+      result.style.display = "none";
+    });
+
+    field.addEventListener("change", () => {
+      updateSummary();
+      hideReview();
+      result.style.display = "none";
+    });
+  });
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+
+    if (!form.reportValidity()) return;
+
+    const amount = Number(fields.amount.value);
+
+    if (!Number.isSafeInteger(amount) ||
+        amount < 100 || amount > 1000000) {
+      showResult("Enter a whole-number amount between ₦100 and ₦1,000,000.");
+      return;
+    }
+
+    reviewedOrder = {
+      provider: fields.disco.value,
+      meterType: fields.meterType.value,
+      meterNumber: fields.meterNumber.value.trim(),
+      amount,
+      phone: fields.phone.value.trim()
+    };
+
+    updateSummary();
+
+    showResult(
+      "Please check your details above. No payment has been made."
+    );
+
+    reviewActions.hidden = false;
+    confirmButton.disabled = false;
+    confirmButton.textContent = "Confirm Test Preview";
+
+    reviewActions.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest"
+    });
+  });
+
+  confirmButton.addEventListener("click", () => {
+    if (!reviewedOrder) {
+      showResult("Please review your order details first.");
+      return;
+    }
+
+    // Deliberately no API call, wallet deduction or fake order.
+    showResult(
+      "Electricity form test passed.\n\n" +
+      "Provider: " + providerNames[reviewedOrder.provider] + "\n" +
+      "Meter type: " +
+        (reviewedOrder.meterType === "prepaid" ? "Prepaid" : "Postpaid") + "\n" +
+      "Amount: ₦" +
+        reviewedOrder.amount.toLocaleString("en-NG") + "\n\n" +
+      "This was a test preview only. No order was submitted, " +
+      "no money was deducted, and no electricity token was issued."
+    );
+
+    reviewActions.hidden = true;
+    reviewedOrder = null;
+  });
+
+  document.getElementById("cancelButton").addEventListener("click", () => {
+    hideReview();
+    result.style.display = "none";
+    form.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  updateSummary();
+})();
+</script>
+</body>
+</html>
