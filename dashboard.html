@@ -418,6 +418,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    "use strict";
+
     const supabaseClient = window.supabase.createClient(
       "https://klgsiayrnvsdssyzghaw.supabase.co",
       "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np"
@@ -441,6 +443,7 @@
 
     function formatDate(value) {
       if (!value) return "";
+
       const date = new Date(value);
 
       return Number.isNaN(date.getTime())
@@ -500,6 +503,8 @@
         await loadRecentActivity(user.id);
 
       } catch (error) {
+        console.error("Dashboard loading failed:", error);
+
         message.textContent =
           "We couldn't load all your account details. Please refresh and try again.";
 
@@ -590,8 +595,11 @@
 
           window.location.replace("login.html");
         } catch (error) {
+          console.error("Logout failed:", error);
+
           message.textContent =
             "Logout failed. Check your connection and try again.";
+
           button.disabled = false;
           button.textContent = "Log Out";
         }
@@ -600,5 +608,8 @@
 
     loadDashboard();
   </script>
+
+  <!-- Protect this page by checking the user's Supabase session. -->
+  <script src="auth-guard.js"></script>
 </body>
 </html>
