@@ -6,120 +6,170 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#100b1d">
   <title>Fund Wallet | Tele-Hub</title>
+
   <style>
     :root {
-      --bg:#0b0912;
-      --panel:#171322;
-      --purple:#9b5cff;
-      --silver:#d5d0e1;
-      --muted:#a59bb7;
-      --border:#332744;
+      --bg: #0b0912;
+      --panel: #171322;
+      --purple: #9b5cff;
+      --silver: #d5d0e1;
+      --muted: #a59bb7;
+      --border: #332744;
     }
-    * { box-sizing:border-box; }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      margin:0;
-      padding:24px 16px 40px;
-      background:var(--bg);
-      color:#fff;
-      font-family:Arial,sans-serif;
+      margin: 0;
+      padding: 24px 16px 40px;
+      background: var(--bg);
+      color: #fff;
+      font-family: Arial, sans-serif;
     }
-    .container { max-width:520px; margin:auto; }
+
+    .container {
+      max-width: 520px;
+      margin: auto;
+    }
+
     .back {
-      display:inline-block;
-      color:var(--silver);
-      text-decoration:none;
-      margin-bottom:24px;
+      display: inline-block;
+      color: var(--silver);
+      text-decoration: none;
+      margin-bottom: 24px;
     }
+
     .brand {
-      color:var(--purple);
-      font-size:13px;
-      font-weight:bold;
-      letter-spacing:3px;
+      color: var(--purple);
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 3px;
     }
-    h1 { margin:10px 0; font-size:30px; }
-    h2 { margin-top:0; font-size:20px; }
-    .intro { color:var(--muted); line-height:1.7; }
+
+    h1 {
+      margin: 10px 0;
+      font-size: 30px;
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 20px;
+    }
+
+    .intro {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
     .card {
-      margin-top:24px;
-      padding:22px;
-      background:var(--panel);
-      border:1px solid var(--border);
-      border-radius:18px;
+      margin-top: 24px;
+      padding: 22px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
     }
+
     .notice {
-      padding:14px;
-      border-radius:10px;
-      background:#251b37;
-      color:#e2d5ff;
-      font-size:13px;
-      line-height:1.7;
-      margin:16px 0;
+      padding: 14px;
+      border-radius: 10px;
+      background: #251b37;
+      color: #e2d5ff;
+      font-size: 13px;
+      line-height: 1.7;
+      margin: 16px 0;
     }
+
     label {
-      display:block;
-      margin:18px 0 9px;
-      color:var(--silver);
-      font-size:14px;
+      display: block;
+      margin: 18px 0 9px;
+      color: var(--silver);
+      font-size: 14px;
     }
-    input {
-      width:100%;
-      padding:15px;
-      color:#fff;
-      background:#0e0b16;
-      border:1px solid var(--border);
-      border-radius:10px;
-      font-size:16px;
-      outline:none;
+
+    input[type="number"] {
+      width: 100%;
+      padding: 15px;
+      color: #fff;
+      background: #0e0b16;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 16px;
+      outline: none;
     }
-    input:focus { border-color:var(--purple); }
+
+    input:focus {
+      border-color: var(--purple);
+    }
+
     button {
-      width:100%;
-      margin-top:20px;
-      padding:16px;
-      border:none;
-      border-radius:11px;
-      background:var(--purple);
-      color:#fff;
-      font-weight:bold;
-      font-size:16px;
-      cursor:pointer;
+      width: 100%;
+      margin-top: 20px;
+      padding: 16px;
+      border: none;
+      border-radius: 11px;
+      background: var(--purple);
+      color: #fff;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
     }
-    button:disabled { opacity:.6; cursor:not-allowed; }
+
+    button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
     .secondary {
-      display:block;
-      margin-top:22px;
-      color:var(--silver);
-      text-align:center;
-      text-decoration:none;
+      display: block;
+      margin-top: 22px;
+      color: var(--silver);
+      text-align: center;
+      text-decoration: none;
     }
+
     .status {
-      margin-top:15px;
-      font-size:14px;
-      line-height:1.7;
-      overflow-wrap:anywhere;
+      margin-top: 15px;
+      font-size: 14px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
     }
-    .error { color:#ffb4b4; }
-    .success { color:#86efac; }
-    .info { color:#e2d5ff; }
+
+    .error {
+      color: #ffb4b4;
+    }
+
+    .success {
+      color: #86efac;
+    }
+
+    .info {
+      color: #e2d5ff;
+    }
+
     .footer {
-      margin-top:24px;
-      color:var(--muted);
-      text-align:center;
-      font-size:12px;
-      line-height:1.7;
+      margin-top: 24px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.7;
     }
   </style>
 </head>
+
 <body>
   <main class="container">
-    <a class="back" href="dashboard.html">← Back to dashboard</a>
+    <a class="back" href="dashboard.html">
+      ← Back to dashboard
+    </a>
 
     <div class="brand">TELE-HUB</div>
     <h1>Fund your wallet</h1>
 
     <p class="intro">
-      Choose an amount and continue to the payment provider's
-      sandbox checkout.
+      Add funds to your Tele-Hub wallet using the
+      Interswitch sandbox checkout.
     </p>
 
     <section class="card">
@@ -127,14 +177,14 @@
 
       <div class="notice">
         <strong>Sandbox testing only</strong><br>
-        This integration uses test settings and is not ready to
-        collect real customer payments. Opening checkout does not
-        mean a payment succeeded, and it will not add money to
-        your wallet.
+        This page uses test payment settings, not live payment
+        processing. A checkout redirect is not proof of payment.
+        Wallet crediting is disabled while verification is tested.
       </div>
 
       <form id="checkoutForm">
         <label for="amount">Amount (₦)</label>
+
         <input
           id="amount"
           name="amount"
@@ -147,15 +197,21 @@
           required
         >
 
-        <p class="intro">Sandbox test amounts: ₦100 to ₦1,000.</p>
+        <p class="intro">
+          Test amounts: ₦100 to ₦1,000.
+        </p>
 
         <button id="payButton" type="submit">
           Continue to Checkout
         </button>
       </form>
 
-      <div id="message" class="status" role="status"
-        aria-live="polite"></div>
+      <div
+        id="message"
+        class="status"
+        role="status"
+        aria-live="polite"
+      ></div>
     </section>
 
     <a class="secondary" href="history.html">
@@ -163,11 +219,12 @@
     </a>
 
     <p class="footer">
-      Tele-Hub · Secure payment integration in testing
+      Tele-Hub · Interswitch sandbox integration
     </p>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script>
     "use strict";
 
@@ -184,18 +241,102 @@
         SUPABASE_PUBLISHABLE_KEY
       );
 
-    const checkoutForm = document.getElementById("checkoutForm");
-    const amountInput = document.getElementById("amount");
-    const payButton = document.getElementById("payButton");
-    const message = document.getElementById("message");
+    const checkoutForm =
+      document.getElementById("checkoutForm");
 
-    function showMessage(text, type) {
+    const amountInput =
+      document.getElementById("amount");
+
+    const payButton =
+      document.getElementById("payButton");
+
+    const message =
+      document.getElementById("message");
+
+    let busy = false;
+
+    function showMessage(text, type = "info") {
       message.textContent = text;
       message.className = "status " + type;
     }
 
+    function setBusy(value, buttonText) {
+      busy = value;
+      payButton.disabled = value;
+      payButton.textContent =
+        buttonText || "Continue to Checkout";
+    }
+
+    async function getSession() {
+      if (!supabaseClient) {
+        throw new Error(
+          "Supabase could not load. Check your connection and refresh."
+        );
+      }
+
+      const {
+        data: { session },
+        error
+      } = await supabaseClient.auth.getSession();
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      if (!session || !session.access_token) {
+        throw new Error(
+          "Please sign in to Tele-Hub before continuing."
+        );
+      }
+
+      return session;
+    }
+
+    async function callFunction(functionName, body) {
+      const session = await getSession();
+
+      const response = await fetch(
+        SUPABASE_URL + "/functions/v1/" + functionName,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_PUBLISHABLE_KEY,
+            "Authorization":
+              "Bearer " + session.access_token
+          },
+          body: JSON.stringify(body)
+        }
+      );
+
+      let result;
+
+      try {
+        result = await response.json();
+      } catch {
+        throw new Error(
+          "The payment service returned an unreadable response."
+        );
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          result.error || "The payment request could not be completed."
+        );
+      }
+
+      return result;
+    }
+
+    /*
+      STEP 1: Prepare checkout.
+      The Supabase function saves a pending payment record
+      before returning the sandbox checkout configuration.
+    */
     checkoutForm.addEventListener("submit", async function(event) {
       event.preventDefault();
+
+      if (busy) return;
 
       const amountNaira = Number(amountInput.value);
 
@@ -205,73 +346,24 @@
         amountNaira > 1000
       ) {
         showMessage(
-          "Enter a whole-number amount from ₦100 to ₦1,000 for sandbox testing.",
+          "Enter a whole-number amount from ₦100 to ₦1,000.",
           "error"
         );
         return;
       }
 
-      if (!supabaseClient) {
-        showMessage(
-          "Supabase could not load. Check your connection and refresh the page.",
-          "error"
-        );
-        return;
-      }
-
-      payButton.disabled = true;
-      payButton.textContent = "Preparing checkout...";
+      setBusy(true, "Preparing checkout...");
 
       try {
-        const {
-          data: { session },
-          error: sessionError
-        } = await supabaseClient.auth.getSession();
-
-        if (sessionError) {
-          throw new Error(sessionError.message);
-        }
-
-        if (!session || !session.access_token) {
-          throw new Error(
-            "Please sign in to Tele-Hub before continuing to checkout."
-          );
-        }
-
-        showMessage("Preparing your sandbox checkout...", "info");
-
-        const response = await fetch(
-          SUPABASE_URL +
-            "/functions/v1/interswitch-test-checkout-config",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "apikey": SUPABASE_PUBLISHABLE_KEY,
-              "Authorization": "Bearer " + session.access_token
-            },
-            body: JSON.stringify({
-              amountNaira: amountNaira
-            })
-          }
+        showMessage(
+          "Preparing your secure sandbox checkout...",
+          "info"
         );
 
-        let result;
-
-        try {
-          result = await response.json();
-        } catch {
-          throw new Error(
-            "Could not read the checkout configuration from the server."
-          );
-        }
-
-        if (!response.ok) {
-          throw new Error(
-            result.error ||
-              "Unable to prepare checkout. Please try again."
-          );
-        }
+        const result = await callFunction(
+          "interswitch-test-checkout-config",
+          { amountNaira }
+        );
 
         if (
           result.provider !== "interswitch-webpay" ||
@@ -290,9 +382,11 @@
         }
 
         const providerForm = document.createElement("form");
+
         providerForm.method = "POST";
         providerForm.action =
           "https://newwebpay-sandbox.interswitchng.com/collections/w/pay";
+
         providerForm.style.display = "none";
 
         const fields = {
@@ -320,7 +414,7 @@
         document.body.appendChild(providerForm);
 
         showMessage(
-          "Opening the Interswitch sandbox checkout...",
+          "Opening Interswitch sandbox checkout...",
           "info"
         );
 
@@ -330,15 +424,92 @@
         console.error("Checkout error:", error);
 
         showMessage(
-          error.message ||
-            "Checkout could not be opened. Please try again.",
+          error.message || "Could not open checkout. Please try again.",
           "error"
         );
 
-        payButton.disabled = false;
-        payButton.textContent = "Continue to Checkout";
+        setBusy(false);
       }
     });
+
+    /*
+      STEP 2: Verify a returned transaction.
+      Never trust the browser redirect itself.
+      The server independently queries Interswitch.
+    */
+    async function verifyReturnedPayment() {
+      const params = new URLSearchParams(window.location.search);
+
+      const txnRef =
+        params.get("txnref") ||
+        params.get("txn_ref") ||
+        params.get("transactionreference") ||
+        params.get("transactionReference");
+
+      if (!txnRef) return;
+
+      // Prevent arbitrary references from being sent to the verifier.
+      if (!/^telehub_test_[0-9a-f-]{36}$/i.test(txnRef)) {
+        showMessage(
+          "A payment return was detected, but its reference is invalid. No wallet was credited.",
+          "error"
+        );
+        return;
+      }
+
+      setBusy(true, "Verifying payment...");
+
+      try {
+        showMessage(
+          "Checking your transaction directly with Interswitch...",
+          "info"
+        );
+
+        const result = await callFunction(
+          "interswitch-verify-payment",
+          { txn_ref: txnRef }
+        );
+
+        if (result.status === "verified") {
+          showMessage(
+            "Interswitch confirmed the sandbox payment for ₦" +
+              Number(result.amountNaira).toLocaleString("en-NG") +
+              ". Wallet crediting is not enabled yet.",
+            "success"
+          );
+        } else if (result.status === "failed") {
+          showMessage(
+            result.message ||
+              "The payment was not approved. Your wallet was not credited.",
+            "error"
+          );
+        } else {
+          showMessage(
+            result.message ||
+              "The transaction is still pending. Refresh this page later to retry verification.",
+            "info"
+          );
+        }
+
+      } catch (error) {
+        console.error("Verification error:", error);
+
+        showMessage(
+          error.message ||
+            "Payment verification failed. Refresh this page to try again.",
+          "error"
+        );
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    /*
+      Run verification only when Interswitch returns a reference.
+      If the return parameter is different from the documented
+      response, inspect the sandbox return URL and adjust it.
+    */
+    verifyReturnedPayment();
   </script>
 
   <script src="auth-guard.js"></script>
