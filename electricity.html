@@ -25,7 +25,8 @@
       margin: 0;
       min-height: 100vh;
       color: #fff;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
       background: radial-gradient(ellipse at top, #28143d, #0b0911 55%);
     }
 
@@ -270,6 +271,11 @@
       color: white;
       background: linear-gradient(100deg, #7c3aed, #a855f7);
       font-weight: 800;
+      cursor: pointer;
+      opacity: 1;
+    }
+
+    .purchase:disabled {
       opacity: .55;
       cursor: not-allowed;
     }
@@ -299,8 +305,8 @@
     <div class="eyebrow">Bills and utilities</div>
     <h1>Electricity Payment</h1>
     <p class="subtitle">
-      Enter your meter details and amount. Your customer information
-      will appear below after automatic validation.
+      Validate your meter, confirm your customer details,
+      and prepare your electricity order.
     </p>
 
     <section class="card">
@@ -328,11 +334,13 @@
           <label>Meter type</label>
           <div class="types">
             <label class="type-option">
-              <input type="radio" name="meterType" value="prepaid" checked>
+              <input type="radio" name="meterType"
+                value="prepaid" checked>
               Prepaid
             </label>
             <label class="type-option">
-              <input type="radio" name="meterType" value="postpaid">
+              <input type="radio" name="meterType"
+                value="postpaid">
               Postpaid
             </label>
           </div>
@@ -340,32 +348,32 @@
 
         <div class="field">
           <label for="meterNumber">Meter number</label>
-          <input
-            id="meterNumber"
-            type="text"
-            inputmode="numeric"
-            autocomplete="off"
-            minlength="6"
-            maxlength="30"
-            placeholder="Enter meter number"
-            required
-          >
+          <input id="meterNumber" type="text"
+            inputmode="numeric" autocomplete="off"
+            minlength="6" maxlength="30"
+            placeholder="Enter meter number" required>
           <small class="helper">
             Enter the meter number printed on your meter or bill.
           </small>
         </div>
 
         <div class="field">
+          <label for="phone">Contact phone number</label>
+          <input id="phone" type="tel" inputmode="tel"
+            autocomplete="tel" maxlength="11"
+            placeholder="08012345678"
+            pattern="0[0-9]{10}" required>
+          <small class="helper">
+            Enter a Nigerian phone number starting with 0.
+          </small>
+        </div>
+
+        <div class="field">
           <label for="amount">Amount (₦)</label>
-          <input
-            id="amount"
-            type="number"
-            inputmode="decimal"
-            min="500"
-            step="1"
-            placeholder="e.g. 5000"
-            required
-          >
+          <input id="amount" type="number"
+            inputmode="numeric" min="500"
+            max="1000000" step="1"
+            placeholder="e.g. 5000" required>
           <small class="helper" id="amountHint">
             Minimum purchase: ₦500.
           </small>
@@ -378,8 +386,7 @@
           </div>
 
           <p class="status-message" id="statusMessage">
-            Select your provider, enter your meter number and amount.
-            TeleHub will automatically check the details.
+            Select a provider and enter your meter number and amount.
           </p>
 
           <div class="detail-row">
@@ -402,6 +409,11 @@
             <strong id="detailType">Prepaid</strong>
           </div>
 
+          <div class="detail-row">
+            <span>Contact phone</span>
+            <strong id="detailPhone">—</strong>
+          </div>
+
           <div class="amount-row">
             <div class="detail-row">
               <span>Amount to pay</span>
@@ -413,22 +425,24 @@
           </div>
         </section>
 
-        <div class="notice">
-          <strong>Purchasing is not enabled yet.</strong>
-          Meter validation does not make a payment. Electricity vending
-          remains unavailable until a secure payment flow is integrated
-          and verified.
+        <div class="notice" id="checkoutNotice">
+          <strong>Checkout is protected.</strong>
+          Meter validation does not make a payment.
+          Live vending will only work after the secure payment,
+          wallet and provider configuration has been verified.
         </div>
 
-        <button type="button" class="purchase" disabled>
-          Electricity purchase unavailable
+        <button type="button" id="purchaseButton"
+          class="purchase" disabled>
+          Pay with TeleHub Wallet
         </button>
       </form>
     </section>
 
     <p class="footnote">
-      Always confirm the registered customer name before making a payment.
-      Customer information is shown only when returned by the validation service.
+      Confirm the registered customer and meter details before
+      proceeding. Never submit another order while an earlier
+      order is still processing.
     </p>
   </main>
 
@@ -444,10 +458,8 @@
       "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
 
     const FUNCTION_NAME = "naijagateway-electricity";
-
-    // NaijaGateway documentation states a minimum of ₦500.
-    // If the provider supplies a higher minimum, use the higher value.
-    const DOCUMENTED_MINIMUM = 500;
+    const MINIMUM_AMOUNT = 500;
+    const MAXIMUM_AMOUNT = 1000000;
 
     const providerNames = {
       "ikeja-electric": "Ikeja Electric",
@@ -466,15 +478,19 @@
 
     const provider = $("provider");
     const meterInput = $("meterNumber");
+    const phoneInput = $("phone");
     const amountInput = $("amount");
-    const statusPill = $("statusPill");
+    const button = $("purchaseButton");
 
     let db = null;
     let timer = null;
     let requestId = 0;
-    let lastSignature = "";
     let verifiedCustomer = false;
-    let minimumAmount = DOCUMENTED_MINIMUM;
+    let lastSignature = "";
+    let minimumAmount = MINIMUM_AMOUNT;
+    let checkoutInProgress = false;
+    let checkoutUncertain = false;
+    let currentIdempotencyKey = null;
 
     function getMeterType() {
       return document.querySelector(
@@ -492,26 +508,43 @@
 
     function naira(value) {
       return "₦" + Number(value || 0).toLocaleString("en-NG", {
-        maximumFractionDigits: 2
+        maximumFractionDigits: 0
       });
     }
 
     function setStatus(state, title, message) {
-      statusPill.className =
+      $("statusPill").className =
         "status-pill" + (state ? " " + state : "");
-      statusPill.textContent = title;
+      $("statusPill").textContent = title;
       $("statusMessage").textContent = message;
+    }
+
+    function validPhone() {
+      return /^0[0-9]{10}$/.test(
+        phoneInput.value.replace(/\s/g, "")
+      );
+    }
+
+    function validAmount() {
+      const raw = amountInput.value.trim();
+      const amount = Number(raw);
+
+      return raw !== "" &&
+        Number.isSafeInteger(amount) &&
+        amount >= minimumAmount &&
+        amount <= MAXIMUM_AMOUNT;
     }
 
     function clearValidation() {
       verifiedCustomer = false;
-      minimumAmount = DOCUMENTED_MINIMUM;
       lastSignature = "";
+      minimumAmount = MINIMUM_AMOUNT;
 
       $("detailName").textContent = "Not validated";
       $("minimumText").textContent =
-        "Minimum purchase: " + naira(DOCUMENTED_MINIMUM) + ".";
+        "Minimum purchase: " + naira(MINIMUM_AMOUNT) + ".";
 
+      button.disabled = true;
       amountInput.setCustomValidity("");
     }
 
@@ -525,6 +558,9 @@
       $("detailType").textContent =
         getMeterType() === "prepaid" ? "Prepaid" : "Postpaid";
 
+      $("detailPhone").textContent =
+        phoneInput.value.trim() || "—";
+
       const raw = amountInput.value.trim();
       const amount = Number(raw);
 
@@ -537,79 +573,50 @@
 
       if (raw === "") {
         $("amountHint").textContent =
-          "Enter an amount of at least " +
-          naira(DOCUMENTED_MINIMUM) + ".";
-      } else if (!Number.isFinite(amount) || amount <= 0) {
+          "Enter at least " + naira(minimumAmount) + ".";
+      } else if (!Number.isSafeInteger(amount) ||
+                 amount < minimumAmount ||
+                 amount > MAXIMUM_AMOUNT) {
         $("amountHint").textContent =
-          "Enter a valid amount greater than zero.";
-      } else if (amount < minimumAmount) {
+          "Enter a whole amount between " +
+          naira(minimumAmount) + " and " +
+          naira(MAXIMUM_AMOUNT) + ".";
         amountInput.setCustomValidity(
-          "Amount is below the provider minimum."
+          "Enter a valid amount within the permitted range."
         );
-
-        $("amountHint").textContent =
-          "Minimum amount: " + naira(minimumAmount) + ".";
       } else {
         $("amountHint").textContent =
-          "Minimum amount: " + naira(minimumAmount) + ".";
+          "Minimum purchase: " + naira(minimumAmount) + ".";
       }
+
+      const detailsMatch =
+        verifiedCustomer && getSignature() === lastSignature;
+
+      button.disabled =
+        !detailsMatch || !validPhone() || !validAmount() ||
+        checkoutInProgress || checkoutUncertain;
     }
 
     function localCheck() {
-      const meter = meterInput.value.trim();
-      const amount = Number(amountInput.value);
-
       if (!provider.value) {
         setStatus("", "Waiting", "Select your electricity provider.");
         return false;
       }
 
-      if (!/^[0-9]{6,30}$/.test(meter)) {
-        setStatus(
-          "",
-          "Waiting",
-          "Enter a meter number containing 6 to 30 digits."
-        );
+      if (!/^[0-9]{6,30}$/.test(meterInput.value.trim())) {
+        setStatus("", "Waiting",
+          "Enter a meter number containing 6 to 30 digits.");
         return false;
       }
 
-      if (
-        amountInput.value.trim() === "" ||
-        !Number.isFinite(amount) ||
-        amount < DOCUMENTED_MINIMUM
-      ) {
-        setStatus(
-          "bad",
-          "Amount too low",
-          "Enter at least " + naira(DOCUMENTED_MINIMUM) + "."
-        );
-        return false;
-      }
-
-      if (amount < minimumAmount) {
-        setStatus(
-          "bad",
-          "Amount too low",
-          "Enter at least " + naira(minimumAmount) + "."
-        );
+      if (!validAmount()) {
+        setStatus("bad", "Check amount",
+          "Enter a whole amount from " + naira(minimumAmount) +
+          " to " + naira(MAXIMUM_AMOUNT) + ".");
         return false;
       }
 
       return true;
-    }
-
-    function parseMinimum(value) {
-      if (value === null || value === undefined || value === "") {
-        return DOCUMENTED_MINIMUM;
-      }
-
-      const number = Number(value);
-
-      if (!Number.isFinite(number) || number < 0) {
-        return DOCUMENTED_MINIMUM;
-      }
-
-      return Math.max(DOCUMENTED_MINIMUM, number);
     }
 
     async function validateMeter() {
@@ -618,29 +625,23 @@
       if (!localCheck()) return;
 
       if (!db) {
-        setStatus(
-          "bad",
-          "Unavailable",
-          "Supabase did not load. Check your connection and refresh."
-        );
+        setStatus("bad", "Unavailable",
+          "Supabase did not load. Refresh the page and try again.");
         return;
       }
 
-      const currentSignature = getSignature();
+      const signature = getSignature();
 
-      if (verifiedCustomer && currentSignature === lastSignature) {
+      if (verifiedCustomer && signature === lastSignature) {
         updateDetails();
         return;
       }
 
-      const currentRequest = ++requestId;
+      const thisRequest = ++requestId;
       clearValidation();
 
-      setStatus(
-        "loading",
-        "Checking",
-        "Contacting the electricity validation service..."
-      );
+      setStatus("loading", "Checking",
+        "Contacting the electricity validation service...");
 
       try {
         const { data, error } = await db.functions.invoke(
@@ -655,20 +656,19 @@
           }
         );
 
-        if (currentRequest !== requestId) return;
+        if (thisRequest !== requestId) return;
 
         if (error) {
           throw new Error(
-            (data && (data.message || data.error)) ||
-            error.message ||
-            "The validation request failed."
+            (data && (data.error || data.message)) ||
+            error.message || "Validation request failed."
           );
         }
 
         if (!data || data.success !== true || !data.customer) {
           throw new Error(
-            (data && (data.message || data.error)) ||
-            "The provider could not verify this meter. Check the details."
+            (data && (data.error || data.message)) ||
+            "The provider could not verify this meter."
           );
         }
 
@@ -683,45 +683,39 @@
           );
         }
 
-        // Enforce ₦500 even if the provider returns 0 or no minimum.
-        // Respect any higher minimum returned by the provider.
-        minimumAmount = parseMinimum(customer.min_purchase_amount);
+        const providerMinimum =
+          Number(customer.min_purchase_amount);
+
+        minimumAmount = Number.isFinite(providerMinimum) &&
+          providerMinimum > MINIMUM_AMOUNT
+            ? providerMinimum
+            : MINIMUM_AMOUNT;
 
         $("detailName").textContent = name;
         $("minimumText").textContent =
           "Minimum purchase: " + naira(minimumAmount) + ".";
 
         verifiedCustomer = true;
-        lastSignature = currentSignature;
+        lastSignature = signature;
 
         updateDetails();
 
-        if (Number(amountInput.value) < minimumAmount) {
-          setStatus(
-            "bad",
-            "Amount too low",
-            "Meter details returned. Enter at least " +
-            naira(minimumAmount) + "."
-          );
+        if (!validAmount()) {
+          setStatus("bad", "Check amount",
+            "Meter verified. Enter an amount of at least " +
+            naira(minimumAmount) + ".");
         } else {
-          setStatus(
-            "good",
-            "Verified",
-            "Customer details received. Review them carefully."
-          );
+          setStatus("good", "Verified",
+            "Meter verified. Confirm the customer details before proceeding.");
         }
       } catch (error) {
-        if (currentRequest !== requestId) return;
+        if (thisRequest !== requestId) return;
 
         clearValidation();
-
-        setStatus(
-          "bad",
-          "Not verified",
+        setStatus("bad", "Not verified",
           error && error.message
             ? error.message
-            : "Validation failed. Check your details and try again."
-        );
+            : "Validation failed. Check the meter details.");
       }
     }
 
@@ -731,41 +725,21 @@
       clearValidation();
       updateDetails();
 
-      if (!provider.value) {
-        setStatus("", "Waiting", "Select your electricity provider.");
+      if (!provider.value ||
+          !/^[0-9]{6,30}$/.test(meterInput.value.trim())) {
+        setStatus("", "Waiting",
+          "Select your provider and enter your meter number.");
         return;
       }
 
-      if (!/^[0-9]{6,30}$/.test(meterInput.value.trim())) {
-        setStatus(
-          "",
-          "Waiting",
-          "Enter your meter number and amount to validate."
-        );
+      if (!validAmount()) {
+        setStatus("bad", "Check amount",
+          "Enter a valid amount before validating your meter.");
         return;
       }
 
-      const amount = Number(amountInput.value);
-
-      if (
-        amountInput.value.trim() === "" ||
-        !Number.isFinite(amount) ||
-        amount < DOCUMENTED_MINIMUM
-      ) {
-        setStatus(
-          "bad",
-          "Amount too low",
-          "Enter at least " + naira(DOCUMENTED_MINIMUM) +
-          " before validation."
-        );
-        return;
-      }
-
-      setStatus(
-        "loading",
-        "Preparing",
-        "Your details are ready. Validation will start automatically."
-      );
+      setStatus("loading", "Preparing",
+        "Checking your details automatically...");
 
       timer = setTimeout(validateMeter, 700);
     }
@@ -773,40 +747,167 @@
     provider.addEventListener("change", scheduleValidation);
     meterInput.addEventListener("input", scheduleValidation);
 
-    document.querySelectorAll('input[name="meterType"]').forEach(input => {
-      input.addEventListener("change", scheduleValidation);
-    });
+    document.querySelectorAll('input[name="meterType"]')
+      .forEach(input => {
+        input.addEventListener("change", scheduleValidation);
+      });
 
     amountInput.addEventListener("input", () => {
       updateDetails();
 
       if (verifiedCustomer && getSignature() === lastSignature) {
-        const amount = Number(amountInput.value);
-
-        if (
-          amountInput.value.trim() === "" ||
-          !Number.isFinite(amount) ||
-          amount < minimumAmount
-        ) {
-          setStatus(
-            "bad",
-            "Amount too low",
-            "Enter at least " + naira(minimumAmount) + "."
-          );
+        if (validAmount()) {
+          setStatus("good", "Verified",
+            "Meter verified. Review the amount and customer details.");
         } else {
-          setStatus(
-            "good",
-            "Verified",
-            "Meter verified. Review the amount and customer details."
-          );
+          setStatus("bad", "Check amount",
+            "Enter a valid amount within the permitted range.");
         }
       } else {
         scheduleValidation();
       }
     });
 
+    phoneInput.addEventListener("input", updateDetails);
+
     $("electricityForm").addEventListener("submit", event => {
       event.preventDefault();
+    });
+
+    button.addEventListener("click", async () => {
+      if (checkoutInProgress || checkoutUncertain) return;
+
+      if (!db) {
+        setStatus("bad", "Unavailable",
+          "Supabase did not load. Refresh and try again.");
+        return;
+      }
+
+      if (!verifiedCustomer || getSignature() !== lastSignature) {
+        setStatus("bad", "Verify first",
+          "Validate the meter again before checkout.");
+        return;
+      }
+
+      if (!validPhone()) {
+        setStatus("bad", "Check phone",
+          "Enter a valid 11-digit Nigerian phone number.");
+        phoneInput.focus();
+        return;
+      }
+
+      if (!validAmount()) {
+        setStatus("bad", "Check amount",
+          "Enter a valid amount before checkout.");
+        amountInput.focus();
+        return;
+      }
+
+      const { data: sessionData, error: sessionError } =
+        await db.auth.getSession();
+
+      if (sessionError || !sessionData || !sessionData.session) {
+        setStatus("bad", "Sign in required",
+          "Your session is missing or expired. Sign in again.");
+        return;
+      }
+
+      checkoutInProgress = true;
+      currentIdempotencyKey =
+        currentIdempotencyKey ||
+        ("elec-" + crypto.randomUUID());
+
+      button.disabled = true;
+      button.textContent = "Submitting order...";
+      setStatus("loading", "Submitting",
+        "Sending your order request securely. Do not refresh or submit again.");
+
+      let responseReceived = false;
+
+      try {
+        const { data, error } = await db.functions.invoke(
+          FUNCTION_NAME,
+          {
+            body: {
+              action: "pay",
+              service_id: provider.value,
+              billersCode: meterInput.value.trim(),
+              type: getMeterType(),
+              phone: phoneInput.value.trim(),
+              amount: Number(amountInput.value),
+              idempotency_key: currentIdempotencyKey
+            }
+          }
+        );
+
+        responseReceived = true;
+
+        if (error) {
+          throw new Error(
+            (data && (data.error || data.message)) ||
+            error.message || "The checkout request failed."
+          );
+        }
+
+        if (!data || data.success !== true) {
+          const message = data && (data.error || data.message)
+            ? (data.error || data.message)
+            : "The order was not completed.";
+
+          if (data && data.status === "processing") {
+            checkoutUncertain = true;
+            button.textContent = "Order processing";
+            setStatus("loading", "Processing",
+              message + " Check your order history before retrying.");
+          } else if (data && data.code === "LIVE_ELECTRICITY_DISABLED") {
+            currentIdempotencyKey = null;
+            setStatus("bad", "Not enabled",
+              "Live electricity purchases are still disabled on the server. No purchase was completed.");
+          } else {
+            currentIdempotencyKey = null;
+            setStatus("bad", "Not completed", message);
+          }
+
+          return;
+        }
+
+        currentIdempotencyKey = null;
+        button.textContent = "Order submitted";
+
+        let successMessage =
+          "The server reported a successful order. Order ID: " +
+          (data.order_id || "Not supplied") + ".";
+
+        if (data.token) {
+          successMessage += " Electricity token: " + data.token;
+        }
+
+        setStatus("good", "Successful", successMessage);
+      } catch (error) {
+        /*
+          If the response is uncertain, retain the same idempotency
+          key and prevent another submission from this page.
+          Check the order history before trying again.
+        */
+        checkoutUncertain = true;
+        button.textContent = "Check order status";
+
+        setStatus("bad", "Check order status",
+          "We could not confirm the result. Do not submit another order yet. Check your order history or contact support. " +
+          (error && error.message ? error.message : ""));
+      } finally {
+        checkoutInProgress = false;
+
+        if (!checkoutUncertain &&
+            button.textContent !== "Order submitted") {
+          button.textContent = "Pay with TeleHub Wallet";
+          updateDetails();
+        }
+
+        if (!responseReceived && checkoutUncertain) {
+          button.disabled = true;
+        }
+      }
     });
 
     updateDetails();
@@ -817,11 +918,8 @@
         SUPABASE_PUBLISHABLE_KEY
       );
     } else {
-      setStatus(
-        "bad",
-        "Unavailable",
-        "Could not load Supabase. Refresh the page and try again."
-      );
+      setStatus("bad", "Unavailable",
+        "Could not load Supabase. Check your internet connection and refresh.");
     }
   </script>
 
