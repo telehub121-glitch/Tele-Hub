@@ -3,241 +3,77 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10091c">
-  <title>TeleHub Admin Dashboard</title>
+  <title>Tele-Hub Admin Dashboard</title>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     :root {
-      --bg: #0b0712;
-      --panel: #171021;
-      --purple: #a855f7;
-      --silver: #e4e0eb;
-      --muted: #a69bb5;
-      --border: #49305f;
+      --bg:#0b0712;--panel:#171021;--purple:#a855f7;
+      --silver:#e4e0eb;--muted:#a69bb5;--border:#49305f;
     }
-
-    * { box-sizing: border-box; }
-
-    html {
-      min-height: 100%;
-      background: var(--bg);
-    }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--silver);
-      font-family: Arial, sans-serif;
-    }
-
-    main {
-      max-width: 1100px;
-      margin: auto;
-      padding: 20px 14px 45px;
-    }
-
-    header, .toolbar, .filters {
-      display: flex;
-      gap: 10px;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    header { margin-bottom: 30px; }
-
-    .brand {
-      font-size: 24px;
-      font-weight: 900;
-      color: white;
-    }
-
-    .brand span { color: #d8b4fe; }
-
-    h1 { font-size: 28px; color: white; margin-bottom: 8px; }
-    h2 { font-size: 20px; color: white; }
-    p { color: var(--muted); line-height: 1.6; font-size: 14px; }
-
-    button, input, select { font: inherit; }
-
-    button {
-      padding: 11px 14px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #251733;
-      color: white;
-      cursor: pointer;
-    }
-
-    button.primary {
-      background: var(--purple);
-      border-color: var(--purple);
-    }
-
-    button:disabled { opacity: .5; cursor: not-allowed; }
-
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin: 20px 0;
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-      margin: 20px 0;
-    }
-
-    .stat {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 16px;
-      overflow-wrap: anywhere;
-    }
-
-    .stat small { color: var(--muted); }
-
-    .stat strong {
-      display: block;
-      font-size: 25px;
-      margin-top: 12px;
-      color: white;
-    }
-
-    input, select {
-      background: #100b18;
-      color: white;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      min-width: 0;
-    }
-
-    .filters { margin: 16px 0; }
-    .filters input { flex: 1; }
-
-    .tablewrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
-
-    table {
-      border-collapse: collapse;
-      width: 100%;
-      min-width: 720px;
-      text-align: left;
-    }
-
-    th, td {
-      padding: 13px;
-      border-bottom: 1px solid #33223f;
-      font-size: 13px;
-      vertical-align: middle;
-    }
-
-    th { background: #251733; color: #d8b4fe; }
-
-    .id {
-      font-size: 11px;
-      overflow-wrap: anywhere;
-      max-width: 170px;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 6px 9px;
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      font-size: 10px;
-      text-transform: uppercase;
-    }
-
-    .pending { color: #fde68a; }
-    .processing { color: #d8b4fe; }
-    .successful, .verified { color: #86efac; }
-    .failed, .cancelled, .rejected { color: #fca5a5; }
-    .refunded { color: #bfdbfe; }
-
-    .notice {
-      padding: 13px;
-      border-radius: 10px;
-      background: #251733;
-      color: #e9d5ff;
-      overflow-wrap: anywhere;
-    }
-
-    .notice.error { background: #391722; color: #fecdd3; }
-    .notice[hidden] { display: none; }
-    .empty { text-align: center; padding: 25px; color: var(--muted); }
-    .smalltext { font-size: 12px; overflow-wrap: anywhere; }
-
-    dialog {
-      width: min(600px, 94%);
-      max-height: 85vh;
-      overflow: auto;
-      background: #171021;
-      color: var(--silver);
-      border: 1px solid #8b5bb2;
-      border-radius: 16px;
-      padding: 20px;
-    }
-
-    dialog::backdrop { background: #000b; }
-    .detail { border-bottom: 1px solid #392648; padding: 12px 0; }
-
-    .detail b {
-      display: block;
-      color: #d8b4fe;
-      font-size: 12px;
-      margin-bottom: 7px;
-    }
-
-    .detail pre {
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      font: 13px/1.6 Arial, sans-serif;
-      margin: 0;
-    }
-
-    footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 12px;
-      margin-top: 25px;
-    }
-
-    @media (max-width: 600px) {
-      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      h1 { font-size: 25px; }
-      .panel { padding: 12px; }
-      .filters { align-items: stretch; }
-      .filters input, .filters select { width: 100%; }
-    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--silver);font-family:Arial,sans-serif}
+    main{max-width:1150px;margin:auto;padding:20px 14px 45px}
+    header,.toolbar,.filters{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+    header{margin-bottom:24px}
+    .brand{font-size:24px;font-weight:900;color:white}
+    .brand span{color:#d8b4fe}
+    h1,h2{color:white}
+    h1{font-size:27px}
+    p{color:var(--muted);font-size:14px;line-height:1.6}
+    button,input,select{font:inherit}
+    button{padding:11px 13px;border:1px solid var(--border);border-radius:9px;background:#251733;color:white;cursor:pointer}
+    button.primary{background:var(--purple);border-color:var(--purple)}
+    button.reject{background:#471d2a;border-color:#a33a55}
+    button:disabled{opacity:.5;cursor:not-allowed}
+    input,select{width:100%;min-width:0;background:#100b18;color:white;border:1px solid var(--border);border-radius:9px;padding:12px}
+    .panel,.stat{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;margin:18px 0}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    .stat small{color:var(--muted)}
+    .stat strong{display:block;color:white;font-size:23px;margin-top:10px;overflow-wrap:anywhere}
+    .filters{margin:14px 0}
+    .filters input{flex:1}
+    .tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+    table{border-collapse:collapse;width:100%;min-width:760px;text-align:left}
+    th,td{padding:12px;border-bottom:1px solid #33223f;font-size:13px;vertical-align:middle}
+    th{background:#251733;color:#d8b4fe}
+    td button{margin:3px}
+    .badge{display:inline-block;padding:5px 8px;border:1px solid var(--border);border-radius:20px;font-size:10px;text-transform:uppercase}
+    .pending{color:#fde68a}.processing{color:#d8b4fe}
+    .successful,.verified{color:#86efac}.failed,.cancelled,.rejected{color:#fca5a5}
+    .notice{padding:12px;border-radius:9px;background:#251733;color:#e9d5ff;overflow-wrap:anywhere}
+    .notice.error{background:#391722;color:#fecdd3}
+    .notice[hidden]{display:none}
+    .empty{text-align:center;padding:22px;color:var(--muted)}
+    .id{max-width:180px;overflow-wrap:anywhere}
+    .smalltext{font-size:12px;overflow-wrap:anywhere}
+    dialog{width:min(600px,94%);max-height:85vh;overflow:auto;background:var(--panel);color:var(--silver);border:1px solid #8b5bb2;border-radius:15px;padding:20px}
+    dialog::backdrop{background:#000b}
+    .detail{border-bottom:1px solid #392648;padding:12px 0}
+    .detail b{display:block;color:#d8b4fe;font-size:12px;margin-bottom:7px}
+    .detail pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 Arial,sans-serif;margin:0}
+    footer{text-align:center;color:var(--muted);font-size:12px;margin-top:25px}
+    @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:24px}.panel{padding:12px}.filters{align-items:stretch}.filters input,.filters select{width:100%}}
   </style>
 </head>
 
 <body>
 <main>
   <header>
-    <div class="brand">Tele<span>Hub</span> Admin</div>
+    <div class="brand">Tele<span>-Hub</span> Admin</div>
     <div class="toolbar">
       <button id="refresh" type="button">Refresh All</button>
       <button id="logout" type="button">Log out</button>
     </div>
   </header>
 
-  <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
 
   <h1>Admin Dashboard</h1>
-  <p>Review recorded customer orders and submitted payment records. Payment verification, wallet crediting and service fulfilment require properly secured backend workflows.</p>
+  <p>Manage customer orders and review manual wallet funding. Verify transfers against actual bank records before crediting a wallet.</p>
 
   <section class="stats">
     <div class="stat"><small>Orders loaded</small><strong id="total">—</strong></div>
@@ -248,10 +84,11 @@
 
   <section class="panel">
     <h2>Customer Orders</h2>
+    <p>Includes orders for Data, Airtime, Electricity and Cable when saved to the orders table.</p>
     <div class="filters">
       <input id="orderSearch" type="search" placeholder="Search order ID or service">
       <select id="orderFilter">
-        <option value="all">All order statuses</option>
+        <option value="all">All statuses</option>
         <option value="pending">Pending</option>
         <option value="processing">Processing</option>
         <option value="successful">Successful</option>
@@ -260,84 +97,49 @@
         <option value="refunded">Refunded</option>
       </select>
     </div>
-
-    <p id="orderSummary">Checking administrator access…</p>
-
+    <p id="orderSummary">Loading orders…</p>
     <div class="tablewrap">
       <table>
-        <thead>
-          <tr>
-            <th>Order</th>
-            <th>Service</th>
-            <th>Amount</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="orders">
-          <tr><td colspan="5" class="empty">Checking access…</td></tr>
-        </tbody>
+        <thead><tr><th>Order</th><th>Service</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="orders"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
       </table>
     </div>
-    <p>Up to 200 recent orders are loaded per refresh. An order amount does not prove that payment was received.</p>
   </section>
 
   <section class="panel">
-    <h2>Payment Review</h2>
-    <p>View submitted payment records. Confirm transfers independently using your actual bank or payment-provider records.</p>
-
+    <h2>Manual Funding Review</h2>
+    <p>Verify a transfer in the actual bank records before selecting Verify &amp; Credit. The database review function handles the wallet credit.</p>
     <div class="filters">
-      <input id="paymentSearch" type="search" placeholder="Search payment reference or submission ID">
+      <input id="paymentSearch" type="search" placeholder="Search transaction reference or submission ID">
       <select id="paymentFilter">
-        <option value="all">All payment statuses</option>
+        <option value="all">All statuses</option>
         <option value="pending">Pending</option>
         <option value="verified">Verified</option>
         <option value="rejected">Rejected</option>
       </select>
     </div>
-
-    <p id="paymentSummary">Waiting for access verification…</p>
-
+    <p id="paymentSummary">Loading funding requests…</p>
     <div class="tablewrap">
       <table>
-        <thead>
-          <tr>
-            <th>Submission</th>
-            <th>Amount</th>
-            <th>Reference</th>
-            <th>Status</th>
-            <th>Date</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="payments">
-          <tr><td colspan="6" class="empty">Checking access…</td></tr>
-        </tbody>
+        <thead><tr><th>Submission</th><th>Amount</th><th>Reference</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+        <tbody id="payments"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
       </table>
     </div>
-
-    <p class="smalltext">This page is read-only. It does not approve payments, reject claims, credit wallets or activate orders.</p>
   </section>
 
   <dialog id="details">
     <h2>Order Details</h2>
-    <p>These are records saved by the website, not independent proof of payment or fulfilment.</p>
     <div id="detailContent"></div>
-    <div class="toolbar" style="margin-top:20px">
-      <button id="closeDetails" class="primary" type="button">Close details</button>
-    </div>
+    <div class="toolbar"><button id="closeDetails" class="primary" type="button">Close</button></div>
   </dialog>
 
   <dialog id="paymentDetails">
-    <h2>Payment Submission Details</h2>
-    <p>Verify any transfer using your actual bank or payment-provider records.</p>
+    <h2>Funding Request Details</h2>
     <div id="paymentDetailContent"></div>
-    <div class="toolbar" style="margin-top:20px">
-      <button id="closePaymentDetails" class="primary" type="button">Close details</button>
-    </div>
+    <div class="toolbar"><button id="closePaymentDetails" class="primary" type="button">Close</button></div>
   </dialog>
 
-  <footer>TeleHub · Restricted administrator area</footer>
+  <footer>Tele-Hub · Administrator area</footer>
 </main>
 
 <script>
@@ -346,14 +148,13 @@
 const SUPABASE_URL = "https://klgsiayrnvsdssyzghaw.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
 const $ = id => document.getElementById(id);
 
 let ordersData = [];
 let paymentsData = [];
-let loading = false;
-let verifiedUserId = null;
 let adminAllowed = false;
+let verifiedUserId = null;
+let loading = false;
 
 function message(text, error = false) {
   $("notice").textContent = text;
@@ -362,29 +163,21 @@ function message(text, error = false) {
 }
 
 function statusOf(value) {
-  const status = String(value || "unknown").toLowerCase();
-  const known = [
-    "pending", "processing", "successful",
-    "failed", "cancelled", "refunded",
-    "verified", "rejected"
-  ];
-  return known.includes(status) ? status : "unknown";
+  return String(value || "unknown").toLowerCase();
 }
 
 function money(value) {
-  const amount = Number(value);
-  if (!Number.isFinite(amount)) return "—";
+  const n = Number(value);
+  if (!Number.isFinite(n)) return "—";
   return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-    maximumFractionDigits: 2
-  }).format(amount);
+    style: "currency", currency: "NGN", maximumFractionDigits: 2
+  }).format(n);
 }
 
 function dateText(value) {
   if (!value) return "—";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("en-NG");
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleString("en-NG");
 }
 
 function cell(value) {
@@ -396,60 +189,50 @@ function cell(value) {
 function emptyRow(tableId, colspan, text) {
   const tbody = $(tableId);
   tbody.replaceChildren();
-
   const tr = document.createElement("tr");
   const td = cell(text);
   td.colSpan = colspan;
   td.className = "empty";
-
   tr.appendChild(td);
   tbody.appendChild(tr);
 }
 
-function clearAdminData() {
+function clearData() {
   adminAllowed = false;
   ordersData = [];
   paymentsData = [];
-
-  $("total").textContent = "—";
-  $("pending").textContent = "—";
-  $("processing").textContent = "—";
-  $("successful").textContent = "—";
-
-  emptyRow("orders", 5, "Administrator access is required.");
-  emptyRow("payments", 6, "Administrator access is required.");
-
+  ["total", "pending", "processing", "successful"].forEach(id => {
+    $(id).textContent = "—";
+  });
+  emptyRow("orders", 5, "Administrator access required.");
+  emptyRow("payments", 6, "Administrator access required.");
   $("orderSummary").textContent = "Access restricted.";
   $("paymentSummary").textContent = "Access restricted.";
 }
 
 async function checkAdmin() {
   const { data, error } = await db.auth.getSession();
-
   if (error) throw error;
 
   if (!data.session) {
-    clearAdminData();
-    message("Please sign in to continue. Redirecting to login…");
+    clearData();
+    message("Please log in first. Redirecting to login…");
     window.location.replace("login.html?next=admin.html");
     return false;
   }
 
   verifiedUserId = data.session.user.id;
 
-  // This database function must verify the current authenticated user
-  // against your trusted administrator records.
-  const { data: isAdmin, error: adminError } = await db.rpc("is_active_admin");
+  const { data: isAdmin, error: adminError } =
+    await db.rpc("is_active_admin");
 
   if (adminError) {
-    clearAdminData();
-    throw new Error(
-      "Administrator verification failed. The is_active_admin Supabase function must exist and be configured correctly."
-    );
+    clearData();
+    throw new Error("Could not verify administrator access. Check the is_active_admin database function.");
   }
 
   if (isAdmin !== true) {
-    clearAdminData();
+    clearData();
     message("Access denied. This account is not an active administrator.", true);
     return false;
   }
@@ -460,16 +243,13 @@ async function checkAdmin() {
 
 async function confirmSameSession() {
   const { data, error } = await db.auth.getSession();
-
   if (error) throw error;
 
-  if (
-    !data.session ||
-    data.session.user.id !== verifiedUserId ||
-    !adminAllowed
-  ) {
-    clearAdminData();
-    message("Your session changed or administrator access is no longer valid. Sign in again.", true);
+  if (!data.session ||
+      data.session.user.id !== verifiedUserId ||
+      !adminAllowed) {
+    clearData();
+    message("Your session changed or admin access is no longer valid. Log in again.", true);
     return false;
   }
 
@@ -478,14 +258,12 @@ async function confirmSameSession() {
 
 async function loadAll() {
   if (loading) return;
-
   loading = true;
   $("refresh").disabled = true;
   $("refresh").textContent = "Loading…";
 
   try {
-    const allowed = await checkAdmin();
-    if (!allowed) return;
+    if (!await checkAdmin()) return;
 
     const [ordersResult, paymentsResult] = await Promise.all([
       db.from("orders")
@@ -500,30 +278,27 @@ async function loadAll() {
     ]);
 
     if (ordersResult.error) {
-      console.error("Orders query failed:", ordersResult.error.message);
+      console.error(ordersResult.error);
       throw new Error("Could not load orders. Check the orders table columns and permissions.");
     }
 
     if (paymentsResult.error) {
-      console.error("Payments query failed:", paymentsResult.error.message);
-      throw new Error("Could not load payment submissions. Check the payment_submissions table and permissions.");
+      console.error(paymentsResult.error);
+      throw new Error("Could not load funding requests. Check payment_submissions permissions.");
     }
 
     if (!await confirmSameSession()) return;
 
     ordersData = ordersResult.data || [];
     paymentsData = paymentsResult.data || [];
-
     renderOrders();
     renderPayments();
 
-    message(
-      "Dashboard refreshed: " + ordersData.length +
-      " orders and " + paymentsData.length + " payment submissions loaded."
-    );
+    message("Loaded " + ordersData.length + " orders and " +
+      paymentsData.length + " funding requests.");
   } catch (error) {
-    console.error("Admin dashboard error:", error);
-    message(error.message || "Could not load the admin dashboard.", true);
+    console.error(error);
+    message(error.message || "Dashboard could not be loaded.", true);
   } finally {
     loading = false;
     $("refresh").disabled = false;
@@ -532,10 +307,7 @@ async function loadAll() {
 }
 
 function renderOrders() {
-  if (!adminAllowed) {
-    emptyRow("orders", 5, "Administrator access is required.");
-    return;
-  }
+  if (!adminAllowed) return;
 
   $("total").textContent = ordersData.length;
   $("pending").textContent =
@@ -547,19 +319,15 @@ function renderOrders() {
 
   const term = $("orderSearch").value.trim().toLowerCase();
   const chosen = $("orderFilter").value;
-
-  const filtered = ordersData.filter(order => {
-    const searchText = [
-      order.id, order.service_type, order.service_name
-    ].filter(Boolean).join(" ").toLowerCase();
-
-    return searchText.includes(term) &&
-      (chosen === "all" || statusOf(order.status) === chosen);
+  const filtered = ordersData.filter(o => {
+    const text = [o.id, o.service_type, o.service_name]
+      .filter(Boolean).join(" ").toLowerCase();
+    return text.includes(term) &&
+      (chosen === "all" || statusOf(o.status) === chosen);
   });
 
-  $("orderSummary").textContent =
-    filtered.length + " shown · " + ordersData.length + " loaded";
-
+  $("orderSummary").textContent = filtered.length + " shown · " +
+    ordersData.length + " loaded";
   $("orders").replaceChildren();
 
   if (!filtered.length) {
@@ -569,190 +337,203 @@ function renderOrders() {
 
   for (const order of filtered) {
     const tr = document.createElement("tr");
-
     const id = cell(order.id);
     id.className = "id";
-
-    const service = cell(
-      (order.service_name || "Unnamed service") +
-      " · " + (order.service_type || "Unspecified")
-    );
-
+    const service = cell((order.service_name || "Unnamed service") +
+      " · " + (order.service_type || "Unspecified"));
     const amount = cell(money(order.amount));
-
     const statusCell = document.createElement("td");
     const badge = document.createElement("span");
-    const status = statusOf(order.status);
-
-    badge.className = "badge " + status;
-    badge.textContent = status;
+    badge.className = "badge " + statusOf(order.status);
+    badge.textContent = statusOf(order.status);
     statusCell.appendChild(badge);
 
-    const actionCell = document.createElement("td");
+    const action = document.createElement("td");
     const button = document.createElement("button");
-    button.type = "button";
     button.className = "primary";
+    button.type = "button";
     button.textContent = "View Details";
-    button.addEventListener("click", () => {
-      if (adminAllowed) showOrderDetails(order);
-    });
+    button.addEventListener("click", () => showOrderDetails(order));
+    action.appendChild(button);
 
-    actionCell.appendChild(button);
-    tr.append(id, service, amount, statusCell, actionCell);
+    tr.append(id, service, amount, statusCell, action);
     $("orders").appendChild(tr);
   }
 }
 
 function addDetail(container, label, value) {
-  const section = document.createElement("div");
-  section.className = "detail";
-
-  const heading = document.createElement("b");
-  heading.textContent = label;
-
-  const content = document.createElement("pre");
+  const div = document.createElement("div");
+  div.className = "detail";
+  const b = document.createElement("b");
+  b.textContent = label;
+  const pre = document.createElement("pre");
 
   if (value === null || value === undefined || value === "") {
-    content.textContent = "Not supplied";
+    pre.textContent = "Not supplied";
   } else if (typeof value === "object") {
-    content.textContent = JSON.stringify(value, null, 2);
+    pre.textContent = JSON.stringify(value, null, 2);
   } else {
-    content.textContent = String(value);
+    pre.textContent = String(value);
   }
 
-  section.append(heading, content);
-  container.appendChild(section);
+  div.append(b, pre);
+  container.appendChild(div);
 }
 
 function showOrderDetails(order) {
   if (!adminAllowed) return;
+  const c = $("detailContent");
+  c.replaceChildren();
 
-  const container = $("detailContent");
-  container.replaceChildren();
-
-  addDetail(container, "Order ID", order.id);
-  addDetail(container, "Customer account ID", order.user_id);
-  addDetail(container, "Service", order.service_name);
-  addDetail(container, "Service type", order.service_type);
-  addDetail(container, "Amount recorded", money(order.amount));
-  addDetail(container, "Status", statusOf(order.status));
-  addDetail(container, "Customer details", order.customer_details);
-  addDetail(container, "Provider reference", order.provider_reference);
-  addDetail(container, "Created at", dateText(order.created_at));
-  addDetail(container, "Last updated", dateText(order.updated_at));
-
-  const warning = document.createElement("p");
-  warning.className = "notice";
-  warning.textContent =
-    "This order record does not independently verify payment or service fulfilment.";
-  container.appendChild(warning);
+  addDetail(c, "Order ID", order.id);
+  addDetail(c, "Customer user ID", order.user_id);
+  addDetail(c, "Service name", order.service_name);
+  addDetail(c, "Service type", order.service_type);
+  addDetail(c, "Amount", money(order.amount));
+  addDetail(c, "Status", order.status);
+  addDetail(c, "Customer details", order.customer_details);
+  addDetail(c, "Provider reference", order.provider_reference);
+  addDetail(c, "Created", dateText(order.created_at));
+  addDetail(c, "Updated", dateText(order.updated_at));
 
   $("details").showModal();
 }
 
 function renderPayments() {
-  if (!adminAllowed) {
-    emptyRow("payments", 6, "Administrator access is required.");
-    return;
-  }
+  if (!adminAllowed) return;
 
   const term = $("paymentSearch").value.trim().toLowerCase();
   const chosen = $("paymentFilter").value;
-
-  const filtered = paymentsData.filter(payment => {
-    const searchText = [
-      payment.id, payment.payment_reference, payment.user_id
-    ].filter(Boolean).join(" ").toLowerCase();
-
-    return searchText.includes(term) &&
-      (chosen === "all" || statusOf(payment.status) === chosen);
+  const filtered = paymentsData.filter(p => {
+    const text = [p.id, p.payment_reference, p.user_id]
+      .filter(Boolean).join(" ").toLowerCase();
+    return text.includes(term) &&
+      (chosen === "all" || statusOf(p.status) === chosen);
   });
 
-  $("paymentSummary").textContent =
-    filtered.length + " shown · " + paymentsData.length + " loaded";
-
+  $("paymentSummary").textContent = filtered.length + " shown · " +
+    paymentsData.length + " loaded";
   $("payments").replaceChildren();
 
   if (!filtered.length) {
-    emptyRow("payments", 6, "No matching payment submissions.");
+    emptyRow("payments", 6, "No matching funding requests.");
     return;
   }
 
   for (const payment of filtered) {
     const tr = document.createElement("tr");
-
     const id = cell(payment.id);
     id.className = "id";
-
     const amount = cell(money(payment.amount));
     const reference = cell(payment.payment_reference || "—");
 
     const statusCell = document.createElement("td");
     const badge = document.createElement("span");
     const status = statusOf(payment.status);
-
     badge.className = "badge " + status;
     badge.textContent = status;
     statusCell.appendChild(badge);
 
     const date = cell(dateText(payment.created_at));
+    const action = document.createElement("td");
 
-    const actionCell = document.createElement("td");
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "primary";
-    button.textContent = "View Details";
-    button.addEventListener("click", () => {
-      if (adminAllowed) showPaymentDetails(payment);
-    });
+    const detailsButton = document.createElement("button");
+    detailsButton.type = "button";
+    detailsButton.textContent = "View Details";
+    detailsButton.addEventListener("click", () => showPaymentDetails(payment));
+    action.appendChild(detailsButton);
 
-    actionCell.appendChild(button);
-    tr.append(id, amount, reference, statusCell, date, actionCell);
+    if (status === "pending") {
+      const verifyButton = document.createElement("button");
+      verifyButton.type = "button";
+      verifyButton.className = "primary";
+      verifyButton.textContent = "Verify & Credit";
+      verifyButton.addEventListener("click", () =>
+        reviewFunding(payment.id, "verify"));
+      action.appendChild(verifyButton);
+
+      const rejectButton = document.createElement("button");
+      rejectButton.type = "button";
+      rejectButton.className = "reject";
+      rejectButton.textContent = "Reject";
+      rejectButton.addEventListener("click", () =>
+        reviewFunding(payment.id, "reject"));
+      action.appendChild(rejectButton);
+    }
+
+    tr.append(id, amount, reference, statusCell, date, action);
     $("payments").appendChild(tr);
   }
 }
 
 function showPaymentDetails(payment) {
   if (!adminAllowed) return;
+  const c = $("paymentDetailContent");
+  c.replaceChildren();
 
-  const container = $("paymentDetailContent");
-  container.replaceChildren();
-
-  addDetail(container, "Submission ID", payment.id);
-  addDetail(container, "Customer account ID", payment.user_id);
-  addDetail(container, "Amount submitted", money(payment.amount));
-  addDetail(container, "Payment reference", payment.payment_reference);
-  addDetail(container, "Submission status", statusOf(payment.status));
-  addDetail(container, "Submitted at", dateText(payment.created_at));
-  addDetail(container, "Proof file path", payment.proof_path);
-  addDetail(container, "Notes", payment.notes);
+  addDetail(c, "Submission ID", payment.id);
+  addDetail(c, "Customer user ID", payment.user_id);
+  addDetail(c, "Amount submitted", money(payment.amount));
+  addDetail(c, "Bank transaction ID", payment.payment_reference);
+  addDetail(c, "Status", payment.status);
+  addDetail(c, "Submitted at", dateText(payment.created_at));
+  addDetail(c, "Notes", payment.notes);
 
   const warning = document.createElement("p");
   warning.className = "notice";
-  warning.textContent =
-    "A proof file or screenshot is not independent confirmation that money was received. This page does not approve or reject the payment.";
-  container.appendChild(warning);
+  warning.textContent = "Check the actual bank records before approving. A submitted transaction ID is not proof that funds were received.";
+  c.appendChild(warning);
 
   $("paymentDetails").showModal();
 }
 
-$("refresh").addEventListener("click", loadAll);
+async function reviewFunding(submissionId, decision) {
+  if (!adminAllowed || !submissionId) {
+    message("Administrator access required.", true);
+    return;
+  }
 
+  const promptText = decision === "verify"
+    ? "Have you independently confirmed this exact transfer in the bank records? If confirmed, the customer's wallet will be credited."
+    : "Reject this funding request? The wallet will not be credited.";
+
+  if (!window.confirm(promptText)) return;
+
+  try {
+    if (!await confirmSameSession()) return;
+
+    const { error } = await db.rpc("admin_review_manual_funding", {
+      p_submission_id: submissionId,
+      p_decision: decision
+    });
+
+    if (error) throw error;
+
+    message(decision === "verify"
+      ? "Transfer verified and wallet credit processed."
+      : "Funding request rejected. No wallet credit was issued.");
+
+    await loadAll();
+  } catch (error) {
+    console.error("Funding review failed:", error);
+    message("Could not process the request: " +
+      (error.message || "Unknown error"), true);
+  }
+}
+
+$("refresh").addEventListener("click", loadAll);
 $("orderSearch").addEventListener("input", renderOrders);
 $("orderFilter").addEventListener("change", renderOrders);
 $("paymentSearch").addEventListener("input", renderPayments);
 $("paymentFilter").addEventListener("change", renderPayments);
-
 $("closeDetails").addEventListener("click", () => $("details").close());
 $("closePaymentDetails").addEventListener("click", () => $("paymentDetails").close());
 
 $("logout").addEventListener("click", async () => {
   $("logout").disabled = true;
-
   try {
     const { error } = await db.auth.signOut();
     if (error) throw error;
-
     window.location.replace("login.html");
   } catch (error) {
     message("Logout failed. Please try again.", true);
@@ -763,7 +544,6 @@ $("logout").addEventListener("click", async () => {
 loadAll();
 </script>
 
-<!-- Authentication guard: protects admin.html from signed-out visitors. -->
 <script src="auth-guard.js"></script>
 </body>
 </html>
