@@ -168,8 +168,8 @@
     <h1>Fund your wallet</h1>
 
     <p class="intro">
-      Add funds to your Tele-Hub wallet using the
-      Interswitch sandbox checkout.
+      Add funds to your Tele-Hub wallet using
+      the Interswitch sandbox checkout.
     </p>
 
     <section class="card">
@@ -177,9 +177,10 @@
 
       <div class="notice">
         <strong>Sandbox testing only</strong><br>
-        This page uses test payment settings, not live payment
-        processing. A checkout redirect is not proof of payment.
-        Wallet crediting is disabled while verification is tested.
+        This uses test payment settings, not live processing.
+        A checkout redirect is not proof of payment.
+        Wallet crediting remains disabled while verification
+        is being tested.
       </div>
 
       <form id="checkoutForm">
@@ -321,7 +322,8 @@
 
       if (!response.ok) {
         throw new Error(
-          result.error || "The payment request could not be completed."
+          result.error ||
+          "The payment request could not be completed."
         );
       }
 
@@ -329,10 +331,11 @@
     }
 
     /*
-      STEP 1: Prepare checkout.
-      The Supabase function saves a pending payment record
-      before returning the sandbox checkout configuration.
+      STEP 1: Prepare the sandbox checkout.
+      The server creates a pending payment record and reads
+      the phone number saved in the user's Tele-Hub profile.
     */
+
     checkoutForm.addEventListener("submit", async function(event) {
       event.preventDefault();
 
@@ -373,17 +376,20 @@
           !result.txn_ref ||
           !result.cust_email ||
           !result.cust_id ||
+          !result.cust_phone ||
           result.amount !== amountNaira * 100 ||
           result.currency !== 566
         ) {
           throw new Error(
-            "The sandbox checkout configuration is incomplete."
+            "The checkout configuration is incomplete. Check your profile phone number and try again."
           );
         }
 
-        const providerForm = document.createElement("form");
+        const providerForm =
+          document.createElement("form");
 
         providerForm.method = "POST";
+
         providerForm.action =
           "https://newwebpay-sandbox.interswitchng.com/collections/w/pay";
 
@@ -397,6 +403,7 @@
           currency: String(result.currency),
           cust_email: result.cust_email,
           cust_id: result.cust_id,
+          cust_phone: result.cust_phone,
           pay_item_name: "Tele-Hub Sandbox Wallet Test",
           site_redirect_url:
             "https://tele-hub.pages.dev/fund.html",
@@ -405,9 +412,11 @@
 
         for (const [name, value] of Object.entries(fields)) {
           const input = document.createElement("input");
+
           input.type = "hidden";
           input.name = name;
           input.value = String(value);
+
           providerForm.appendChild(input);
         }
 
@@ -424,7 +433,8 @@
         console.error("Checkout error:", error);
 
         showMessage(
-          error.message || "Could not open checkout. Please try again.",
+          error.message ||
+          "Could not open checkout. Please try again.",
           "error"
         );
 
@@ -434,11 +444,13 @@
 
     /*
       STEP 2: Verify a returned transaction.
-      Never trust the browser redirect itself.
-      The server independently queries Interswitch.
+      The server checks the transaction with Interswitch.
+      The browser redirect alone is never trusted.
     */
+
     async function verifyReturnedPayment() {
-      const params = new URLSearchParams(window.location.search);
+      const params =
+        new URLSearchParams(window.location.search);
 
       const txnRef =
         params.get("txnref") ||
@@ -448,10 +460,9 @@
 
       if (!txnRef) return;
 
-      // Prevent arbitrary references from being sent to the verifier.
       if (!/^telehub_test_[0-9a-f-]{36}$/i.test(txnRef)) {
         showMessage(
-          "A payment return was detected, but its reference is invalid. No wallet was credited.",
+          "The returned payment reference is invalid. No wallet was credited.",
           "error"
         );
         return;
@@ -461,7 +472,7 @@
 
       try {
         showMessage(
-          "Checking your transaction directly with Interswitch...",
+          "Checking your transaction with Interswitch...",
           "info"
         );
 
@@ -473,20 +484,22 @@
         if (result.status === "verified") {
           showMessage(
             "Interswitch confirmed the sandbox payment for ₦" +
-              Number(result.amountNaira).toLocaleString("en-NG") +
-              ". Wallet crediting is not enabled yet.",
+            Number(result.amountNaira).toLocaleString("en-NG") +
+            ". Wallet crediting is not enabled yet.",
             "success"
           );
+
         } else if (result.status === "failed") {
           showMessage(
             result.message ||
-              "The payment was not approved. Your wallet was not credited.",
+            "The payment was not approved. Your wallet was not credited.",
             "error"
           );
+
         } else {
           showMessage(
             result.message ||
-              "The transaction is still pending. Refresh this page later to retry verification.",
+            "The transaction is still pending. You can refresh later to retry verification.",
             "info"
           );
         }
@@ -496,19 +509,15 @@
 
         showMessage(
           error.message ||
-            "Payment verification failed. Refresh this page to try again.",
+          "Payment verification failed. Refresh this page to try again.",
           "error"
         );
+
       } finally {
         setBusy(false);
       }
     }
 
-    /*
-      Run verification only when Interswitch returns a reference.
-      If the return parameter is different from the documented
-      response, inspect the sandbox return URL and adjust it.
-    */
     verifyReturnedPayment();
   </script>
 
