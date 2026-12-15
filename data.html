@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0811">
-  <title>Buy Data | TeleHub</title>
+  <title>Buy Data | Tele-Hub</title>
 
   <style>
     :root {
@@ -148,9 +148,9 @@
 
     select:disabled { opacity: .65; }
 
-    select:focus, input:focus {
+    select:focus, input:focus, button:focus-visible {
       outline: 2px solid var(--purple);
-      outline-offset: 1px;
+      outline-offset: 2px;
     }
 
     .hint {
@@ -192,12 +192,16 @@
       padding: 15px;
       border: 0;
       border-radius: 12px;
-      background: #655675;
-      color: var(--silver);
+      background: var(--purple);
+      color: #170d22;
       font-size: 15px;
       font-weight: 800;
+      cursor: pointer;
+    }
+
+    button:disabled {
       cursor: not-allowed;
-      opacity: .75;
+      opacity: .55;
     }
 
     .result {
@@ -236,16 +240,15 @@
     <h1>Buy Data</h1>
 
     <p class="muted">
-      Choose your network and data plan. Prices shown are the saved
-      TeleHub selling prices.
+      Select your network and data plan to prepare a sandbox test order.
     </p>
   </header>
 
   <div class="notice">
-    <strong>Preview mode:</strong>
-    Data plans and prices are loaded from TeleHub's saved catalog.
-    Purchases are currently disabled while the catalog and order process
-    are reviewed. No payment or data delivery will happen on this page.
+    <strong>Sandbox testing only:</strong>
+    Submitting an order sends a test request to the configured backend.
+    No wallet funds will be deducted by this page. A test request does not
+    guarantee data delivery. Live purchases remain disabled.
   </div>
 
   <section class="panel">
@@ -278,24 +281,25 @@
         </label>
       </div>
 
-      <label class="field-label" for="phone">Recipient phone number</label>
+      <label class="field-label" for="phone">Test recipient phone number</label>
       <input
         id="phone"
         type="tel"
         inputmode="numeric"
-        autocomplete="tel"
+        autocomplete="off"
         placeholder="08012345678"
         maxlength="11"
         pattern="0[0-9]{10}"
+        required
       >
 
       <p class="hint">
-        Optional for now. The number will not be submitted or used to make
-        a purchase in preview mode.
+        Use only a supplier-approved sandbox test number.
+        Do not enter a customer's number for testing.
       </p>
 
       <label class="field-label" for="plan">Choose a data plan</label>
-      <select id="plan" disabled>
+      <select id="plan" required disabled>
         <option value="">Select a network first</option>
       </select>
 
@@ -310,7 +314,7 @@
         </div>
 
         <div class="summary-row">
-          <span>Recipient number</span>
+          <span>Test recipient</span>
           <strong id="summaryPhone">Not entered</strong>
         </div>
 
@@ -320,14 +324,19 @@
         </div>
 
         <div class="summary-row">
-          <span>Selling price</span>
+          <span>Displayed selling price</span>
           <strong class="price" id="summaryPrice">₦0</strong>
         </div>
       </div>
 
-      <button type="button" disabled>
-        Purchases Temporarily Disabled
+      <button id="testPurchaseButton" type="submit" disabled>
+        Loading sandbox checkout…
       </button>
+
+      <p class="hint">
+        Sandbox orders are for integration testing, not customer purchases.
+        No live wallet checkout is available here.
+      </p>
     </form>
 
     <div id="result" class="result" role="status" aria-live="polite"></div>
@@ -347,7 +356,7 @@
   const SUPABASE_URL =
     "https://klgsiayrnvsdssyzghaw.supabase.co";
 
-  // Public publishable key only. Never put a secret key here.
+  // Public publishable key only. Never put a service-role or secret key here.
   const SUPABASE_KEY =
     "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
 
@@ -356,14 +365,30 @@
     SUPABASE_KEY
   );
 
+  const form = document.getElementById("dataForm");
   const phoneInput = document.getElementById("phone");
   const planSelect = document.getElementById("plan");
   const planHint = document.getElementById("planHint");
   const result = document.getElementById("result");
+  const submitButton = document.getElementById("testPurchaseButton");
 
   let availablePlans = [];
   let loadingPlans = false;
+  let submitting = false;
   let requestNumber = 0;
+
+  // Keep the same key for retries of the same unresolved submission.
+  let currentIdempotencyKey = createIdempotencyKey();
+
+  function createIdempotencyKey() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return window.crypto.randomUUID();
+    }
+
+    return "th-" + Date.now().toString(36) + "-" +
+      Math.random().toString(36).slice(2) + "-" +
+      Math.random().toString(36).slice(2);
+  }
 
   function selectedNetwork() {
     return document.querySelector(
@@ -378,7 +403,11 @@
   }
 
   function formatNaira(value) {
-    return "₦" + Number(value).toLocaleString("en-NG", {
+    const amount = Number(value);
+
+    if (!Number.isFinite(amount)) return "Price unavailable";
+
+    return "₦" + amount.toLocaleString("en-NG", {
       minimumFractionDigits: 0,
       maximumFractionDigits: 2
     });
@@ -399,6 +428,16 @@
 
     document.getElementById("summaryPrice").textContent =
       plan ? formatNaira(plan.selling_price) : "₦0";
+
+    updateButtonState();
+  }
+
+  function updateButtonState() {
+    submitButton.disabled =
+      submitting ||
+      loadingPlans ||
+      !selectedNetwork() ||
+      !selectedPlan();
   }
 
   function showMessage(message) {
@@ -411,8 +450,10 @@
 
     try {
       const response = error?.context;
+
       if (response && typeof response.clone === "function") {
         const raw = await response.clone().text();
+
         if (raw) {
           try {
             const body = JSON.parse(raw);
@@ -423,10 +464,24 @@
         }
       }
     } catch {
-      // Keep the safe fallback message.
+      // Keep the fallback error message.
     }
 
     return String(message).slice(0, 400);
+  }
+
+  async function requireSession() {
+    const { data, error } = await db.auth.getSession();
+
+    if (error) throw error;
+
+    if (!data.session) {
+      window.location.href =
+        "login.html?next=" + encodeURIComponent("data.html");
+      return false;
+    }
+
+    return true;
   }
 
   async function loadPlans() {
@@ -435,11 +490,12 @@
 
     availablePlans = [];
     planSelect.disabled = true;
-    planSelect.innerHTML = '<option value="">Loading saved plans...</option>';
+    planSelect.innerHTML =
+      '<option value="">Loading saved plans...</option>';
+
     loadingPlans = true;
     result.style.display = "none";
-
-    planHint.textContent = "Loading saved prices from TeleHub...";
+    planHint.textContent = "Loading saved plans from Tele-Hub...";
     updateSummary();
 
     if (!network) {
@@ -447,20 +503,14 @@
       planSelect.innerHTML =
         '<option value="">Select a network first</option>';
       planHint.textContent = "Select a network to load saved plans.";
+      updateSummary();
       return;
     }
 
     try {
-      const { data: sessionData, error: sessionError } =
-        await db.auth.getSession();
+      const authenticated = await requireSession();
 
-      if (sessionError) throw sessionError;
-
-      if (!sessionData.session) {
-        window.location.href =
-          "login.html?next=" + encodeURIComponent("data.html");
-        return;
-      }
+      if (!authenticated) return;
 
       const { data, error } = await db.functions.invoke(
         "telehub-data-plan-catalog",
@@ -479,7 +529,9 @@
       }
 
       if (!data || data.success !== true || !Array.isArray(data.plans)) {
-        throw new Error(data?.error || "The saved catalog response was invalid.");
+        throw new Error(
+          data?.error || "The saved catalog response was invalid."
+        );
       }
 
       availablePlans = data.plans
@@ -491,7 +543,6 @@
         .map(plan => ({
           token: plan.token,
           name: plan.name,
-          provider_cost: Number(plan.provider_cost),
           selling_price: Number(plan.selling_price),
           is_active: plan.is_active === true
         }));
@@ -500,7 +551,7 @@
         planSelect.innerHTML =
           '<option value="">No saved plans found</option>';
         planHint.textContent =
-          "No saved data plans were found for this network. Check the saved catalog in Supabase.";
+          "No plans were returned for this network. Check the saved catalog.";
         return;
       }
 
@@ -512,26 +563,25 @@
         option.value = plan.token;
         option.textContent =
           plan.name + " — " + formatNaira(plan.selling_price) +
-          (plan.is_active ? "" : " (Preview only)");
+          (plan.is_active ? "" : " (Inactive)");
+        option.disabled = !plan.is_active;
         planSelect.appendChild(option);
       });
 
       planSelect.disabled = false;
-
       planHint.textContent =
-        availablePlans.length + " saved plans loaded. " +
-        "Purchases remain disabled until they are reviewed and activated.";
+        availablePlans.length +
+        " plans loaded. Only active plans can be selected for sandbox testing.";
 
     } catch (error) {
       if (thisRequest !== requestNumber) return;
 
-      console.error("Saved data catalog error:", error);
-
+      console.error("Catalog loading failed:", error);
       planSelect.innerHTML =
         '<option value="">Could not load plans</option>';
 
       planHint.textContent =
-        "Could not load saved plans: " +
+        "Could not load plans: " +
         String(error?.message || "Unknown error").slice(0, 300);
 
     } finally {
@@ -542,6 +592,114 @@
     }
   }
 
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (submitting || loadingPlans) return;
+
+    const network = selectedNetwork();
+    const plan = selectedPlan();
+    const phone = phoneInput.value.trim();
+
+    if (!network) {
+      showMessage("Please select a network.");
+      return;
+    }
+
+    if (!/^0[0-9]{10}$/.test(phone)) {
+      showMessage("Enter a valid 11-digit Nigerian phone number.");
+      phoneInput.focus();
+      return;
+    }
+
+    if (!plan || !plan.token) {
+      showMessage("Please select a data plan.");
+      return;
+    }
+
+    if (plan.is_active !== true) {
+      showMessage("This plan is inactive and cannot be submitted.");
+      return;
+    }
+
+    if (!currentIdempotencyKey) {
+      currentIdempotencyKey = createIdempotencyKey();
+    }
+
+    submitting = true;
+    submitButton.disabled = true;
+    submitButton.textContent = "Submitting sandbox test…";
+    showMessage("Checking your session and submitting the sandbox request…");
+
+    try {
+      const authenticated = await requireSession();
+
+      if (!authenticated) return;
+
+      const { data, error } = await db.functions.invoke(
+        "naijagateway-test-purchase",
+        {
+          body: {
+            network,
+            phone,
+            plan_type: "data",
+            plan_token: plan.token,
+            idempotency_key: currentIdempotencyKey
+          }
+        }
+      );
+
+      if (error) {
+        throw new Error(await readError(error));
+      }
+
+      if (!data || data.success !== true) {
+        throw new Error(
+          data?.error || data?.message ||
+          "The sandbox request was not confirmed."
+        );
+      }
+
+      const status = String(data.status || "submitted").toLowerCase();
+      const orderId = data.order_id || data.orderId || data.id || "Not provided";
+
+      showMessage(
+        "Sandbox request response received.\n\n" +
+        "Status: " + status + "\n" +
+        "Order reference: " + orderId + "\n\n" +
+        "This is not confirmation of real data delivery. " +
+        "No wallet debit was made by this page. Check My Orders " +
+        "before trying again."
+      );
+
+      // Do not create a new key for pending/processing orders.
+      // The existing key protects retries from duplicate submissions.
+      if (
+        ["success", "completed", "failed", "cancelled", "rejected"].includes(status)
+      ) {
+        currentIdempotencyKey = createIdempotencyKey();
+      }
+
+    } catch (error) {
+      console.error("Sandbox checkout error:", error);
+
+      showMessage(
+        "The sandbox request could not be confirmed.\n\n" +
+        String(error?.message || "Unknown error").slice(0, 350) +
+        "\n\nCheck My Orders before retrying. Keep the same submission " +
+        "key for an unresolved request to help prevent duplicates."
+      );
+
+      // Keep the same idempotency key after errors because the server
+      // may have created an order even if the browser did not receive it.
+
+    } finally {
+      submitting = false;
+      submitButton.textContent = "Submit Sandbox Test Order";
+      updateButtonState();
+    }
+  });
+
   document.querySelectorAll('input[name="network"]').forEach(input => {
     input.addEventListener("change", loadPlans);
   });
@@ -549,7 +707,21 @@
   planSelect.addEventListener("change", updateSummary);
   phoneInput.addEventListener("input", updateSummary);
 
-  updateSummary();
+  (async () => {
+    try {
+      const authenticated = await requireSession();
+      if (!authenticated) return;
+
+      submitButton.textContent = "Submit Sandbox Test Order";
+      await loadPlans();
+    } catch (error) {
+      console.error("Session check failed:", error);
+      planHint.textContent =
+        "Could not verify your login. Please sign in again.";
+      submitButton.textContent = "Sign in to continue";
+      submitButton.disabled = true;
+    }
+  })();
 })();
 </script>
 
