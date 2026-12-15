@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0811">
   <title>Buy Airtime | TeleHub</title>
 
@@ -16,6 +16,7 @@
       --border: #382747;
       --text: #f6f1fc;
       --muted: #b5a9c3;
+      --silver: #d5d1dc;
     }
 
     * { box-sizing: border-box; }
@@ -28,7 +29,10 @@
       font-family: Arial, sans-serif;
     }
 
-    main { max-width: 650px; margin: 0 auto; }
+    main {
+      max-width: 650px;
+      margin: 0 auto;
+    }
 
     .brand {
       font-size: 21px;
@@ -43,7 +47,7 @@
       align-items: center;
       gap: 8px;
       padding: 12px 15px;
-      margin: 0 0 22px;
+      margin-bottom: 22px;
       color: var(--purple);
       background: var(--panel);
       border: 1px solid #70449a;
@@ -74,7 +78,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       background: var(--panel2);
-      color: #d4c7e2;
+      color: var(--silver);
       font-size: 13px;
       line-height: 1.6;
     }
@@ -137,7 +141,10 @@
       font-weight: 800;
     }
 
-    .network-name { font-size: 13px; font-weight: 700; }
+    .network-name {
+      font-size: 13px;
+      font-weight: 700;
+    }
 
     input[type="tel"],
     input[type="number"] {
@@ -171,7 +178,6 @@
     }
 
     .quick-amount {
-      margin: 0;
       padding: 11px 5px;
       color: var(--purple);
       background: var(--panel2);
@@ -182,7 +188,6 @@
       cursor: pointer;
     }
 
-    .quick-amount:focus,
     .quick-amount:hover {
       border-color: var(--purple);
     }
@@ -210,7 +215,10 @@
       overflow-wrap: anywhere;
     }
 
-    .total { color: var(--purple); font-size: 20px; }
+    .total {
+      color: var(--purple);
+      font-size: 20px;
+    }
 
     button.submit {
       width: 100%;
@@ -225,7 +233,10 @@
       cursor: pointer;
     }
 
-    button:disabled { opacity: .6; cursor: wait; }
+    button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
 
     .result {
       display: none;
@@ -262,16 +273,17 @@
     <div class="eyebrow">STAY CONNECTED</div>
     <h1>Buy Airtime</h1>
     <p class="muted">
-      Choose your network, enter the phone number and select an amount.
+      Choose your network, enter the recipient's phone number,
+      and select an amount.
     </p>
   </header>
 
-  <div class="notice">
-    <strong>Sandbox test mode:</strong>
-    Airtime requests use the NaijaGateway test key.
-    No live airtime should be delivered. Check My Orders for the
-    recorded status. Do not submit another request if the result
-    is uncertain.
+  <div class="notice" role="status">
+    <strong>Airtime checkout is currently locked.</strong>
+    Your details can be entered, but live purchases and wallet
+    deductions remain disabled until the backend, provider response,
+    and refund handling have been verified. Do not make repeated
+    submissions if a request's result is uncertain.
   </div>
 
   <section class="panel">
@@ -316,6 +328,7 @@
         pattern="0[0-9]{10}"
         required
       >
+
       <p class="hint">
         Enter the Nigerian phone number that should receive airtime.
       </p>
@@ -343,7 +356,7 @@
       </div>
 
       <p class="hint">
-        Choose a quick amount or enter an amount in ₦50 increments.
+        Select a quick amount or enter an amount in ₦50 increments.
       </p>
 
       <div class="summary" aria-live="polite">
@@ -351,10 +364,12 @@
           <span>Network</span>
           <strong id="summaryNetwork">Not selected</strong>
         </div>
+
         <div class="summary-row">
           <span>Phone number</span>
           <strong id="summaryPhone">Not entered</strong>
         </div>
+
         <div class="summary-row">
           <span>Airtime amount</span>
           <strong class="total" id="summaryAmount">₦0</strong>
@@ -362,7 +377,7 @@
       </div>
 
       <button class="submit" id="submitButton" type="submit">
-        Submit Airtime Order
+        Check Airtime Checkout
       </button>
     </form>
 
@@ -375,194 +390,235 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-  "use strict";
+"use strict";
 
-  const SUPABASE_URL =
-    "https://klgsiayrnvsdssyzghaw.supabase.co";
+const SUPABASE_URL =
+  "https://klgsiayrnvsdssyzghaw.supabase.co";
 
-  const SUPABASE_KEY =
-    "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
+const SUPABASE_KEY =
+  "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
 
-  const db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const form = document.getElementById("airtimeForm");
+const phoneInput = document.getElementById("phone");
+const amountInput = document.getElementById("amount");
+const submitButton = document.getElementById("submitButton");
+const result = document.getElementById("result");
+
+let submitting = false;
+
+/*
+ * Keep the same idempotency key while the result is uncertain.
+ * Do not generate a new key simply because the request timed out.
+ */
+let airtimeRequestKey = newRequestKey();
+
+function newRequestKey() {
+  if (window.crypto && typeof window.crypto.randomUUID === "function") {
+    return window.crypto.randomUUID();
+  }
+
+  return "airtime-" +
+    Date.now().toString(36) + "-" +
+    Math.random().toString(36).slice(2) + "-" +
+    Math.random().toString(36).slice(2);
+}
+
+function selectedNetwork() {
+  return (
+    document.querySelector('input[name="network"]:checked')?.value || ""
   );
+}
 
-  const form = document.getElementById("airtimeForm");
-  const amountInput = document.getElementById("amount");
-  const phoneInput = document.getElementById("phone");
-  const submitButton = document.getElementById("submitButton");
-  const result = document.getElementById("result");
+function updateSummary() {
+  const network = selectedNetwork();
+  const phone = phoneInput.value.trim();
+  const amount = Number(amountInput.value);
 
-  let submitting = false;
+  document.getElementById("summaryNetwork").textContent =
+    network || "Not selected";
 
-  function selectedNetwork() {
-    return (
-      document.querySelector('input[name="network"]:checked')?.value || ""
-    ).toLowerCase();
-  }
+  document.getElementById("summaryPhone").textContent =
+    phone || "Not entered";
 
-  function updateSummary() {
-    const network = selectedNetwork();
-    const phone = phoneInput.value.trim();
-    const amount = Number(amountInput.value);
+  document.getElementById("summaryAmount").textContent =
+    "₦" + (
+      Number.isFinite(amount) && amount > 0
+        ? amount.toLocaleString("en-NG")
+        : "0"
+    );
+}
 
-    document.getElementById("summaryNetwork").textContent =
-      network
-        ? network === "9mobile"
-          ? "9mobile / T2"
-          : network.charAt(0).toUpperCase() + network.slice(1)
-        : "Not selected";
+function showMessage(message) {
+  result.style.display = "block";
+  result.textContent = String(message);
+}
 
-    document.getElementById("summaryPhone").textContent =
-      phone || "Not entered";
+document.querySelectorAll('input[name="network"]').forEach(input => {
+  input.addEventListener("change", updateSummary);
+});
 
-    document.getElementById("summaryAmount").textContent =
-      "₦" + (
-        Number.isFinite(amount) && amount > 0
-          ? amount.toLocaleString("en-NG")
-          : "0"
-      );
-  }
+phoneInput.addEventListener("input", updateSummary);
+amountInput.addEventListener("input", updateSummary);
 
-  function showMessage(message) {
-    result.style.display = "block";
-    result.textContent = String(message);
-  }
-
-  document.querySelectorAll('input[name="network"]').forEach(input => {
-    input.addEventListener("change", updateSummary);
+document.querySelectorAll(".quick-amount").forEach(button => {
+  button.addEventListener("click", () => {
+    amountInput.value = button.dataset.amount;
+    updateSummary();
   });
+});
 
-  phoneInput.addEventListener("input", updateSummary);
-  amountInput.addEventListener("input", updateSummary);
+form.addEventListener("submit", async event => {
+  event.preventDefault();
 
-  document.querySelectorAll(".quick-amount").forEach(button => {
-    button.addEventListener("click", () => {
-      amountInput.value = button.dataset.amount;
-      updateSummary();
-    });
-  });
+  if (submitting) return;
 
-  form.addEventListener("submit", async function(event) {
-    event.preventDefault();
+  result.style.display = "none";
 
-    if (submitting) return;
+  const network = selectedNetwork();
+  const phone = phoneInput.value.trim();
+  const amount = Number(amountInput.value);
 
-    result.style.display = "none";
+  if (!network || !/^0[0-9]{10}$/.test(phone)) {
+    showMessage(
+      "Choose a network and enter a valid 11-digit Nigerian phone number."
+    );
+    return;
+  }
 
-    const network = selectedNetwork();
-    const phone = phoneInput.value.trim();
-    const amount = Number(amountInput.value);
+  if (
+    !Number.isInteger(amount) ||
+    amount < 50 ||
+    amount > 50000 ||
+    amount % 50 !== 0
+  ) {
+    showMessage(
+      "Enter an amount from ₦50 to ₦50,000 in increments of ₦50."
+    );
+    return;
+  }
 
-    if (!network || !/^0[0-9]{10}$/.test(phone)) {
+  submitting = true;
+  submitButton.disabled = true;
+  submitButton.textContent = "Checking checkout...";
+
+  try {
+    const {
+      data: sessionData,
+      error: sessionError
+    } = await db.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    if (!sessionData.session) {
+      window.location.href =
+        "login.html?next=" + encodeURIComponent("airtime.html");
+      return;
+    }
+
+    const { data, error } = await db.functions.invoke(
+      "naijagateway-wallet-airtime-purchase",
+      {
+        body: {
+          network: network,
+          phone: phone,
+          amount: amount,
+          idempotency_key: airtimeRequestKey
+        }
+      }
+    );
+
+    if (error) {
+      console.error("Airtime checkout response:", error);
+
       showMessage(
-        "Choose a network and enter a valid 11-digit Nigerian phone number."
+        "Checkout did not confirm a result. Live purchases are currently " +
+        "locked, so do not assume airtime was delivered or money was " +
+        "deducted. Check My Orders before retrying."
+      );
+      return;
+    }
+
+    if (!data) {
+      showMessage(
+        "No response was received. Check My Orders before trying again."
       );
       return;
     }
 
     if (
-      !Number.isInteger(amount) ||
-      amount < 50 ||
-      amount > 50000 ||
-      amount % 50 !== 0
+      data.error === "LIVE_AIRTIME_DISABLED" ||
+      data.code === "LIVE_AIRTIME_DISABLED"
     ) {
       showMessage(
-        "Enter an amount from ₦50 to ₦50,000 in increments of ₦50."
+        "Live airtime checkout is disabled on the server. " +
+        "No live airtime purchase should have been sent and this page " +
+        "does not enable wallet deductions. Backend verification is " +
+        "required before checkout can go live."
       );
       return;
     }
 
-    submitting = true;
-    submitButton.disabled = true;
-    submitButton.textContent = "Sending sandbox request...";
-
-    try {
-      const {
-        data: sessionData,
-        error: sessionError
-      } = await db.auth.getSession();
-
-      if (sessionError) throw sessionError;
-
-      if (!sessionData.session) {
-        window.location.href =
-          "login.html?next=" + encodeURIComponent("airtime.html");
-        return;
-      }
-
-      const { data, error } = await db.functions.invoke(
-        "naijagateway-test-airtime-purchase",
-        {
-          body: {
-            network: network,
-            phone: phone,
-            amount: amount
-          }
-        }
-      );
-
-      if (error) {
-        console.error("Sandbox airtime function error:", error);
-
-        showMessage(
-          "The result could not be confirmed. Open My Orders and check " +
-          "the order before retrying. Do not submit another request yet."
-        );
-        return;
-      }
-
-      if (!data) {
-        showMessage(
-          "No response was received. Check My Orders before trying again."
-        );
-        return;
-      }
-
-      if (data.error || data.success === false) {
-        showMessage(
-          String(data.message || data.error || "The request was not successful") +
-          ". Check My Orders for the saved result."
-        );
-        return;
-      }
-
-      const status = String(data.status || "unknown").toLowerCase();
-      const orderId = data.order_id || "Not provided";
-
+    if (data.error || data.success === false) {
       showMessage(
-        (data.message || "Sandbox airtime request returned.") +
-        " Status: " + status +
-        ". Order ID: " + orderId +
-        ". Check My Orders for the saved result."
+        String(
+          data.message ||
+          data.error ||
+          "The airtime request was not successful."
+        ) +
+        " Check My Orders for the saved status before retrying."
       );
 
-      if (status === "successful" || status === "failed") {
-        form.reset();
-        updateSummary();
+      const failureStatus = String(data.status || "").toLowerCase();
+
+      if (failureStatus === "failed") {
+        airtimeRequestKey = newRequestKey();
       }
 
-    } catch (error) {
-      console.error("Sandbox airtime request error:", error);
-
-      showMessage(
-        "The result is uncertain. Check My Orders before retrying. " +
-        "Do not submit a second request yet."
-      );
-
-    } finally {
-      submitting = false;
-      submitButton.disabled = false;
-      submitButton.textContent = "Submit Airtime Order";
+      return;
     }
-  });
 
-  updateSummary();
+    const status = String(data.status || "unknown").toLowerCase();
+    const orderId = data.order_id || data.id || "Not provided";
+
+    showMessage(
+      String(data.message || "Airtime checkout returned a response.") +
+      "\nStatus: " + status +
+      "\nOrder ID: " + orderId +
+      "\nCheck My Orders for the recorded result."
+    );
+
+    if (status === "successful" || status === "failed") {
+      form.reset();
+      updateSummary();
+      airtimeRequestKey = newRequestKey();
+    }
+
+  } catch (error) {
+    console.error("Airtime checkout error:", error);
+
+    showMessage(
+      "The result could not be confirmed. Check My Orders before " +
+      "retrying. The request key has been kept to help prevent a " +
+      "duplicate purchase if the same request is retried."
+    );
+
+  } finally {
+    submitting = false;
+    submitButton.disabled = false;
+    submitButton.textContent = "Check Airtime Checkout";
+  }
+});
+
+updateSummary();
 </script>
 
-<!-- Authentication guard -->
 <script src="auth-guard.js"></script>
 </body>
 </html>
