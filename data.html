@@ -16,6 +16,7 @@
       --border: #382747;
       --text: #f6f1fc;
       --muted: #b5a9c3;
+      --silver: #e4e0eb;
     }
 
     * { box-sizing: border-box; }
@@ -36,9 +37,9 @@
       margin: 18px 0;
     }
 
-    .brand span, .eyebrow, .total { color: var(--purple); }
+    .brand span, .eyebrow, .price { color: var(--purple); }
 
-    .back-dashboard {
+    .back {
       display: inline-block;
       padding: 12px 15px;
       margin-bottom: 22px;
@@ -118,13 +119,11 @@
       height: 18px;
       margin: 0;
       accent-color: var(--purple);
-      flex-shrink: 0;
     }
 
     .network-mark {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      display: grid;
+      place-items: center;
       min-width: 30px;
       height: 30px;
       border-radius: 9px;
@@ -136,7 +135,7 @@
 
     .network-name { font-size: 13px; font-weight: 700; }
 
-    input[type="tel"], select {
+    select, input[type="tel"] {
       display: block;
       width: 100%;
       padding: 14px;
@@ -149,7 +148,7 @@
 
     select:disabled { opacity: .65; }
 
-    input:focus, select:focus {
+    select:focus, input:focus {
       outline: 2px solid var(--purple);
       outline-offset: 1px;
     }
@@ -174,7 +173,7 @@
       display: flex;
       justify-content: space-between;
       gap: 12px;
-      margin: 8px 0;
+      margin: 10px 0;
       font-size: 13px;
     }
 
@@ -185,7 +184,7 @@
       overflow-wrap: anywhere;
     }
 
-    .total { font-size: 20px; }
+    .price { font-size: 20px; }
 
     button {
       width: 100%;
@@ -193,14 +192,13 @@
       padding: 15px;
       border: 0;
       border-radius: 12px;
-      background: var(--purple);
-      color: #160b20;
+      background: #655675;
+      color: var(--silver);
       font-size: 15px;
       font-weight: 800;
-      cursor: pointer;
+      cursor: not-allowed;
+      opacity: .75;
     }
-
-    button:disabled { opacity: .6; cursor: wait; }
 
     .result {
       display: none;
@@ -214,7 +212,7 @@
       font-size: 13px;
     }
 
-    .result a, .orders-link { color: var(--purple); }
+    .orders-link { color: var(--purple); }
 
     @media (max-width: 360px) {
       body { padding: 12px; }
@@ -230,7 +228,7 @@
   <header>
     <div class="brand">Tele<span>Hub</span></div>
 
-    <a class="back-dashboard" href="dashboard.html">
+    <a class="back" href="dashboard.html">
       ← Back to Dashboard
     </a>
 
@@ -238,15 +236,16 @@
     <h1>Buy Data</h1>
 
     <p class="muted">
-      Choose your network and data plan. Review your details before submitting.
+      Choose your network and data plan. Prices shown are the saved
+      TeleHub selling prices.
     </p>
   </header>
 
   <div class="notice">
-    <strong>Test mode:</strong>
-    Plans are loaded through NaijaGateway. This page calls the server-side
-    test-purchase function. Customer wallet deduction and live delivery
-    are not enabled by this page.
+    <strong>Preview mode:</strong>
+    Data plans and prices are loaded from TeleHub's saved catalog.
+    Purchases are currently disabled while the catalog and order process
+    are reviewed. No payment or data delivery will happen on this page.
   </div>
 
   <section class="panel">
@@ -279,36 +278,29 @@
         </label>
       </div>
 
-      <label class="field-label" for="phone">Phone number</label>
+      <label class="field-label" for="phone">Recipient phone number</label>
       <input
         id="phone"
         type="tel"
         inputmode="numeric"
         autocomplete="tel"
-        placeholder="e.g. 08012345678"
+        placeholder="08012345678"
         maxlength="11"
         pattern="0[0-9]{10}"
-        required
       >
 
       <p class="hint">
-        Enter the Nigerian phone number that should receive the data.
+        Optional for now. The number will not be submitted or used to make
+        a purchase in preview mode.
       </p>
 
-      <label class="field-label" for="planType">Choose plan type</label>
-      <select id="planType" required>
-        <option value="gifting">Gifting</option>
-        <option value="corporate-gifting">Corporate Gifting</option>
-        <option value="data">Data</option>
-      </select>
-
       <label class="field-label" for="plan">Choose a data plan</label>
-      <select id="plan" required disabled>
+      <select id="plan" disabled>
         <option value="">Select a network first</option>
       </select>
 
       <p id="planHint" class="hint" aria-live="polite">
-        Select a network to load available plans.
+        Select a network to load saved plans.
       </p>
 
       <div class="summary" aria-live="polite">
@@ -316,22 +308,25 @@
           <span>Network</span>
           <strong id="summaryNetwork">Not selected</strong>
         </div>
+
         <div class="summary-row">
-          <span>Phone number</span>
+          <span>Recipient number</span>
           <strong id="summaryPhone">Not entered</strong>
         </div>
+
         <div class="summary-row">
           <span>Data plan</span>
           <strong id="summaryPlan">Not selected</strong>
         </div>
+
         <div class="summary-row">
-          <span>Supplier amount</span>
-          <strong class="total" id="summaryAmount">₦0</strong>
+          <span>Selling price</span>
+          <strong class="price" id="summaryPrice">₦0</strong>
         </div>
       </div>
 
-      <button id="submitButton" type="submit">
-        Submit Test Order Request
+      <button type="button" disabled>
+        Purchases Temporarily Disabled
       </button>
     </form>
 
@@ -352,7 +347,7 @@
   const SUPABASE_URL =
     "https://klgsiayrnvsdssyzghaw.supabase.co";
 
-  // Public browser key only. Never put a secret key in this file.
+  // Public publishable key only. Never put a secret key here.
   const SUPABASE_KEY =
     "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
 
@@ -361,18 +356,14 @@
     SUPABASE_KEY
   );
 
-  const form = document.getElementById("dataForm");
   const phoneInput = document.getElementById("phone");
   const planSelect = document.getElementById("plan");
-  const planTypeSelect = document.getElementById("planType");
   const planHint = document.getElementById("planHint");
-  const submitButton = document.getElementById("submitButton");
   const result = document.getElementById("result");
 
   let availablePlans = [];
   let loadingPlans = false;
-  let loadSequence = 0;
-  let submitting = false;
+  let requestNumber = 0;
 
   function selectedNetwork() {
     return document.querySelector(
@@ -386,300 +377,82 @@
     ) || null;
   }
 
+  function formatNaira(value) {
+    return "₦" + Number(value).toLocaleString("en-NG", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2
+    });
+  }
+
   function updateSummary() {
     const network = selectedNetwork();
-    const phone = phoneInput.value.trim();
     const plan = selectedPlan();
 
     document.getElementById("summaryNetwork").textContent =
       network ? network.toUpperCase() : "Not selected";
 
     document.getElementById("summaryPhone").textContent =
-      phone || "Not entered";
+      phoneInput.value.trim() || "Not entered";
 
     document.getElementById("summaryPlan").textContent =
       plan ? plan.name : "Not selected";
 
-    document.getElementById("summaryAmount").textContent =
-      plan ? "₦" + plan.amount.toLocaleString("en-NG") : "₦0";
+    document.getElementById("summaryPrice").textContent =
+      plan ? formatNaira(plan.selling_price) : "₦0";
   }
 
   function showMessage(message) {
-    result.replaceChildren();
-    result.style.display = "block";
     result.textContent = String(message);
+    result.style.display = "block";
   }
 
-  function setPlanHint(message) {
-    planHint.textContent = message;
-  }
-
-  async function readFunctionError(error) {
-    const fallback =
-      error?.message || "The server returned an error.";
+  async function readError(error) {
+    let message = error?.message || "Request failed.";
 
     try {
       const response = error?.context;
-
-      if (!response || typeof response.clone !== "function") {
-        return fallback;
+      if (response && typeof response.clone === "function") {
+        const raw = await response.clone().text();
+        if (raw) {
+          try {
+            const body = JSON.parse(raw);
+            message = body.error || body.message || message;
+          } catch {
+            message = raw.slice(0, 300);
+          }
+        }
       }
-
-      const raw = await response.clone().text();
-      if (!raw) return fallback;
-
-      let body;
-      try {
-        body = JSON.parse(raw);
-      } catch {
-        return raw.slice(0, 500);
-      }
-
-      const candidates = [
-        body.message,
-        body.error_description,
-        body.error,
-        body.details,
-        body.hint
-      ];
-
-      const parts = candidates
-        .filter(value => typeof value === "string" && value.trim())
-        .map(value => value.trim());
-
-      if (body.code && !parts.includes(String(body.code))) {
-        parts.unshift("Code: " + String(body.code));
-      }
-
-      if (parts.length) {
-        return parts.join(" | ").slice(0, 700);
-      }
-
-      return JSON.stringify(body).slice(0, 700);
     } catch {
-      return fallback;
-    }
-  }
-
-  function findPlanRecords(value, found = [], depth = 0) {
-    if (depth > 8 || value == null) return found;
-
-    if (Array.isArray(value)) {
-      value.forEach(item => findPlanRecords(item, found, depth + 1));
-      return found;
+      // Keep the safe fallback message.
     }
 
-    if (typeof value !== "object") return found;
-
-    const item = value;
-    const token =
-      item.plan_token ?? item.planToken ?? item.token;
-
-    const rawAmount =
-      item.amount ??
-      item.price ??
-      item.selling_price ??
-      item.sellingPrice ??
-      item.plan_amount ??
-      item.cost;
-
-    const amount = Number(rawAmount);
-
-    if (
-      token != null &&
-      rawAmount != null &&
-      Number.isFinite(amount) &&
-      amount > 0
-    ) {
-      const rawName =
-        item.plan_name ??
-        item.planName ??
-        item.name ??
-        item.title ??
-        item.description ??
-        item.size ??
-        item.plan ??
-        item.validity ??
-        "Data plan";
-
-      found.push({
-        token: String(token),
-        name: String(rawName),
-        amount
-      });
-
-      return found;
-    }
-
-    Object.values(item).forEach(child =>
-      findPlanRecords(child, found, depth + 1)
-    );
-
-    return found;
+    return String(message).slice(0, 400);
   }
 
   async function loadPlans() {
-    const requestNumber = ++loadSequence;
+    const thisRequest = ++requestNumber;
     const network = selectedNetwork();
-    const planType = planTypeSelect.value;
 
     availablePlans = [];
-    planSelect.innerHTML =
-      '<option value="">Loading plans...</option>';
     planSelect.disabled = true;
+    planSelect.innerHTML = '<option value="">Loading saved plans...</option>';
     loadingPlans = true;
+    result.style.display = "none";
 
-    setPlanHint("Requesting plans from NaijaGateway...");
+    planHint.textContent = "Loading saved prices from TeleHub...";
     updateSummary();
 
     if (!network) {
       loadingPlans = false;
       planSelect.innerHTML =
         '<option value="">Select a network first</option>';
-      setPlanHint("Select a network to load available plans.");
+      planHint.textContent = "Select a network to load saved plans.";
       return;
     }
 
     try {
-      const { data, error } = await db.functions.invoke(
-        "naijagateway-catalog",
-        {
-          body: {
-            action: "plans",
-            network,
-            plan_type: planType
-          }
-        }
-      );
-
-      if (requestNumber !== loadSequence) return;
-
-      if (error) {
-        console.error("Catalog function error:", error);
-        throw new Error(await readFunctionError(error));
-      }
-
-      if (!data || data.error || data.success === false) {
-        console.error("Catalog response:", data);
-
-        const detail =
-          typeof data?.message === "string"
-            ? data.message
-            : typeof data?.error === "string"
-              ? data.error
-              : JSON.stringify(data || "Empty catalog response");
-
-        throw new Error(String(detail).slice(0, 500));
-      }
-
-      const records = findPlanRecords(data);
-      const uniquePlans = new Map();
-
-      records.forEach(plan => {
-        if (!uniquePlans.has(plan.token)) {
-          uniquePlans.set(plan.token, plan);
-        }
-      });
-
-      availablePlans = Array.from(uniquePlans.values());
-
-      if (!availablePlans.length) {
-        planSelect.innerHTML =
-          '<option value="">No recognized plans returned</option>';
-
-        setPlanHint(
-          "The supplier returned no plans in the format this page recognizes. Check the function logs."
-        );
-
-        console.log("Catalog response for debugging:", data);
-        return;
-      }
-
-      planSelect.innerHTML =
-        '<option value="">Choose a plan</option>';
-
-      availablePlans.forEach(plan => {
-        const option = document.createElement("option");
-        option.value = plan.token;
-        option.textContent =
-          plan.name + " — ₦" +
-          plan.amount.toLocaleString("en-NG");
-        planSelect.appendChild(option);
-      });
-
-      planSelect.disabled = false;
-
-      setPlanHint(
-        "Plans loaded. Prices shown are supplier amounts; customer selling prices are not configured here."
-      );
-
-    } catch (error) {
-      if (requestNumber !== loadSequence) return;
-
-      console.error("Catalog lookup failed:", error);
-
-      planSelect.innerHTML =
-        '<option value="">Could not load plans</option>';
-
-      setPlanHint(
-        "Plan lookup failed: " +
-        String(error?.message || "Unknown error").slice(0, 500)
-      );
-
-    } finally {
-      if (requestNumber === loadSequence) {
-        loadingPlans = false;
-        updateSummary();
-      }
-    }
-  }
-
-  document.querySelectorAll('input[name="network"]').forEach(input => {
-    input.addEventListener("change", loadPlans);
-  });
-
-  planTypeSelect.addEventListener("change", () => {
-    if (selectedNetwork()) loadPlans();
-  });
-
-  planSelect.addEventListener("change", updateSummary);
-  phoneInput.addEventListener("input", updateSummary);
-
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-
-    if (submitting) return;
-
-    result.style.display = "none";
-
-    const network = selectedNetwork();
-    const phone = phoneInput.value.trim();
-    const plan = selectedPlan();
-
-    if (!network) {
-      showMessage("Please choose a network.");
-      return;
-    }
-
-    if (!/^0[0-9]{10}$/.test(phone)) {
-      showMessage("Enter a valid 11-digit Nigerian phone number.");
-      return;
-    }
-
-    if (loadingPlans || !plan) {
-      showMessage("Wait for plans to load, then choose a plan.");
-      return;
-    }
-
-    submitting = true;
-    submitButton.disabled = true;
-    submitButton.textContent = "Sending test request...";
-
-    try {
-      const {
-        data: sessionData,
-        error: sessionError
-      } = await db.auth.getSession();
+      const { data: sessionData, error: sessionError } =
+        await db.auth.getSession();
 
       if (sessionError) throw sessionError;
 
@@ -690,94 +463,96 @@
       }
 
       const { data, error } = await db.functions.invoke(
-        "naijagateway-test-purchase",
+        "telehub-data-plan-catalog",
         {
           body: {
             network,
-            phone,
-            plan_type: planTypeSelect.value,
-            plan_token: plan.token
+            plan_type: "data"
           }
         }
       );
 
+      if (thisRequest !== requestNumber) return;
+
       if (error) {
-        console.error("Purchase function error:", error);
+        throw new Error(await readError(error));
+      }
 
-        const detail = await readFunctionError(error);
+      if (!data || data.success !== true || !Array.isArray(data.plans)) {
+        throw new Error(data?.error || "The saved catalog response was invalid.");
+      }
 
-        showMessage(
-          "Purchase request was not confirmed.\n\n" +
-          detail +
-          "\n\nCheck Orders before retrying to avoid duplicate requests."
-        );
+      availablePlans = data.plans
+        .filter(plan =>
+          typeof plan.token === "string" &&
+          typeof plan.name === "string" &&
+          Number.isFinite(Number(plan.selling_price))
+        )
+        .map(plan => ({
+          token: plan.token,
+          name: plan.name,
+          provider_cost: Number(plan.provider_cost),
+          selling_price: Number(plan.selling_price),
+          is_active: plan.is_active === true
+        }));
+
+      if (!availablePlans.length) {
+        planSelect.innerHTML =
+          '<option value="">No saved plans found</option>';
+        planHint.textContent =
+          "No saved data plans were found for this network. Check the saved catalog in Supabase.";
         return;
       }
 
-      if (!data) {
-        showMessage(
-          "The server returned an empty response. Check Orders before retrying."
-        );
-        return;
-      }
+      planSelect.innerHTML =
+        '<option value="">Choose a data plan</option>';
 
-      if (data.error || data.success === false) {
-        const detail =
-          typeof data.message === "string"
-            ? data.message
-            : typeof data.error === "string"
-              ? data.error
-              : JSON.stringify(data);
+      availablePlans.forEach(plan => {
+        const option = document.createElement("option");
+        option.value = plan.token;
+        option.textContent =
+          plan.name + " — " + formatNaira(plan.selling_price) +
+          (plan.is_active ? "" : " (Preview only)");
+        planSelect.appendChild(option);
+      });
 
-        showMessage(
-          String(detail).slice(0, 700) +
-          "\n\nCheck Orders before retrying."
-        );
-        return;
-      }
+      planSelect.disabled = false;
 
-      const messageParts = [
-        data.message || "The test request returned a response."
-      ];
-
-      if (data.order_id) {
-        messageParts.push("Order reference: " + data.order_id);
-      }
-
-      if (data.status) {
-        messageParts.push("Status: " + data.status);
-      }
-
-      showMessage(messageParts.join("\n"));
-
-      if (data.order_id) {
-        const link = document.createElement("a");
-        link.href = "orders.html";
-        link.textContent = "View My Orders";
-        result.appendChild(document.createTextNode("\n"));
-        result.appendChild(link);
-      }
+      planHint.textContent =
+        availablePlans.length + " saved plans loaded. " +
+        "Purchases remain disabled until they are reviewed and activated.";
 
     } catch (error) {
-      console.error("Unexpected purchase error:", error);
+      if (thisRequest !== requestNumber) return;
 
-      showMessage(
-        String(error?.message || "Unexpected error") +
-        "\n\nCheck Orders before retrying to avoid duplicate requests."
-      );
+      console.error("Saved data catalog error:", error);
+
+      planSelect.innerHTML =
+        '<option value="">Could not load plans</option>';
+
+      planHint.textContent =
+        "Could not load saved plans: " +
+        String(error?.message || "Unknown error").slice(0, 300);
 
     } finally {
-      submitting = false;
-      submitButton.disabled = false;
-      submitButton.textContent = "Submit Test Order Request";
+      if (thisRequest === requestNumber) {
+        loadingPlans = false;
+        updateSummary();
+      }
     }
+  }
+
+  document.querySelectorAll('input[name="network"]').forEach(input => {
+    input.addEventListener("change", loadPlans);
   });
+
+  planSelect.addEventListener("change", updateSummary);
+  phoneInput.addEventListener("input", updateSummary);
 
   updateSummary();
 })();
 </script>
 
-<!-- Authentication guard: keep this before the closing body tag. -->
 <script src="auth-guard.js"></script>
 </body>
 </html>
