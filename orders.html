@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0d0913">
   <title>My Orders | TeleHub</title>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
@@ -28,14 +29,18 @@
     body {
       min-height: 100vh;
       margin: 0;
-      padding: 24px 16px 100px;
+      padding: 24px 16px 110px;
       background: var(--bg);
       color: #fff;
       font-family: Arial, Helvetica, sans-serif;
       line-height: 1.5;
     }
 
-    button, a { -webkit-tap-highlight-color: transparent; }
+    button, a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button { font-family: inherit; }
 
     .container {
       max-width: 760px;
@@ -115,6 +120,16 @@
       background: #30263f;
       color: #e9d5ff;
       font-size: 12px;
+    }
+
+    .status.completed {
+      background: #153b2b;
+      color: #a7f3c5;
+    }
+
+    .status.failed {
+      background: #492126;
+      color: #ffb6bf;
     }
 
     .details {
@@ -210,8 +225,8 @@
       <div class="brand">TELEHUB</div>
       <h1>My Orders</h1>
       <p class="muted">
-        View your orders, check electricity transaction status,
-        and see the latest status recorded for each order.
+        Track your orders and check the latest recorded status
+        of supported transactions.
       </p>
     </header>
 
@@ -325,7 +340,8 @@
       }
 
       if (
-        ["failed", "cancelled", "canceled", "rejected", "refunded"].includes(status)
+        ["failed", "failure", "cancelled", "canceled",
+         "rejected", "refunded"].includes(status)
       ) {
         return "failed";
       }
@@ -355,8 +371,6 @@
     }
 
     async function reconcileElectricityOrder(order, button) {
-      const originalText = "Check provider status";
-
       button.disabled = true;
       button.textContent = "Checking status...";
 
@@ -379,23 +393,20 @@
 
         const status = String(data.status || "").toLowerCase();
 
-        if (status === "successful") {
+        if (status === "successful" || status === "completed") {
           window.alert(
-            "The provider confirmed this electricity order as successful."
+            "The provider reports this electricity order as successful."
           );
-        } else if (
-          status === "failed" ||
-          status === "refunded"
-        ) {
+        } else if (status === "failed" || status === "refunded") {
           window.alert(
-            "The order has been confirmed as failed or refunded. " +
+            "The order is reported as failed or refunded. " +
             "Check your transaction history for the recorded refund."
           );
         } else {
           window.alert(
+            data.message ||
             data.error ||
-            "The order is still processing. Its wallet reservation " +
-            "has not been automatically released."
+            "The order is not confirmed yet. It remains under review."
           );
         }
 
@@ -404,13 +415,66 @@
         console.error("Electricity reconciliation error:", error);
 
         window.alert(
-          "The provider status could not be confirmed. " +
-          "No new electricity purchase was initiated. " +
-          "Please try again later."
+          "The electricity status could not be confirmed. " +
+          "No new purchase was submitted by this page."
         );
 
         button.disabled = false;
-        button.textContent = originalText;
+        button.textContent = "Check provider status";
+      }
+    }
+
+    async function reconcileAirtimeOrder(order, button) {
+      button.disabled = true;
+      button.textContent = "Checking status...";
+
+      try {
+        const { data, error } = await db.functions.invoke(
+          "naijagateway-wallet-airtime-reconcile",
+          {
+            body: {
+              order_id: order.id
+            }
+          }
+        );
+
+        if (error) throw error;
+
+        if (!data) {
+          throw new Error("The status service returned no response.");
+        }
+
+        const status = String(data.status || "").toLowerCase();
+
+        if (status === "successful" || status === "completed") {
+          window.alert(
+            "The airtime provider confirmed success."
+          );
+        } else if (status === "failed" || status === "refunded") {
+          window.alert(
+            "The order is reported as failed or refunded. " +
+            "Check your transaction history for the recorded refund."
+          );
+        } else {
+          window.alert(
+            data.message ||
+            data.error ||
+            "The status is not confirmed yet. " +
+            "Your order remains under review."
+          );
+        }
+
+        await loadOrders();
+      } catch (error) {
+        console.error("Airtime reconciliation error:", error);
+
+        window.alert(
+          "The airtime status checker is unavailable or disabled. " +
+          "No new airtime purchase was submitted."
+        );
+
+        button.disabled = false;
+        button.textContent = "Check provider status";
       }
     }
 
@@ -425,7 +489,7 @@
       if (!visible.length) {
         showMessage(
           orders.length === 0
-            ? "You have no orders recorded yet. Your orders will appear here when saved."
+            ? "You have no orders recorded yet. Your saved orders will appear here."
             : "There are no orders matching this filter."
         );
         return;
@@ -451,8 +515,10 @@
 
         top.append(service, amount);
 
+        const normalizedStatus = normalizeStatus(order.status);
+
         const status = document.createElement("span");
-        status.className = "status";
+        status.className = "status " + normalizedStatus;
         status.textContent = safeText(order.status, "pending")
           .replace(/[_-]/g, " ")
           .replace(/\b\w/g, character => character.toUpperCase());
@@ -478,20 +544,28 @@
 
         card.append(top, status, details);
 
-        const isElectricity =
-          String(order.service_type || "").toLowerCase() === "electricity";
+        const serviceType = String(
+          order.service_type || ""
+        ).toLowerCase();
 
         const isProcessing =
           String(order.status || "").toLowerCase() === "processing";
 
-        if (isElectricity && isProcessing) {
+        if (
+          isProcessing &&
+          (serviceType === "airtime" || serviceType === "electricity")
+        ) {
           const button = document.createElement("button");
           button.type = "button";
           button.className = "retry";
           button.textContent = "Check provider status";
 
           button.addEventListener("click", () => {
-            reconcileElectricityOrder(order, button);
+            if (serviceType === "airtime") {
+              reconcileAirtimeOrder(order, button);
+            } else {
+              reconcileElectricityOrder(order, button);
+            }
           });
 
           card.appendChild(button);
@@ -499,8 +573,8 @@
           const note = document.createElement("div");
           note.className = "details";
           note.textContent =
-            "Checking status does not create another purchase. " +
-            "If the provider has not confirmed the outcome, this order stays processing.";
+            "Checking status does not intentionally submit another purchase. " +
+            "Unconfirmed orders remain processing.";
 
           card.appendChild(note);
         }
