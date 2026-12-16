@@ -64,11 +64,6 @@
       white-space: nowrap;
     }
 
-    .back:hover {
-      border-color: var(--purple);
-      color: var(--light);
-    }
-
     .eyebrow {
       color: var(--light);
       font-size: 12px;
@@ -317,9 +312,8 @@
 
   <div class="notice">
     <strong>Real payments are currently disabled.</strong>
-    You can prepare an order and submit a test order, but this page will
-    not deduct wallet funds or deliver airtime. Live purchases must be
-    enabled securely on the server after provider verification.
+    You can save a test order and test the Billam catalogue connection.
+    Neither action purchases airtime or deducts wallet funds.
   </div>
 
   <section class="panel">
@@ -348,6 +342,19 @@
           9mobile / T2
         </label>
       </div>
+
+      <button
+        class="secondary"
+        id="testBillamButton"
+        type="button"
+      >
+        Test Billam Connection
+      </button>
+
+      <p class="hint">
+        Catalogue test only. Sign in first. This button must not purchase
+        airtime or deduct funds.
+      </p>
 
       <label class="field-label" for="phone">
         Recipient phone number
@@ -471,9 +478,11 @@ const phoneInput = document.getElementById("phone");
 const amountInput = document.getElementById("amount");
 const submitButton = document.getElementById("submitButton");
 const paymentButton = document.getElementById("paymentButton");
+const testBillamButton = document.getElementById("testBillamButton");
 const result = document.getElementById("result");
 
 let submitting = false;
+let testingBillam = false;
 
 const networkNames = {
   mtn: "MTN",
@@ -583,7 +592,7 @@ async function getSignedInUser() {
 
   if (error || !data?.user) {
     throw new Error(
-      "Please sign in before submitting a test order."
+      "Please sign in to Tele-Hub before continuing."
     );
   }
 
@@ -591,11 +600,147 @@ async function getSignedInUser() {
 }
 
 /*
- * Saves a pending test order only.
- * This does not call an airtime provider or debit a wallet.
+ * BILLAM CATALOGUE TEST
  *
- * The existing Supabase orders table must support these fields
- * and allow the signed-in user to insert their own order under RLS.
+ * Calls the existing Supabase Edge Function.
+ * BILLAM_API_KEY must remain in Supabase server-side secrets.
+ * This code never calls the provider's purchase endpoint.
+ */
+testBillamButton.addEventListener("click", async function () {
+  if (testingBillam) return;
+
+  testingBillam = true;
+  testBillamButton.disabled = true;
+  testBillamButton.textContent = "Testing Billam...";
+
+  showMessage(
+    "Checking your sign-in and Billam catalogue connection. " +
+    "No purchase will be made.",
+    "info"
+  );
+
+  try {
+    await getSignedInUser();
+
+    const { data, error } = await db.functions.invoke(
+      "billam-airtime-catalog",
+      {
+        body: {}
+      }
+    );
+
+    if (error) {
+      throw new Error(
+        error.message ||
+        "Could not contact the Billam catalogue function."
+      );
+    }
+
+    if (!data || typeof data !== "object") {
+      throw new Error(
+        "The function returned an empty or unexpected response. " +
+        "Check the Supabase Edge Function logs."
+      );
+    }
+
+    if (data.success === false || data.error) {
+      throw new Error(
+        typeof data.error === "string"
+          ? data.error
+          : "Billam did not return a successful catalogue response."
+      );
+    }
+
+    /*
+     * Accept common catalogue response shapes without displaying
+     * the complete response, headers, credentials or other secrets.
+     */
+    let networks = [];
+
+    if (Array.isArray(data.networks)) {
+      networks = data.networks;
+    } else if (Array.isArray(data.data?.networks)) {
+      networks = data.data.networks;
+    } else if (Array.isArray(data.catalogue)) {
+      networks = data.catalogue;
+    } else if (Array.isArray(data.catalog)) {
+      networks = data.catalog;
+    } else if (Array.isArray(data.data)) {
+      networks = data.data;
+    }
+
+    if (data.success === true && networks.length === 0) {
+      showMessage(
+        "The Billam function reports success, but this page could not " +
+        "find a network list in its response.\n\n" +
+        "The function may use a different response format. Check the " +
+        "billam-airtime-catalog function code and its logs before " +
+        "changing anything. No airtime was purchased.",
+        "info"
+      );
+      return;
+    }
+
+    if (networks.length === 0) {
+      showMessage(
+        "The function responded, but no recognised network list was found. " +
+        "This does not yet confirm that the Billam catalogue is working.\n\n" +
+        "Check the function response format and Supabase logs. " +
+        "No purchase was requested.",
+        "info"
+      );
+      return;
+    }
+
+    const networkNamesReturned = networks.map(function (network) {
+      if (typeof network === "string") {
+        return network;
+      }
+
+      if (network && typeof network === "object") {
+        return (
+          network.name ||
+          network.network_name ||
+          network.network ||
+          network.code ||
+          network.id ||
+          "Network returned"
+        );
+      }
+
+      return "Network returned";
+    });
+
+    showMessage(
+      "BILLAM CATALOGUE RESPONSE RECEIVED\n\n" +
+      "Provider: " + (data.provider || "Billam") + "\n" +
+      "Networks returned: " + networks.length + "\n\n" +
+      networkNamesReturned.join("\n") +
+      "\n\nCatalogue test only. No airtime was purchased and no wallet " +
+      "funds were deducted.",
+      "success"
+    );
+
+  } catch (error) {
+    showMessage(
+      "BILLAM TEST FAILED\n\n" +
+      (error.message || "An unexpected error occurred.") +
+      "\n\nNo airtime purchase was requested. If this is a function " +
+      "error, check the Supabase Edge Function logs and confirm the " +
+      "function is deployed.",
+      "error"
+    );
+
+  } finally {
+    testingBillam = false;
+    testBillamButton.disabled = false;
+    testBillamButton.textContent = "Test Billam Connection";
+  }
+});
+
+/*
+ * Saves a pending test order only.
+ * It does not call Billam to buy airtime or debit a wallet.
  */
 async function submitTestOrder(event) {
   event.preventDefault();
@@ -615,7 +760,7 @@ async function submitTestOrder(event) {
 
   submitting = true;
   submitButton.disabled = true;
-  submitButton.textContent = "Saving Test Order…";
+  submitButton.textContent = "Saving Test Order...";
   paymentButton.disabled = true;
 
   try {
@@ -669,12 +814,12 @@ async function submitTestOrder(event) {
     submitButton.disabled = false;
     submitButton.textContent = "Submit Test Order";
 
-    /* Real purchases remain locked regardless of form state. */
+    /* Real purchases stay disabled. */
     paymentButton.disabled = true;
   }
 }
 
-/* Do not attempt a live purchase from this page yet. */
+/* Keep live airtime purchases locked. */
 paymentButton.addEventListener("click", () => {
   showMessage(
     "Real airtime purchases are disabled until the provider integration, " +
