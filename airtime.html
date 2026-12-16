@@ -255,11 +255,13 @@
       line-height: 1.7;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
+      font-size: 13px;
     }
 
     #result.info {
       display: block;
       background: #211635;
+      color: var(--silver);
     }
 
     #result.success {
@@ -310,9 +312,9 @@
 
   <div class="notice">
     <strong>Real airtime purchases are disabled.</strong>
-    You can test the Billam catalogue, test the purchase-function
-    validation, and save a test order. These tests must not purchase
-    airtime or deduct wallet funds.
+    You can test the Billam catalogue, test server-side input validation,
+    and save a test order. These tests must not purchase airtime or
+    deduct wallet funds.
   </div>
 
   <section class="panel">
@@ -346,14 +348,14 @@
         Test Billam Catalogue
       </button>
 
-      <button class="secondary" id="testPurchaseFunctionButton" type="button">
+      <button class="secondary"
+        id="testPurchaseFunctionButton" type="button">
         Test Purchase Function — No Purchase
       </button>
 
       <p class="hint">
-        The purchase-function test intentionally sends an invalid amount
-        to test input validation. It must not be treated as a real
-        purchase or as proof that live purchasing is ready.
+        The purchase-function test deliberately sends amount 0.
+        Do not change it to a valid amount for testing.
       </p>
 
       <label class="field-label" for="phone">
@@ -478,13 +480,10 @@ const phoneInput = document.getElementById("phone");
 const amountInput = document.getElementById("amount");
 const submitButton = document.getElementById("submitButton");
 const paymentButton = document.getElementById("paymentButton");
-
 const testBillamButton =
   document.getElementById("testBillamButton");
-
 const testPurchaseFunctionButton =
   document.getElementById("testPurchaseFunctionButton");
-
 const result = document.getElementById("result");
 
 let submitting = false;
@@ -616,11 +615,69 @@ async function getSignedInUser() {
 }
 
 /*
+ * Read a Supabase function error response safely.
+ * Clone the Response before reading it so the original response
+ * body is not consumed by our diagnostic code.
+ */
+async function readFunctionError(error) {
+  const output = {
+    message: error?.message || "The function request failed.",
+    status: "",
+    code: "",
+    serverMessage: "",
+    raw: ""
+  };
+
+  try {
+    const context = error?.context;
+
+    if (context && typeof context.clone === "function") {
+      const response = context.clone();
+
+      output.status = response.status
+        ? String(response.status)
+        : "";
+
+      output.raw = await response.text();
+
+      if (output.raw) {
+        try {
+          const body = JSON.parse(output.raw);
+
+          output.code =
+            body.code ||
+            body.error_code ||
+            "";
+
+          output.serverMessage =
+            body.error ||
+            body.message ||
+            body.msg ||
+            "";
+        } catch (_) {
+          // The response was text rather than JSON.
+        }
+      }
+    } else if (context && typeof context === "object") {
+      output.code = context.code || "";
+      output.serverMessage =
+        context.error ||
+        context.message ||
+        "";
+      output.raw = JSON.stringify(context);
+    }
+  } catch (_) {
+    // Keep the original Supabase error if details cannot be read.
+  }
+
+  return output;
+}
+
+/*
  * BILLAM CATALOGUE TEST
  *
- * Calls the deployed catalogue Edge Function.
- * The Billam API key stays in Supabase secrets.
- * This does not call the airtime purchase endpoint.
+ * Calls the catalogue Edge Function only.
+ * Does not call the airtime purchase endpoint.
  */
 testBillamButton.addEventListener("click", async () => {
   if (testingBillam) return;
@@ -643,13 +700,20 @@ testBillamButton.addEventListener("click", async () => {
     );
 
     if (error) {
-      throw new Error(
-        error.message || "Could not contact the catalogue function."
-      );
+      const details = await readFunctionError(error);
+
+      throw new Error([
+        details.message,
+        details.status ? "HTTP status: " + details.status : "",
+        details.serverMessage,
+        details.code ? "Code: " + details.code : ""
+      ].filter(Boolean).join("\n"));
     }
 
     if (!data || typeof data !== "object") {
-      throw new Error("The catalogue function returned an unexpected response.");
+      throw new Error(
+        "The catalogue function returned an unexpected response."
+      );
     }
 
     if (data.success === false || data.error) {
@@ -676,9 +740,10 @@ testBillamButton.addEventListener("click", async () => {
 
     if (networks.length === 0) {
       showMessage(
-        "The function responded, but this page could not identify " +
-        "a network list in its response. Check the function response " +
-        "format and Supabase logs. No purchase was requested.",
+        "The catalogue function responded, but this page could not " +
+        "identify a network list in the response.\n\n" +
+        "Check the catalogue function's response format. " +
+        "No purchase was requested.",
         "info"
       );
       return;
@@ -723,14 +788,12 @@ testBillamButton.addEventListener("click", async () => {
 });
 
 /*
- * PURCHASE-FUNCTION CONNECTIVITY TEST
+ * PURCHASE-FUNCTION VALIDATION TEST
  *
- * IMPORTANT:
- * The intentionally invalid amount of 0 is sent to test server-side
- * validation. It is not a valid airtime purchase request.
+ * Sends amount 0 intentionally.
+ * Do not change amount: 0 to a valid purchase amount.
  *
- * Do not change this to a valid amount for testing.
- * This test does not confirm that live purchases are safe or ready.
+ * Real purchases remain disabled on the server.
  */
 testPurchaseFunctionButton.addEventListener("click", async () => {
   if (testingPurchaseFunction) return;
@@ -756,8 +819,8 @@ testPurchaseFunctionButton.addEventListener("click", async () => {
     }
 
     showMessage(
-      "Contacting the airtime purchase function with an intentionally " +
-      "invalid amount. No valid purchase is being requested.",
+      "Contacting the purchase function using an intentionally " +
+      "invalid amount of 0. No valid purchase is being requested.",
       "info"
     );
 
@@ -772,34 +835,29 @@ testPurchaseFunctionButton.addEventListener("click", async () => {
       }
     );
 
-    /*
-     * A rejected invalid request is expected for this test.
-     * Supabase may return a non-2xx error rather than data.
-     */
     if (error) {
-      let details = null;
-
-      try {
-        if (error.context && typeof error.context.json === "function") {
-          details = await error.context.json();
-        }
-      } catch (_) {
-        // Error response was not readable as JSON.
-      }
+      const details = await readFunctionError(error);
 
       const description = [
-        error.message || "The function rejected the request.",
-        details?.code || "",
-        details?.message || ""
+        "Supabase message: " + details.message,
+        details.status ? "HTTP status: " + details.status : "",
+        details.code ? "Server code: " + details.code : "",
+        details.serverMessage
+          ? "Server message: " + details.serverMessage
+          : "",
+        details.raw
+          ? "Raw server response: " + details.raw
+          : ""
       ].filter(Boolean).join("\n");
 
       showMessage(
-        "PURCHASE FUNCTION REPLIED\n\n" +
+        "PURCHASE FUNCTION TEST RESULT\n\n" +
         description +
-        "\n\nThis was an invalid-input connectivity test only. " +
-        "It does not prove live purchases are enabled or safe. " +
-        "No valid purchase was requested. Check the Supabase function " +
-        "logs if you need to confirm the exact server-side validation result.",
+        "\n\nThis was an invalid-input test only. " +
+        "An HTTP 400 response can mean the server received and rejected " +
+        "the invalid amount as expected. It does not prove live " +
+        "purchases are enabled or safe.\n\n" +
+        "No valid purchase was requested. Real purchases remain disabled.",
         "info"
       );
 
@@ -808,8 +866,8 @@ testPurchaseFunctionButton.addEventListener("click", async () => {
 
     if (!data || typeof data !== "object") {
       showMessage(
-        "The purchase function returned an unexpected response. " +
-        "Check the Supabase Edge Function logs. No valid purchase was requested.",
+        "The purchase function returned an unexpected response.\n\n" +
+        "No valid purchase was requested. Real purchases remain disabled.",
         "info"
       );
       return;
@@ -817,10 +875,14 @@ testPurchaseFunctionButton.addEventListener("click", async () => {
 
     showMessage(
       "PURCHASE FUNCTION RESPONDED\n\n" +
-      "Response code: " + (data.code || "Not provided") + "\n" +
-      "Message: " + (data.message || "No message provided") + "\n\n" +
-      "This test used amount 0 and does not verify live-purchase readiness. " +
-      "No valid purchase was requested.",
+      "Code: " + (data.code || "Not provided") + "\n" +
+      "Message: " + (
+        data.message ||
+        data.error ||
+        "No message provided"
+      ) +
+      "\n\nNo valid purchase was requested. " +
+      "Real purchases remain disabled.",
       "info"
     );
 
@@ -844,7 +906,8 @@ testPurchaseFunctionButton.addEventListener("click", async () => {
 /*
  * SAVE A TEST ORDER ONLY
  *
- * Does not call Billam's purchase API and does not debit a wallet.
+ * This inserts a pending test order.
+ * It does not call Billam's purchase API and does not debit a wallet.
  */
 async function submitTestOrder(event) {
   event.preventDefault();
@@ -917,7 +980,7 @@ async function submitTestOrder(event) {
     submitButton.disabled = false;
     submitButton.textContent = "Submit Test Order";
 
-    // Keep live purchases disabled.
+    // Keep real purchases disabled.
     paymentButton.disabled = true;
   }
 }
