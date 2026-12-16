@@ -144,7 +144,7 @@
 
     .types {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
 
@@ -152,13 +152,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 8px;
       min-height: 52px;
-      padding: 10px 4px;
+      padding: 12px;
       border: 1px solid var(--border);
       border-radius: 13px;
       background: var(--panel2);
-      font-size: 13px;
+      font-size: 14px;
       cursor: pointer;
     }
 
@@ -320,16 +320,18 @@
 
   <div class="eyebrow">STAY CONNECTED</div>
   <h1>Buy Data</h1>
+
   <p class="muted">
-    Choose your network, enter the recipient's number,
-    then select a data category to see available plans.
+    Choose your network, enter the recipient's phone number,
+    and select SME or Gifting to view available plans.
   </p>
 
   <div class="notice">
     <strong>Data catalogue testing</strong><br>
-    Available plans depend on the information returned by Billam.
-    Prices shown are catalogue prices and have not yet been confirmed
-    as final customer prices. Purchases and wallet deductions are disabled.
+    This page loads the Billam data catalogue. Plans are filtered
+    by their available category information. Catalogue prices have
+    not yet been confirmed as final customer selling prices.
+    Purchases and wallet deductions are disabled.
   </div>
 
   <section class="panel">
@@ -358,7 +360,7 @@
       </label>
     </div>
 
-    <!-- STEP 2: PHONE NUMBER -->
+    <!-- STEP 2: PHONE -->
     <label class="field-label" for="phone">
       2. Recipient phone number
     </label>
@@ -374,7 +376,7 @@
     >
 
     <p class="hint" id="phoneHint">
-      Enter the 11-digit Nigerian phone number that will receive the data.
+      Enter the 11-digit Nigerian number that will receive the data.
     </p>
 
     <!-- STEP 3: DATA CATEGORY -->
@@ -390,28 +392,20 @@
         <input type="radio" name="dataType" value="Gifting">
         Gifting
       </label>
-
-      <label class="type-option">
-        <input type="radio" name="dataType" value="Data">
-        Data
-      </label>
     </div>
 
-    <!-- STEP 4: AUTOMATIC PLAN CARDS -->
+    <!-- STEP 4: PLAN CARDS -->
     <label class="field-label">4. Available plans</label>
 
     <p class="hint" id="planHint" aria-live="polite">
-      Choose a network, enter the phone number, and select a data type.
-      Matching plans will appear here.
+      Choose a network, enter the recipient number, and select SME
+      or Gifting. Matching plans will appear here automatically.
     </p>
 
-    <div
-      class="plans-grid"
-      id="plansGrid"
-      aria-live="polite"
-    >
+    <div class="plans-grid" id="plansGrid" aria-live="polite">
       <div class="empty-plans">
-        Your available plans will appear here after you complete the selections above.
+        Your available plans will appear here after you complete
+        the selections above.
       </div>
     </div>
 
@@ -443,11 +437,7 @@
       </div>
     </div>
 
-    <button
-      type="button"
-      class="disabled-button"
-      disabled
-    >
+    <button type="button" class="disabled-button" disabled>
       Purchases Not Enabled
     </button>
 
@@ -497,10 +487,6 @@ function selectedType() {
   )?.value || "";
 }
 
-function validPhone() {
-  return /^0[0-9]{10}$/.test(phoneInput.value.trim());
-}
-
 function money(value) {
   const amount = Number(value);
 
@@ -509,11 +495,6 @@ function money(value) {
   }
 
   return "₦" + amount.toLocaleString("en-NG");
-}
-
-function showMessage(text) {
-  result.style.display = "block";
-  result.textContent = String(text);
 }
 
 function updateSummary() {
@@ -536,62 +517,40 @@ function updateSummary() {
 }
 
 /*
- * Categorize a provider plan using its type/name metadata.
- *
- * Exact plan_type metadata takes priority. Text matching is
- * only a fallback, so unclear provider names are not guessed
- * into a category.
+ * Classify only SME and Gifting.
+ * Do not guess that an unlabelled plan belongs to either category.
  */
 function classifyPlan(plan) {
-  const rawType = String(
+  const type = String(
     plan.plan_type || ""
   ).trim().toLowerCase();
 
-  const name = String(plan.name || "").trim();
+  const name = String(
+    plan.name || ""
+  ).trim().toLowerCase();
 
-  const searchableText = [
-    name,
-    plan.size || "",
-    plan.validity || ""
-  ].join(" ").toLowerCase();
+  const size = String(
+    plan.size || ""
+  ).trim().toLowerCase();
 
-  const categoryText = rawType + " " + searchableText;
+  const text = type + " " + name + " " + size;
 
-  if (
-    /\bsme\b/.test(rawType) ||
-    /\bsme\b/.test(searchableText)
-  ) {
+  if (/\bsme\b/.test(text)) {
     return "SME";
   }
 
-  if (
-    /\bgifting\b/.test(rawType) ||
-    /\bgift\b/.test(rawType) ||
-    /\bgifting\b/.test(searchableText) ||
-    /\bgift\b/.test(searchableText)
-  ) {
+  if (/\bgifting\b|\bgift\b/.test(text)) {
     return "Gifting";
   }
 
-  /*
-   * Only classify a generic Data plan when the provider
-   * explicitly identifies it as data and not SME/Gifting.
-   */
-  if (
-    /\bdata\b/.test(rawType) &&
-    !/\bsme\b|\bgift(?:ing)?\b/.test(rawType)
-  ) {
-    return "Data";
-  }
-
-  if (
-    /\bdata\b/.test(searchableText) &&
-    !/\bsme\b|\bgift(?:ing)?\b/.test(searchableText)
-  ) {
-    return "Data";
-  }
-
   return "";
+}
+
+function showEmpty(text) {
+  const box = document.createElement("div");
+  box.className = "empty-plans";
+  box.textContent = text;
+  plansGrid.appendChild(box);
 }
 
 function renderPlans() {
@@ -603,21 +562,23 @@ function renderPlans() {
   plansGrid.replaceChildren();
 
   if (!network) {
-    showEmpty("First, choose MTN, Airtel, Glo, or 9mobile.");
-    planHint.textContent = "Choose your network first.";
+    showEmpty("Choose MTN, Airtel, Glo, or 9mobile first.");
+    planHint.textContent = "Choose your network.";
     updateSummary();
     return;
   }
 
   if (!/^0[0-9]{10}$/.test(phone)) {
-    showEmpty("Enter a valid 11-digit Nigerian recipient number to view plans.");
+    showEmpty(
+      "Enter a valid 11-digit Nigerian recipient number to view plans."
+    );
     planHint.textContent = "Enter the recipient's phone number.";
     updateSummary();
     return;
   }
 
   if (!type) {
-    showEmpty("Choose SME, Gifting, or Data to see matching plans.");
+    showEmpty("Choose SME or Gifting to see matching plans.");
     planHint.textContent = "Select a data type.";
     updateSummary();
     return;
@@ -630,20 +591,19 @@ function renderPlans() {
     return;
   }
 
-  const matchingPlans = allPlans.filter(plan =>
-    classifyPlan(plan) === type
+  const matchingPlans = allPlans.filter(
+    plan => classifyPlan(plan) === type
   );
 
   if (matchingPlans.length === 0) {
     showEmpty(
-      "No plans could be identified for " + type +
-      " on " + network +
-      ". Billam must return a clear plan category for these plans. " +
-      "Please verify the catalogue metadata before enabling purchases."
+      "No " + type + " plans could be identified for " + network +
+      ". Billam's category labels may differ. Check the catalogue " +
+      "response before enabling purchases."
     );
 
     planHint.textContent =
-      "No matching plans found. The provider's category labels may need checking.";
+      "No matching plans found in the available catalogue.";
 
     updateSummary();
     return;
@@ -666,13 +626,12 @@ function renderPlans() {
     const details = document.createElement("span");
     details.className = "plan-detail";
 
-    const detailParts = [];
+    const parts = [];
 
-    if (plan.size) detailParts.push(plan.size);
-    if (plan.validity) detailParts.push(plan.validity);
+    if (plan.size) parts.push(plan.size);
+    if (plan.validity) parts.push(plan.validity);
 
-    details.textContent = detailParts.join(" · ") ||
-      "Catalogue plan";
+    details.textContent = parts.join(" · ") || "Catalogue plan";
 
     card.append(name, price, details);
 
@@ -690,20 +649,11 @@ function renderPlans() {
   });
 
   planHint.textContent =
-    matchingPlans.length + " matching " + type +
-    " plan(s) found for " + network +
+    matchingPlans.length + " " + type +
+    " plan(s) available for " + network +
     ". Tap a plan box to select it.";
 
   updateSummary();
-}
-
-function showEmpty(text) {
-  const box = document.createElement("div");
-
-  box.className = "empty-plans";
-  box.textContent = text;
-
-  plansGrid.appendChild(box);
 }
 
 async function loadPlans() {
@@ -716,10 +666,9 @@ async function loadPlans() {
 
   result.style.display = "none";
   plansGrid.replaceChildren();
+  showEmpty("Loading available plans…");
 
-  showEmpty("Loading the available network plans…");
-  planHint.textContent = "Contacting the data catalogue.";
-
+  planHint.textContent = "Contacting the Billam catalogue.";
   updateSummary();
 
   if (!network) {
@@ -733,9 +682,7 @@ async function loadPlans() {
       error: sessionError
     } = await db.auth.getSession();
 
-    if (sessionError) {
-      throw sessionError;
-    }
+    if (sessionError) throw sessionError;
 
     if (!sessionData.session) {
       window.location.href =
@@ -757,9 +704,7 @@ async function loadPlans() {
 
     if (thisRequest !== requestNumber) return;
 
-    if (error) {
-      throw error;
-    }
+    if (error) throw error;
 
     if (
       !data ||
@@ -768,7 +713,7 @@ async function loadPlans() {
     ) {
       throw new Error(
         data?.error ||
-        "The catalogue returned an unexpected response."
+        "Billam returned an unexpected catalogue response."
       );
     }
 
@@ -780,13 +725,12 @@ async function loadPlans() {
     );
 
     loadedNetwork = network;
-
     renderPlans();
 
   } catch (error) {
     if (thisRequest !== requestNumber) return;
 
-    console.error("Data catalogue error:", error);
+    console.error("Billam catalogue error:", error);
 
     planHint.textContent =
       "Could not load plans. Check the catalogue function and provider API.";
@@ -794,13 +738,13 @@ async function loadPlans() {
     plansGrid.replaceChildren();
 
     showEmpty(
-      "Plans could not be loaded. Check your internet connection " +
-      "and the Billam catalogue integration. No purchase was made."
+      "Plans could not be loaded. Check your connection and the " +
+      "Billam catalogue integration. No purchase was made."
     );
 
-    showMessage(
-      error?.message || "The catalogue request failed."
-    );
+    result.style.display = "block";
+    result.textContent =
+      error?.message || "The catalogue request failed.";
   }
 }
 
