@@ -9,217 +9,238 @@
 
   <style>
     :root {
-      --bg:#0b0713;
-      --panel:#171025;
-      --purple:#9b5cff;
-      --light:#c6a4ff;
-      --silver:#d9d6e3;
-      --muted:#aaa2bd;
-      --border:#38284d;
-      --success:#70e0ac;
-      --danger:#ff8585;
+      --bg: #0b0713;
+      --panel: #171025;
+      --purple: #9b5cff;
+      --light: #c6a4ff;
+      --silver: #d9d6e3;
+      --muted: #aaa2bd;
+      --border: #38284d;
+      --success: #70e0ac;
+      --danger: #ff8585;
     }
 
-    * { box-sizing:border-box; }
+    * { box-sizing: border-box; }
 
     body {
-      margin:0;
-      padding:24px 15px 40px;
-      background:var(--bg);
-      color:#f7f3ff;
-      font-family:Arial,Helvetica,sans-serif;
+      margin: 0;
+      padding: 24px 15px 40px;
+      background: var(--bg);
+      color: #f7f3ff;
+      font-family: Arial, Helvetica, sans-serif;
     }
 
     .container {
-      width:100%;
-      max-width:700px;
-      margin:auto;
+      width: 100%;
+      max-width: 700px;
+      margin: auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
     }
 
     .brand {
-      font-size:29px;
-      font-weight:800;
-      margin-bottom:24px;
+      font-size: 29px;
+      font-weight: 800;
     }
 
-    .brand span { color:var(--light); }
+    .brand span { color: var(--light); }
 
     .back {
-      display:inline-block;
-      padding:13px 18px;
-      margin-bottom:28px;
-      border:1px solid var(--purple);
-      border-radius:14px;
-      background:var(--panel);
-      color:var(--light);
-      text-decoration:none;
+      display: inline-block;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel);
+      color: var(--silver);
+      text-decoration: none;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .back:hover {
+      border-color: var(--purple);
+      color: var(--light);
     }
 
     .eyebrow {
-      color:var(--light);
-      font-weight:bold;
-      letter-spacing:3px;
+      color: var(--light);
+      font-weight: bold;
+      letter-spacing: 3px;
+      font-size: 12px;
     }
 
     h1 {
-      font-size:clamp(30px,7vw,42px);
-      margin:12px 0;
+      font-size: clamp(30px, 7vw, 42px);
+      margin: 12px 0;
     }
 
-    .subtitle,.hint {
-      color:var(--muted);
-      line-height:1.7;
+    .subtitle, .hint {
+      color: var(--muted);
+      line-height: 1.7;
     }
 
-    .panel,.notice {
-      padding:20px;
-      margin-bottom:20px;
-      border:1px solid var(--border);
-      border-radius:20px;
-      background:var(--panel);
+    .panel, .notice {
+      padding: 20px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: var(--panel);
     }
 
     .notice {
-      background:#100b19;
-      line-height:1.8;
+      background: #100b19;
+      line-height: 1.8;
     }
 
     label {
-      display:block;
-      margin:20px 0 9px;
-      color:var(--silver);
-      font-weight:bold;
+      display: block;
+      margin: 20px 0 9px;
+      color: var(--silver);
+      font-weight: bold;
     }
 
-    input,select {
-      width:100%;
-      min-height:52px;
-      padding:13px;
-      border:1px solid var(--border);
-      border-radius:12px;
-      background:#0e0918;
-      color:white;
-      font-size:16px;
+    input, select {
+      width: 100%;
+      min-height: 52px;
+      padding: 13px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #0e0918;
+      color: white;
+      font-size: 16px;
     }
 
-    input[readonly] { color:var(--silver); }
+    input[readonly] { color: var(--silver); }
 
-    .hint { font-size:13px; }
+    input:focus, select:focus {
+      outline: 2px solid var(--purple);
+      outline-offset: 2px;
+    }
+
+    .hint { font-size: 13px; }
 
     .status {
-      display:none;
-      padding:14px;
-      margin:15px 0;
-      border-radius:12px;
-      line-height:1.7;
-      overflow-wrap:anywhere;
+      display: none;
+      padding: 14px;
+      margin: 15px 0;
+      border-radius: 12px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
     }
 
     .status.info {
-      display:block;
-      background:#211635;
+      display: block;
+      background: #211635;
     }
 
     .status.success {
-      display:block;
-      background:#102a21;
-      color:var(--success);
+      display: block;
+      background: #102a21;
+      color: var(--success);
     }
 
     .status.error {
-      display:block;
-      background:#30171d;
-      color:var(--danger);
+      display: block;
+      background: #30171d;
+      color: var(--danger);
     }
 
     .details {
-      display:none;
-      margin-top:22px;
-      padding:17px;
-      border:1px solid var(--border);
-      border-radius:16px;
-      background:#100a1b;
+      display: none;
+      margin-top: 22px;
+      padding: 17px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #100a1b;
     }
 
     .details h2 {
-      color:var(--light);
-      font-size:21px;
+      color: var(--light);
+      font-size: 21px;
     }
 
     .detail-grid {
-      display:grid;
-      grid-template-columns:repeat(2,minmax(0,1fr));
-      gap:11px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
     }
 
     .detail-card {
-      min-width:0;
-      padding:14px;
-      border:1px solid #30213f;
-      border-radius:12px;
-      background:#171023;
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid #30213f;
+      border-radius: 12px;
+      background: #171023;
     }
 
-    .detail-card.full { grid-column:1/-1; }
+    .detail-card.full { grid-column: 1 / -1; }
 
     .detail-label {
-      display:block;
-      margin-bottom:9px;
-      color:var(--muted);
-      font-size:13px;
+      display: block;
+      margin-bottom: 9px;
+      color: var(--muted);
+      font-size: 13px;
     }
 
     .detail-value {
-      display:block;
-      font-weight:bold;
-      line-height:1.6;
-      overflow-wrap:anywhere;
-      word-break:break-word;
+      display: block;
+      font-weight: bold;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .detail-value.missing {
-      color:var(--muted);
-      font-weight:normal;
+      color: var(--muted);
+      font-weight: normal;
     }
 
     button {
-      width:100%;
-      min-height:54px;
-      padding:15px;
-      margin-top:14px;
-      border:0;
-      border-radius:13px;
-      background:linear-gradient(120deg,#8b42f5,#b58aff);
-      color:#180d25;
-      font-size:16px;
-      font-weight:800;
-      cursor:pointer;
+      width: 100%;
+      min-height: 54px;
+      padding: 15px;
+      margin-top: 14px;
+      border: 0;
+      border-radius: 13px;
+      background: linear-gradient(120deg, #8b42f5, #b58aff);
+      color: #180d25;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     button.secondary {
-      border:1px solid var(--purple);
-      background:#100b19;
-      color:var(--light);
+      border: 1px solid var(--purple);
+      background: #100b19;
+      color: var(--light);
     }
 
     button:disabled {
-      opacity:.5;
-      cursor:not-allowed;
+      opacity: .5;
+      cursor: not-allowed;
     }
 
     footer {
-      margin-top:30px;
-      text-align:center;
-      color:#82788f;
-      font-size:12px;
+      margin-top: 30px;
+      text-align: center;
+      color: #82788f;
+      font-size: 12px;
     }
 
-    a { color:var(--light); }
+    a { color: var(--light); }
 
-    @media(max-width:430px) {
-      .detail-grid { grid-template-columns:1fr; }
-      .detail-card.full { grid-column:auto; }
-      .panel { padding:16px; }
+    @media (max-width: 430px) {
+      .detail-grid { grid-template-columns: 1fr; }
+      .detail-card.full { grid-column: auto; }
+      .panel { padding: 16px; }
+      .brand { font-size: 25px; }
+      .back { padding: 10px; font-size: 12px; }
     }
   </style>
 </head>
@@ -227,21 +248,24 @@
 <body>
 <main class="container">
 
-  <div class="brand">Tele<span>Hub</span></div>
-
-  <a class="back" href="dashboard.html">← Back to Dashboard</a>
+  <header class="topbar">
+    <div class="brand">Tele<span>Hub</span></div>
+    <a class="back" href="dashboard.html">← Dashboard</a>
+  </header>
 
   <div class="eyebrow">STAY CONNECTED</div>
   <h1>Cable TV Subscription</h1>
 
   <p class="subtitle">
-    Validate your smartcard, select a bouquet and review the price before proceeding.
+    Validate your smartcard, choose a subscription package and review
+    the provider's price before proceeding.
   </p>
 
   <div class="notice">
-    <strong>Wallet safety:</strong>
-    Real purchases are controlled by the server. While the safety lock is
-    active, no wallet debit or subscription activation should occur.
+    <strong>Payment safety:</strong>
+    Real wallet purchases are disabled on this page until the provider
+    integration has been verified. Checking a smartcard or viewing a
+    package does not activate a subscription.
   </div>
 
   <section class="panel">
@@ -277,24 +301,24 @@
     >
 
     <p class="hint">
-      Enter your smartcard number and tap outside the field to validate it.
+      Enter at least 6 characters in the smartcard field.
+      Validation will start automatically, or when you tap outside the field.
     </p>
 
     <div id="message" class="status" role="status" aria-live="polite"></div>
 
-    <label for="bouquet">Available bouquets</label>
+    <label for="bouquet">Available subscription packages</label>
     <select id="bouquet" disabled>
-      <option value="">Validate your number first</option>
+      <option value="">Enter your smartcard number first</option>
     </select>
 
     <label for="amount">Provider price (₦)</label>
-    <input id="amount" readonly placeholder="Choose a bouquet">
+    <input id="amount" readonly placeholder="Choose a package">
 
     <section id="selectedPlanDetails" class="details" aria-live="polite">
       <h2>Subscription Details</h2>
 
       <div class="detail-grid">
-
         <div class="detail-card">
           <span class="detail-label">Customer Name</span>
           <span id="customerName" class="detail-value missing">—</span>
@@ -311,7 +335,7 @@
         </div>
 
         <div class="detail-card">
-          <span class="detail-label">Selected Bouquet</span>
+          <span class="detail-label">Selected Package</span>
           <span id="planName" class="detail-value">—</span>
         </div>
 
@@ -326,7 +350,7 @@
         </div>
 
         <div class="detail-card">
-          <span class="detail-label">Current Bouquet</span>
+          <span class="detail-label">Current Package</span>
           <span id="currentBouquet" class="detail-value missing">Not supplied</span>
         </div>
 
@@ -339,12 +363,11 @@
           <span class="detail-label">Renewal Amount</span>
           <span id="renewalAmount" class="detail-value missing">Not supplied</span>
         </div>
-
       </div>
     </section>
 
     <button id="walletPurchaseButton" type="button" disabled>
-      Pay from Wallet
+      Payment Disabled — Verification Pending
     </button>
 
     <button id="testButton" class="secondary" type="button" disabled>
@@ -352,9 +375,8 @@
     </button>
 
     <p class="hint">
-      Test Order records a pending test order without debiting the wallet.
-      Pay from Wallet calls the secured server function, which must enforce
-      the live-purchase safety lock.
+      Test orders are intended for checking the order workflow. They do not
+      activate a subscription. Real wallet payment remains disabled here.
     </p>
 
   </section>
@@ -374,7 +396,7 @@
 <script>
 "use strict";
 
-/* Only the public publishable key belongs in browser code. */
+/* Only the public Supabase publishable key belongs in browser code. */
 const SUPABASE_URL =
   "https://klgsiayrnvsdssyzghaw.supabase.co";
 
@@ -439,7 +461,7 @@ function formatNaira(value) {
   }).format(number);
 }
 
-/* Searches nested provider responses for a matching field. */
+/* Search nested provider responses for a matching field. */
 function findField(source, aliases) {
   const wanted = aliases.map(normaliseKey);
   const queue = [source];
@@ -522,8 +544,14 @@ function clearPlans() {
 
   bouquet.disabled = true;
   amount.value = "";
+
   testButton.disabled = true;
+
+  /* This button must remain disabled until verification is complete. */
   walletPurchaseButton.disabled = true;
+  walletPurchaseButton.textContent =
+    "Payment Disabled — Verification Pending";
+
   detailsPanel.style.display = "none";
 
   $("planProvider").textContent = "—";
@@ -555,8 +583,12 @@ async function getSignedInUser() {
 }
 
 /*
- * Uses the existing catalog Edge Function.
- * The provider's secret key must stay on the server.
+ * Calls the existing cable catalogue Edge Function.
+ * Provider secret keys must stay on the server.
+ *
+ * Normalises supported response shapes so that plans are
+ * available whether the server returns data.plans or
+ * data.data.plans.
  */
 async function invokeCatalog(action, extra = {}) {
   const { data: outer, error } = await db.functions.invoke(
@@ -585,7 +617,9 @@ async function invokeCatalog(action, extra = {}) {
   const providerResponse = outer.data;
 
   if (!providerResponse || providerResponse.success !== true) {
-    const providerMessage = providerResponse?.message;
+    const providerMessage =
+      providerResponse?.message ||
+      providerResponse?.error;
 
     throw new Error(
       Array.isArray(providerMessage)
@@ -593,6 +627,21 @@ async function invokeCatalog(action, extra = {}) {
         : providerMessage ||
           "The provider could not process the request."
     );
+  }
+
+  if (action === "plans") {
+    const plans =
+      providerResponse.data?.data?.plans ??
+      providerResponse.data?.plans ??
+      providerResponse.plans;
+
+    return {
+      ...providerResponse,
+      data: {
+        ...(providerResponse.data || {}),
+        plans: Array.isArray(plans) ? plans : []
+      }
+    };
   }
 
   return providerResponse;
@@ -677,7 +726,7 @@ async function validateCard() {
   clearPlans();
   clearMessage(orderMessage);
 
-  if (!cardNumber) {
+  if (cardNumber.length < 6) {
     clearMessage(message);
     return;
   }
@@ -717,8 +766,8 @@ async function validateCard() {
     showMessage(
       message,
       hasValue(name)
-        ? "Smartcard validated. Loading available bouquets…"
-        : "The response did not include a recognised customer name. Check the details carefully.",
+        ? "Smartcard validated. Loading available packages…"
+        : "The provider did not return a recognised customer name. Check the smartcard details before continuing.",
       hasValue(name) ? "success" : "info"
     );
 
@@ -765,9 +814,10 @@ async function loadPlans(
 
     if (!Array.isArray(plans) || plans.length === 0) {
       clearPlans();
+
       showMessage(
         message,
-        "The provider returned no bouquets.",
+        "The provider returned no packages for this service. Check the provider catalogue configuration.",
         "error"
       );
       return;
@@ -783,9 +833,10 @@ async function loadPlans(
 
     if (!loadedPlans.length) {
       clearPlans();
+
       showMessage(
         message,
-        "No bouquets with valid prices were returned.",
+        "No packages with valid provider prices were returned.",
         "error"
       );
       return;
@@ -795,7 +846,7 @@ async function loadPlans(
 
     const placeholder = document.createElement("option");
     placeholder.value = "";
-    placeholder.textContent = "Choose a bouquet";
+    placeholder.textContent = "Choose a package";
     bouquet.appendChild(placeholder);
 
     loadedPlans.forEach(plan => {
@@ -814,7 +865,7 @@ async function loadPlans(
 
     showMessage(
       message,
-      "Choose a bouquet to review its price and details.",
+      "Smartcard check completed. Choose a package to review its provider price.",
       "success"
     );
 
@@ -825,7 +876,7 @@ async function loadPlans(
 
     showMessage(
       message,
-      "Could not load bouquets: " +
+      "Could not load packages: " +
         (error.message || "Please try again."),
       "error"
     );
@@ -874,13 +925,18 @@ function updateSelectedBouquet() {
   );
 
   testButton.disabled = !ready;
-  walletPurchaseButton.disabled = !ready;
+
+  /* Never enable real wallet payment on this page. */
+  walletPurchaseButton.disabled = true;
+  walletPurchaseButton.textContent =
+    "Payment Disabled — Verification Pending";
 }
 
 /*
  * Test order only.
- * It does not debit the wallet or call the provider's
- * subscription endpoint.
+ *
+ * This does not call the provider subscription endpoint
+ * and must not debit the wallet.
  */
 async function submitTestOrder() {
   if (isBusy) return;
@@ -890,9 +946,21 @@ async function submitTestOrder() {
   if (!validatedCustomer || !selected) {
     showMessage(
       orderMessage,
-      "Validate your smartcard and choose a bouquet first.",
+      "Validate your smartcard and choose a package first.",
       "error"
     );
+    return;
+  }
+
+  const phone = customerPhone.value.trim();
+
+  if (phone && !/^0\d{10}$/.test(phone)) {
+    showMessage(
+      orderMessage,
+      "Enter a valid 11-digit Nigerian phone number or leave the field blank.",
+      "error"
+    );
+    customerPhone.focus();
     return;
   }
 
@@ -914,21 +982,24 @@ async function submitTestOrder() {
       "name"
     ]);
 
+    /*
+     * This insert requires the existing orders table to have
+     * compatible columns and Row Level Security policies.
+     * A failed insert will be shown to the customer.
+     */
     const { data, error } = await db
       .from("orders")
       .insert({
         user_id: user.id,
         service_type: "cable",
-
         service_name:
           provider.options[provider.selectedIndex].text +
           " — " +
           (selected.name || selected.variation_code),
-
         customer_details: {
           provider: provider.value,
           smartcard: smartcard.value.trim(),
-          customer_phone: customerPhone.value.trim(),
+          customer_phone: phone,
           customer_name: customerName,
           package: selected.name || selected.variation_code,
           variation_code: selected.variation_code,
@@ -937,7 +1008,6 @@ async function submitTestOrder() {
           integration_status: "pending_test",
           test_mode: true
         },
-
         amount: Number(selected.variation_amount),
         status: "pending"
       })
@@ -957,8 +1027,8 @@ async function submitTestOrder() {
   } catch (error) {
     showMessage(
       orderMessage,
-      error.message ||
-        "The test order could not be submitted.",
+      "The test order could not be saved: " +
+        (error.message || "Unknown error."),
       "error"
     );
 
@@ -970,166 +1040,57 @@ async function submitTestOrder() {
 }
 
 /*
- * Calls the secured server-side wallet function.
+ * Deliberately disabled.
  *
- * The server must authenticate the signed-in user, validate
- * the provider price, enforce idempotency and keep the
- * live-purchase safety lock enabled until the integration
- * has been fully verified.
- *
- * Never put provider secret keys or wallet-debit logic here.
+ * Do not enable wallet purchases by editing this page alone.
+ * First verify the provider integration and the server-side
+ * purchase lock, authentication, price checks, idempotency,
+ * and failure/refund handling.
  */
 async function payFromWallet() {
-  if (isBusy) return;
-
-  const selected = getSelectedPlan();
-  const cardNumber = smartcard.value.trim();
-  const phone = customerPhone.value.trim();
-
-  if (!validatedCustomer || !selected) {
-    showMessage(
-      orderMessage,
-      "Validate your smartcard and choose a bouquet first.",
-      "error"
-    );
-    return;
-  }
-
-  /* Nigerian mobile number: 11 digits starting with 0. */
-  if (!/^0\d{10}$/.test(phone)) {
-    showMessage(
-      orderMessage,
-      "Enter a valid 11-digit Nigerian phone number, e.g. 08012345678.",
-      "error"
-    );
-    customerPhone.focus();
-    return;
-  }
-
-  const confirmed = window.confirm(
-    "You selected " +
-      (selected.name || selected.variation_code) +
-      " for " +
-      formatNaira(selected.variation_amount) +
-      ". Continue to the secured wallet purchase check?"
+  showMessage(
+    orderMessage,
+    "Real cable subscriptions are disabled until the provider integration has been verified. No wallet payment was submitted.",
+    "info"
   );
-
-  if (!confirmed) return;
-
-  isBusy = true;
-  walletPurchaseButton.disabled = true;
-  testButton.disabled = true;
-  walletPurchaseButton.textContent = "Checking Wallet Purchase…";
-  clearMessage(orderMessage);
-
-  try {
-    /* Confirms a valid signed-in Supabase session. */
-    await getSignedInUser();
-
-    /*
-     * The server function must enforce idempotency.
-     * Do not repeatedly retry an uncertain purchase.
-     */
-    const idempotencyKey = crypto.randomUUID();
-
-    const { data, error } = await db.functions.invoke(
-      "naijagateway-wallet-cable-purchase",
-      {
-        body: {
-          service_id: provider.value,
-          billersCode: cardNumber,
-          variation_code: selected.variation_code,
-          phone: phone,
-          subscription_type: "renew",
-          idempotency_key: idempotencyKey
-        }
-      }
-    );
-
-    /*
-     * HTTP 423 means the server-side safety lock is active.
-     * No purchase should be treated as completed.
-     */
-    if (error) {
-      const status = error.context?.status;
-
-      if (status === 423) {
-        showMessage(
-          orderMessage,
-          "Wallet purchases are disabled by the server safety lock. No wallet debit or subscription should occur. Use test mode while the integration is being verified.",
-          "info"
-        );
-        return;
-      }
-
-      throw new Error(
-        error.message ||
-          "The secured purchase check failed."
-      );
-    }
-
-    /*
-     * Do not infer success from a response that does not
-     * explicitly confirm it.
-     */
-    if (!data || data.success !== true) {
-      const errorMessage =
-        data?.error ||
-        data?.message ||
-        "The server did not confirm a completed purchase.";
-
-      showMessage(
-        orderMessage,
-        "Purchase not confirmed: " +
-          errorMessage +
-          ". Check your order status before trying again.",
-        "error"
-      );
-      return;
-    }
-
-    showMessage(
-      orderMessage,
-      "The server reported success. Check your order history for the final order status and provider reference.",
-      "success"
-    );
-
-  } catch (error) {
-    showMessage(
-      orderMessage,
-      "The purchase result could not be confirmed. Do not repeatedly retry. Check your order history or contact support. Details: " +
-        (error.message || "Unknown error."),
-      "error"
-    );
-
-  } finally {
-    isBusy = false;
-    walletPurchaseButton.textContent = "Pay from Wallet";
-    updateSelectedBouquet();
-  }
 }
 
-/* Changing the card invalidates old validation and plans. */
+/* Automatic smartcard validation with a short debounce. */
 smartcard.addEventListener("input", () => {
   clearTimeout(debounceTimer);
   resetValidation();
   clearMessage(orderMessage);
+
+  const cardNumber = smartcard.value.trim();
+
+  if (cardNumber.length >= 6) {
+    showMessage(
+      message,
+      "Checking will start shortly…",
+      "info"
+    );
+
+    debounceTimer = setTimeout(() => {
+      validateCard();
+    }, 700);
+  }
 });
 
 smartcard.addEventListener("blur", () => {
   clearTimeout(debounceTimer);
 
-  if (smartcard.value.trim()) {
-    debounceTimer = setTimeout(validateCard, 350);
+  if (smartcard.value.trim().length >= 6) {
+    validateCard();
   }
 });
 
-/* Changing provider requires fresh validation and plans. */
+/* A new provider requires a fresh validation and catalogue. */
 provider.addEventListener("change", () => {
+  clearTimeout(debounceTimer);
   resetValidation();
   clearMessage(orderMessage);
 
-  if (smartcard.value.trim()) {
+  if (smartcard.value.trim().length >= 6) {
     validateCard();
   }
 });
@@ -1137,6 +1098,12 @@ provider.addEventListener("change", () => {
 bouquet.addEventListener("change", updateSelectedBouquet);
 testButton.addEventListener("click", submitTestOrder);
 walletPurchaseButton.addEventListener("click", payFromWallet);
+
+/* Start with live payment explicitly locked. */
+walletPurchaseButton.disabled = true;
+walletPurchaseButton.textContent =
+  "Payment Disabled — Verification Pending";
+
 </script>
 
 <script src="auth-guard.js"></script>
