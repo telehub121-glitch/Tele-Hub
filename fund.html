@@ -3,22 +3,22 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0c0a12">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#100d18">
   <title>Fund Wallet | Tele-Hub</title>
 
   <style>
     :root {
-      --bg: #0c0a12;
-      --panel: #171321;
-      --purple: #9b6cff;
-      --light: #c2a5ff;
-      --silver: #d9d7e2;
-      --muted: #a7a1b5;
-      --border: rgba(194,165,255,.22);
-      --success: #73e0ad;
-      --danger: #ff8e9a;
-      --warning: #ffd27a;
+      --bg: #0d0b12;
+      --panel: #181420;
+      --panel-light: #211a2d;
+      --purple: #a855f7;
+      --purple-light: #c084fc;
+      --silver: #d8d8e2;
+      --muted: #a8a1b5;
+      --border: rgba(192, 132, 252, 0.2);
+      --success: #65e6a2;
+      --danger: #ff7b88;
     }
 
     * {
@@ -28,197 +28,178 @@
     body {
       margin: 0;
       min-height: 100vh;
-      padding: 16px;
-      color: #f7f4ff;
+      color: #fff;
       background:
-        radial-gradient(
-          circle at 12% 0%,
-          rgba(119,67,205,.22),
-          transparent 34rem
-        ),
-        radial-gradient(
-          circle at 100% 30%,
-          rgba(91,72,133,.13),
-          transparent 28rem
-        ),
+        radial-gradient(ellipse at top, #261537 0%, transparent 45%),
         var(--bg);
-      font-family: Arial, -apple-system, BlinkMacSystemFont,
-        "Segoe UI", sans-serif;
+      font-family: Arial, Helvetica, sans-serif;
     }
 
-    .wrap {
+    button {
+      font: inherit;
+    }
+
+    .page {
       width: 100%;
-      max-width: 720px;
+      max-width: 600px;
       margin: 0 auto;
+      padding: 22px 16px 40px;
     }
 
-    .top {
+    .topbar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin: 18px 0 28px;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .back-button {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      color: white;
+      background: var(--panel);
+      text-decoration: none;
+      font-size: 23px;
     }
 
     .brand {
-      font-size: 1.2rem;
-      font-weight: 850;
-      letter-spacing: .06em;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
     }
 
     .brand span {
-      color: var(--light);
+      color: var(--purple-light);
     }
 
-    .pill {
-      padding: 7px 11px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      color: var(--light);
-      font-size: .75rem;
+    .subtitle {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 13px;
     }
 
-    .back {
-      display: inline-block;
-      padding: 12px 15px;
+    .heading {
       margin-bottom: 22px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--panel);
-      color: var(--light);
-      text-decoration: none;
-      font-size: .9rem;
-      font-weight: 700;
     }
 
-    h1 {
-      margin: 0 0 8px;
-      font-size: clamp(1.8rem, 6vw, 2.4rem);
-      letter-spacing: -.04em;
+    .heading h1 {
+      margin: 0 0 9px;
+      font-size: 29px;
+      letter-spacing: -0.7px;
     }
 
-    .intro {
-      margin: 0 0 24px;
+    .heading p {
+      margin: 0;
       color: var(--muted);
-      line-height: 1.65;
-    }
-
-    .card {
-      margin: 14px 0;
-      padding: 20px;
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      background: linear-gradient(
-        145deg,
-        rgba(34,27,49,.96),
-        rgba(20,16,29,.98)
-      );
-      box-shadow: 0 16px 42px rgba(0,0,0,.18);
-    }
-
-    .card h2 {
-      margin: 0 0 12px;
-      font-size: 1.15rem;
-    }
-
-    .hint {
-      margin: 0 0 18px;
-      color: var(--muted);
-      font-size: .9rem;
+      font-size: 14px;
       line-height: 1.6;
     }
 
-    .account-icon {
-      display: inline-grid;
-      width: 42px;
-      height: 42px;
-      margin-right: 8px;
-      place-items: center;
-      border-radius: 13px;
-      background: rgba(155,108,255,.15);
-      color: var(--light);
-      vertical-align: middle;
-      font-size: 1.3rem;
+    .card {
+      padding: 21px;
+      margin-bottom: 17px;
+      background: linear-gradient(
+        145deg,
+        rgba(36, 27, 48, 0.98),
+        rgba(20, 16, 27, 0.98)
+      );
+      border: 1px solid var(--border);
+      border-radius: 21px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
     }
 
-    .account-list {
+    .card-title {
+      margin: 0 0 15px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .profile-row {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .avatar {
       display: grid;
-      gap: 14px;
-      margin-top: 20px;
-    }
-
-    .account {
-      min-width: 0;
-      padding: 18px;
-      border: 1px solid rgba(255,255,255,.09);
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
       border-radius: 16px;
-      background: rgba(255,255,255,.025);
+      color: white;
+      background: linear-gradient(135deg, #9333ea, #4c1d95);
+      font-size: 20px;
+      font-weight: 800;
     }
 
-    .field {
-      margin-bottom: 18px;
-    }
-
-    .field:last-child {
-      margin-bottom: 0;
-    }
-
-    .field-label {
-      display: block;
-      margin-bottom: 7px;
-      color: var(--muted);
-      font-size: .86rem;
-    }
-
-    .field-value {
-      color: #f7f4ff;
-      font-size: 1.08rem;
-      font-weight: 750;
+    .profile-name {
+      font-weight: 700;
       overflow-wrap: anywhere;
     }
 
-    .account-number-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
+    .profile-email {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 13px;
+      overflow-wrap: anywhere;
     }
 
-    .copy-btn {
-      padding: 10px 13px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: rgba(155,108,255,.14);
-      color: var(--light);
-      font-size: .9rem;
-      font-weight: 750;
-      cursor: pointer;
-    }
-
-    .copy-btn:active {
-      transform: scale(.98);
-    }
-
-    .notice {
-      margin-top: 22px;
-      padding: 15px;
-      border-left: 4px solid var(--purple);
-      border-radius: 0 12px 12px 0;
-      background: rgba(155,108,255,.09);
-      color: var(--silver);
-      font-size: .9rem;
+    .account-intro {
+      margin: 0 0 17px;
+      color: var(--muted);
+      font-size: 14px;
       line-height: 1.7;
+    }
+
+    .primary-btn {
+      display: block;
+      width: 100%;
+      min-height: 52px;
+      padding: 14px 16px;
+      border: 0;
+      border-radius: 14px;
+      color: white;
+      background: linear-gradient(100deg, #9333ea, #7e22ce);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.99);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      min-height: 46px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      color: var(--silver);
+      background: #211a2d;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .message {
       display: none;
-      margin-top: 15px;
-      padding: 13px;
+      margin-top: 14px;
+      padding: 12px 14px;
       border: 1px solid var(--border);
       border-radius: 12px;
-      font-size: .9rem;
+      font-size: 13px;
       line-height: 1.6;
       overflow-wrap: anywhere;
     }
@@ -227,335 +208,613 @@
       display: block;
     }
 
-    .message.success {
-      border-color: rgba(115,224,173,.3);
-      background: rgba(115,224,173,.08);
-      color: var(--success);
+    .message.error {
+      color: #ffd1d6;
+      border-color: rgba(255, 123, 136, 0.35);
+      background: rgba(255, 123, 136, 0.08);
     }
 
-    .message.error {
-      border-color: rgba(255,142,154,.3);
-      background: rgba(255,142,154,.08);
-      color: var(--danger);
+    .message.success {
+      color: #b6ffd5;
+      border-color: rgba(101, 230, 162, 0.3);
+      background: rgba(101, 230, 162, 0.07);
     }
 
     .message.info {
       color: var(--silver);
+      background: rgba(168, 85, 247, 0.08);
     }
 
-    .retry-btn {
+    /* Account details are hidden until the customer presses the button. */
+    #account-details {
       display: none;
-      width: 100%;
-      min-height: 48px;
-      margin-top: 15px;
-      padding: 12px;
-      border: 0;
-      border-radius: 12px;
-      background: linear-gradient(100deg, #8953ed, #b08aff);
-      color: #100a1a;
-      font-size: 1rem;
+    }
+
+    #account-details.visible {
+      display: block;
+    }
+
+    .account-banner {
+      padding: 17px;
+      margin-bottom: 17px;
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 16px;
+      background: linear-gradient(
+        135deg,
+        rgba(126, 34, 206, 0.22),
+        rgba(33, 26, 45, 0.75)
+      );
+    }
+
+    .account-banner-label {
+      margin-bottom: 8px;
+      color: var(--silver);
+      font-size: 12px;
+    }
+
+    .account-number {
+      font-size: 27px;
       font-weight: 800;
+      letter-spacing: 1.2px;
+      overflow-wrap: anywhere;
+    }
+
+    .account-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .account-row:last-of-type {
+      border-bottom: 0;
+    }
+
+    .row-label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .row-value {
+      max-width: 65%;
+      color: var(--silver);
+      font-size: 14px;
+      font-weight: 700;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .copy-btn {
+      flex-shrink: 0;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--purple-light);
+      background: #211a2d;
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    .retry-btn:disabled {
-      opacity: .6;
+    .account-help {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
     }
 
-    .secondary {
-      display: block;
-      margin-top: 20px;
-      color: var(--light);
-      text-align: center;
-      text-decoration: none;
-      font-weight: 700;
+    .notice {
+      padding: 15px;
+      border: 1px solid rgba(216, 216, 226, 0.12);
+      border-radius: 15px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.025);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .notice strong {
+      color: var(--silver);
     }
 
     .footer {
-      margin: 30px 0 18px;
-      color: #827b91;
+      margin-top: 26px;
+      color: #82798f;
       text-align: center;
-      font-size: .8rem;
+      font-size: 12px;
+      line-height: 1.7;
     }
 
-    @media (min-width: 560px) {
-      .card {
-        padding: 25px;
-      }
-
-      .account {
-        padding: 22px;
-      }
-    }
-
-    @media (max-width: 360px) {
-      body {
-        padding: 12px;
+    @media (max-width: 380px) {
+      .heading h1 {
+        font-size: 25px;
       }
 
       .card {
-        padding: 15px;
+        padding: 17px;
       }
 
-      .account {
-        padding: 14px;
+      .account-number {
+        font-size: 23px;
       }
     }
   </style>
 </head>
 
 <body>
-  <main class="wrap">
+  <main class="page">
 
-    <header class="top">
-      <div class="brand">TELE<span>-HUB</span></div>
-      <div class="pill">WALLET FUNDING</div>
+    <header class="topbar">
+      <a class="back-button" href="dashboard.html" aria-label="Back to dashboard">
+        &#8592;
+      </a>
+
+      <div>
+        <div class="brand">TELE<span>-HUB</span></div>
+        <div class="subtitle">Your digital services wallet</div>
+      </div>
     </header>
 
-    <a class="back" href="dashboard.html">
-      ← Back to Dashboard
-    </a>
-
-    <h1>Fund your wallet</h1>
-
-    <p class="intro">
-      Transfer money to your dedicated virtual bank account.
-      Your account details are displayed below when available.
-    </p>
+    <section class="heading">
+      <h1>Fund Your Wallet</h1>
+      <p>
+        Get your dedicated virtual account details and use them to fund
+        your Tele-Hub wallet by bank transfer.
+      </p>
+    </section>
 
     <section class="card">
-      <h2>
-        <span class="account-icon" aria-hidden="true">₦</span>
-        Your dedicated virtual account
-      </h2>
+      <h2 class="card-title">Your Profile</h2>
 
-      <p class="hint">
-        Use these bank details to make a transfer to your
-        Tele-Hub wallet. Please confirm the details before
-        sending money.
+      <div class="profile-row">
+        <div class="avatar" id="profile-avatar">T</div>
+
+        <div>
+          <div class="profile-name" id="profile-name">Loading profile...</div>
+          <div class="profile-email" id="profile-email"></div>
+        </div>
+      </div>
+
+      <div id="profile-message" class="message"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Dedicated Virtual Account</h2>
+
+      <p class="account-intro">
+        Press the button below to view your dedicated virtual account.
+        Your account details will remain hidden until you request them.
       </p>
 
-      <p id="loading" class="hint" role="status" aria-live="polite">
-        Loading your virtual account...
-      </p>
-
-      <div id="account-list" class="account-list"></div>
-
-      <div id="message" class="message"
-           role="status" aria-live="polite"></div>
-
-      <button id="retry" class="retry-btn" type="button">
-        Retry loading account
+      <button
+        id="create-account"
+        class="primary-btn"
+        type="button"
+      >
+        Your Dedicated Virtual Account
       </button>
 
-      <div class="notice">
-        <strong>Important:</strong>
-        Always verify your bank name, account name and account
-        number before transferring. Never share your bank PIN,
-        password or OTP. Automatic wallet crediting must be
-        confirmed by a successful payment test.
+      <div id="account-message" class="message" role="status" aria-live="polite"></div>
+
+      <div id="account-details" aria-live="polite">
+        <div style="height: 20px;"></div>
+
+        <div class="account-banner">
+          <div class="account-banner-label">YOUR VIRTUAL ACCOUNT NUMBER</div>
+          <div class="account-number" id="account-number">—</div>
+        </div>
+
+        <div class="account-row">
+          <div class="row-label">Bank name</div>
+          <div class="row-value" id="bank-name">—</div>
+        </div>
+
+        <div class="account-row">
+          <div class="row-label">Account name</div>
+          <div class="row-value" id="account-name">—</div>
+        </div>
+
+        <div class="account-row">
+          <div class="row-label">Account number</div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="row-value" id="account-number-copy">—</div>
+            <button id="copy-account" class="copy-btn" type="button">
+              Copy
+            </button>
+          </div>
+        </div>
+
+        <p class="account-help">
+          Transfer to the account details shown above. Always confirm the
+          bank name, account number and account name in your banking app
+          before making a transfer.
+        </p>
+
+        <div class="message info show">
+          Only transfer to an account returned by the service. Your
+          Tele-Hub wallet should be credited only after the payment
+          provider confirms the transfer successfully.
+        </div>
+
+        <div style="height: 14px;"></div>
+
+        <button id="hide-account" class="secondary-btn" type="button">
+          Hide Account Details
+        </button>
       </div>
     </section>
 
-    <a class="secondary" href="history.html">
-      View transaction history →
-    </a>
+    <section class="notice">
+      <strong>Important:</strong> Displaying account details does not
+      itself confirm that a deposit has been received. Do not make another
+      transfer if a previous transfer is pending. Check your wallet
+      transaction history or contact support for help.
+    </section>
 
-    <footer class="footer">
-      Tele-Hub · Dedicated virtual account
-    </footer>
+    <div class="footer">
+      &copy; <span id="current-year"></span> Tele-Hub.<br>
+      Secure wallet services.
+    </div>
 
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <script>
-    "use strict";
+  <script type="module">
+    import { createClient } from
+      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
     const SUPABASE_URL =
       "https://klgsiayrnvsdssyzghaw.supabase.co";
 
-    // Browser publishable key only.
-    // Never place a service-role key or provider secret here.
     const SUPABASE_PUBLISHABLE_KEY =
       "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
 
-    const supabaseClient = window.supabase.createClient(
+    const supabase = createClient(
       SUPABASE_URL,
       SUPABASE_PUBLISHABLE_KEY
     );
 
-    const loading = document.getElementById("loading");
-    const accountList = document.getElementById("account-list");
-    const messageBox = document.getElementById("message");
-    const retryButton = document.getElementById("retry");
+    const button = document.getElementById("create-account");
+    const accountMessage = document.getElementById("account-message");
+    const accountDetails = document.getElementById("account-details");
 
-    function showMessage(text, type) {
-      messageBox.textContent = text;
-      messageBox.className = "message show " + type;
+    let currentAccountNumber = "";
+
+    document.getElementById("current-year").textContent =
+      new Date().getFullYear();
+
+    function showMessage(element, message, type = "info") {
+      element.textContent = message;
+      element.className = "message show " + type;
     }
 
-    function addField(container, labelText, valueText) {
-      const field = document.createElement("div");
-      field.className = "field";
+    function hideMessage(element) {
+      element.textContent = "";
+      element.className = "message";
+    }
 
-      const label = document.createElement("span");
-      label.className = "field-label";
-      label.textContent = labelText;
+    function hideAccountDetails() {
+      accountDetails.classList.remove("visible");
+    }
 
-      const value = document.createElement("div");
-      value.className = "field-value";
-      value.textContent = valueText || "Not provided";
+    function showAccountDetails() {
+      accountDetails.classList.add("visible");
+    }
 
-      field.append(label, value);
-      container.append(field);
+    function safeString(value) {
+      if (value === null || value === undefined) {
+        return "";
+      }
 
-      return value;
+      return String(value).trim();
+    }
+
+    function firstValue(object, keys) {
+      if (!object || typeof object !== "object") {
+        return "";
+      }
+
+      for (const key of keys) {
+        const value = object[key];
+
+        if (value !== null && value !== undefined && value !== "") {
+          return value;
+        }
+      }
+
+      return "";
+    }
+
+    function extractAccount(payload) {
+      if (!payload || typeof payload !== "object") {
+        return null;
+      }
+
+      /*
+       * Supports the common response shapes:
+       * { success: true, accounts: [...] }
+       * { accounts: [...] }
+       * { account: {...} }
+       * { data: { accounts: [...] } }
+       *
+       * The account fields are still validated before display.
+       */
+
+      const containers = [
+        payload,
+        payload.data,
+        payload.result
+      ].filter(Boolean);
+
+      for (const container of containers) {
+        if (Array.isArray(container.accounts) &&
+            container.accounts.length > 0) {
+          return container.accounts[0];
+        }
+
+        if (container.account &&
+            typeof container.account === "object") {
+          return container.account;
+        }
+
+        if (
+          container.account_number ||
+          container.accountNumber ||
+          container.account_no
+        ) {
+          return container;
+        }
+      }
+
+      return null;
     }
 
     function renderAccount(account) {
-      const card = document.createElement("div");
-      card.className = "account";
+      const number = safeString(firstValue(account, [
+        "account_number",
+        "accountNumber",
+        "account_no",
+        "accountNo"
+      ]));
 
-      addField(card, "Bank Name", account.bank_name);
-      addField(card, "Account Name", account.account_name);
+      const bank = safeString(firstValue(account, [
+        "bank_name",
+        "bankName",
+        "bank",
+        "bankname"
+      ]));
 
-      const accountNumber = addField(
-        card,
-        "Account Number",
-        account.account_number
-      );
+      const name = safeString(firstValue(account, [
+        "account_name",
+        "accountName",
+        "customer_name",
+        "customerName"
+      ]));
 
-      if (account.account_number) {
-        const row = document.createElement("div");
-        row.className = "account-number-row";
-
-        const copyButton = document.createElement("button");
-        copyButton.type = "button";
-        copyButton.className = "copy-btn";
-        copyButton.textContent = "Copy account number";
-
-        copyButton.addEventListener("click", async () => {
-          try {
-            await navigator.clipboard.writeText(
-              accountNumber.textContent.trim()
-            );
-
-            copyButton.textContent = "Copied!";
-
-            window.setTimeout(() => {
-              copyButton.textContent = "Copy account number";
-            }, 1800);
-          } catch {
-            showMessage(
-              "Copying was unavailable. Please select and copy the account number manually.",
-              "info"
-            );
-          }
-        });
-
-        row.append(copyButton);
-        card.append(row);
+      if (!number || !bank || !name) {
+        throw new Error(
+          "The account response is missing required details. Please try again later or contact support."
+        );
       }
 
-      return card;
+      currentAccountNumber = number;
+
+      document.getElementById("account-number").textContent = number;
+      document.getElementById("account-number-copy").textContent = number;
+      document.getElementById("bank-name").textContent = bank;
+      document.getElementById("account-name").textContent = name;
+
+      showAccountDetails();
     }
 
-    async function loadVirtualAccount() {
-      retryButton.disabled = true;
-      retryButton.textContent = "Loading...";
-      retryButton.style.display = "none";
-      loading.textContent = "Loading your virtual account...";
-      messageBox.className = "message";
-      accountList.replaceChildren();
+    async function loadProfile() {
+      const { data, error } = await supabase.auth.getUser();
+
+      if (error || !data.user) {
+        document.getElementById("profile-name").textContent =
+          "Login required";
+
+        document.getElementById("profile-email").textContent =
+          "Please log in to access your virtual account.";
+
+        button.disabled = false;
+        return null;
+      }
+
+      const user = data.user;
+
+      let displayName =
+        user.user_metadata?.display_name ||
+        user.user_metadata?.full_name ||
+        user.user_metadata?.name ||
+        "";
+
+      /*
+       * Try the profiles table for the saved display name.
+       * If that query is unavailable, the page still uses the
+       * authenticated user's email as a fallback.
+       */
+      try {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("display_name")
+          .eq("id", user.id)
+          .maybeSingle();
+
+        if (profile?.display_name) {
+          displayName = profile.display_name;
+        }
+      } catch (error) {
+        console.warn("Could not load profile display name.");
+      }
+
+      const finalName =
+        displayName ||
+        user.email ||
+        "Tele-Hub Customer";
+
+      document.getElementById("profile-name").textContent = finalName;
+
+      document.getElementById("profile-email").textContent =
+        user.email || "Signed in";
+
+      document.getElementById("profile-avatar").textContent =
+        finalName.charAt(0).toUpperCase();
+
+      return user;
+    }
+
+    button.addEventListener("click", async () => {
+      hideAccountDetails();
+      hideMessage(accountMessage);
+
+      button.disabled = true;
+      button.textContent = "Loading Your Account...";
 
       try {
-        const { data: authData, error: authError } =
-          await supabaseClient.auth.getUser();
+        const { data: sessionData, error: sessionError } =
+          await supabase.auth.getSession();
 
-        if (authError || !authData || !authData.user) {
-          throw new Error(
-            "Please log in first, then open Fund Account again."
-          );
+        if (sessionError) {
+          throw sessionError;
         }
 
-        // The server checks for the customer's saved account first.
-        // It creates an account only if needed.
-        const { data, error } =
-          await supabaseClient.functions.invoke(
-            "billam-create-virtual-account",
-            { method: "POST" }
+        const session = sessionData?.session;
+
+        if (!session?.access_token) {
+          showMessage(
+            accountMessage,
+            "Please log in first to access your dedicated virtual account.",
+            "error"
           );
 
-        if (error) {
-          console.error("Virtual account request failed:", error);
-          throw new Error(
-            "We could not load your virtual account. Please try again."
-          );
+          setTimeout(() => {
+            window.location.href = "login.html";
+          }, 1200);
+
+          return;
         }
-
-        if (!data || data.success !== true) {
-          throw new Error(
-            data && data.error
-              ? data.error
-              : "The provider did not confirm your virtual account."
-          );
-        }
-
-        if (!Array.isArray(data.accounts) || data.accounts.length === 0) {
-          throw new Error(
-            "No bank details were returned. Please contact Tele-Hub support."
-          );
-        }
-
-        const validAccounts = data.accounts.filter(account =>
-          account &&
-          account.bank_name &&
-          account.account_name &&
-          account.account_number
-        );
-
-        if (validAccounts.length === 0) {
-          throw new Error(
-            "The provider returned incomplete account details. Please contact support."
-          );
-        }
-
-        validAccounts.forEach(account => {
-          accountList.append(renderAccount(account));
-        });
-
-        loading.textContent = "Your dedicated virtual account is ready.";
 
         showMessage(
-          "Your account details loaded successfully. Verify them before transferring.",
+          accountMessage,
+          "Please wait while we retrieve your dedicated virtual account...",
+          "info"
+        );
+
+        const { data, error } = await supabase.functions.invoke(
+          "billam-create-virtual-account",
+          {
+            method: "POST",
+            body: {}
+          }
+        );
+
+        if (error) {
+          let details = error.message || "The account request failed.";
+
+          if (error.context && typeof error.context.json === "function") {
+            try {
+              const serverBody = await error.context.json();
+
+              if (serverBody?.error) {
+                details = serverBody.error;
+              } else if (serverBody?.message) {
+                details = serverBody.message;
+              }
+            } catch (_) {
+              // Keep the original error message.
+            }
+          }
+
+          throw new Error(details);
+        }
+
+        if (!data || data.success === false) {
+          throw new Error(
+            data?.error ||
+            data?.message ||
+            "The provider did not confirm the account request."
+          );
+        }
+
+        const account = extractAccount(data);
+
+        if (!account) {
+          throw new Error(
+            "The request returned no account details. Please try again later."
+          );
+        }
+
+        renderAccount(account);
+
+        showMessage(
+          accountMessage,
+          "Your account details are ready.",
           "success"
         );
 
       } catch (error) {
-        console.error("Loading virtual account failed:", error);
-
-        loading.textContent = "Your account details could not be loaded.";
+        console.error("Virtual account request failed:", error);
 
         showMessage(
-          error && error.message
-            ? error.message
-            : "Something went wrong. Please try again.",
+          accountMessage,
+          error.message ||
+            "Unable to load your virtual account. Please try again.",
           "error"
         );
 
-        retryButton.style.display = "block";
-
       } finally {
-        retryButton.disabled = false;
-        retryButton.textContent = "Retry loading account";
+        button.disabled = false;
+        button.textContent = "Your Dedicated Virtual Account";
       }
-    }
+    });
 
-    retryButton.addEventListener("click", loadVirtualAccount);
+    document.getElementById("hide-account").addEventListener("click", () => {
+      hideAccountDetails();
+      hideMessage(accountMessage);
+    });
 
-    // Automatically load the customer's virtual account on page open.
-    loadVirtualAccount();
+    document.getElementById("copy-account").addEventListener("click", async () => {
+      if (!currentAccountNumber) {
+        showMessage(
+          accountMessage,
+          "No account number is available to copy.",
+          "error"
+        );
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(currentAccountNumber);
+
+        showMessage(
+          accountMessage,
+          "Account number copied.",
+          "success"
+        );
+      } catch (error) {
+        showMessage(
+          accountMessage,
+          "Copy was not available on this browser. Please copy the account number manually.",
+          "info"
+        );
+      }
+    });
+
+    /*
+     * Load the customer's profile only.
+     * Do not request or create a virtual account automatically.
+     */
+    loadProfile().catch((error) => {
+      console.error("Profile loading failed:", error);
+
+      document.getElementById("profile-name").textContent =
+        "Tele-Hub Customer";
+
+      document.getElementById("profile-email").textContent =
+        "Your profile could not be loaded.";
+    });
   </script>
 </body>
 </html>
