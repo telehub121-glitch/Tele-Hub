@@ -6,332 +6,820 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0811">
   <title>Buy Data | Tele-Hub</title>
+
   <style>
     :root {
-      --bg:#0b0811;
-      --panel:#17111f;
-      --panel2:#100c17;
-      --purple:#bd83ff;
-      --border:#382747;
-      --text:#f6f1fc;
-      --muted:#b5a9c3;
-      --silver:#e4e0eb;
+      --bg: #0b0811;
+      --panel: #17111f;
+      --panel2: #100c17;
+      --purple: #bd83ff;
+      --border: #382747;
+      --text: #f6f1fc;
+      --muted: #b5a9c3;
+      --silver: #e4e0eb;
     }
-    * { box-sizing:border-box; }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      margin:0;
-      padding:16px;
-      background:var(--bg);
-      color:var(--text);
-      font-family:Arial,sans-serif;
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, sans-serif;
     }
-    main { max-width:650px; margin:auto; }
-    .brand { font-size:22px; font-weight:800; margin:18px 0; }
-    .brand span,.eyebrow { color:var(--purple); }
+
+    main {
+      max-width: 650px;
+      margin: auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0 28px;
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .brand span,
+    .eyebrow {
+      color: var(--purple);
+    }
+
     .back {
-      display:inline-block;
-      padding:12px 15px;
-      margin-bottom:22px;
-      border:1px solid #70449a;
-      border-radius:12px;
-      background:var(--panel);
-      color:var(--purple);
-      text-decoration:none;
-      font-weight:700;
+      color: var(--silver);
+      text-decoration: none;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 9px 13px;
+      border-radius: 11px;
+      font-size: 13px;
+      white-space: nowrap;
     }
-    .eyebrow { font-size:12px; font-weight:800; letter-spacing:2px; }
-    h1 { margin:8px 0; font-size:30px; }
-    .muted,.hint { color:var(--muted); line-height:1.6; font-size:13px; }
-    .panel,.notice {
-      margin:18px 0;
-      padding:18px;
-      border:1px solid var(--border);
-      border-radius:18px;
-      background:var(--panel);
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
     }
-    .notice { background:var(--panel2); line-height:1.6; }
+
+    h1 {
+      margin: 8px 0;
+      font-size: 30px;
+    }
+
+    .muted,
+    .hint {
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 13px;
+    }
+
+    .panel,
+    .notice {
+      margin: 18px 0;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--panel);
+    }
+
+    .notice {
+      background: var(--panel2);
+      line-height: 1.6;
+      font-size: 13px;
+    }
+
     .field-label {
-      display:block;
-      margin:20px 0 10px;
-      font-size:14px;
-      font-weight:700;
+      display: block;
+      margin: 20px 0 10px;
+      font-size: 14px;
+      font-weight: 700;
     }
+
     .networks {
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:10px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
     }
+
     .network {
-      display:flex;
-      align-items:center;
-      gap:9px;
-      padding:14px 10px;
-      border:1px solid var(--border);
-      border-radius:13px;
-      background:var(--panel2);
-      cursor:pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 14px 10px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--panel2);
+      cursor: pointer;
     }
+
     .network:has(input:checked) {
-      border-color:var(--purple);
-      background:#21152d;
+      border-color: var(--purple);
+      background: #21152d;
     }
-    input[type=radio] { accent-color:var(--purple); }
-    input[type=tel],select {
-      width:100%;
-      padding:14px;
-      border:1px solid var(--border);
-      border-radius:12px;
-      background:var(--panel2);
-      color:var(--text);
-      font-size:15px;
+
+    input[type="radio"] {
+      accent-color: var(--purple);
     }
-    select:disabled { opacity:.65; }
+
+    input[type="tel"] {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel2);
+      color: var(--text);
+      font-size: 16px;
+    }
+
+    .types {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .type-option {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 52px;
+      padding: 10px 4px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--panel2);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .type-option:has(input:checked) {
+      border-color: var(--purple);
+      background: #281938;
+    }
+
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .plan-card {
+      width: 100%;
+      min-width: 0;
+      margin: 0;
+      padding: 15px 10px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--panel2);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+      line-height: 1.5;
+    }
+
+    .plan-card:focus-visible {
+      outline: 2px solid var(--purple);
+      outline-offset: 2px;
+    }
+
+    .plan-card.selected {
+      border-color: var(--purple);
+      background: #281938;
+      box-shadow: 0 0 0 1px var(--purple);
+    }
+
+    .plan-name {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .plan-price {
+      display: block;
+      color: var(--purple);
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .plan-detail {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .empty-plans {
+      grid-column: 1 / -1;
+      padding: 16px;
+      border: 1px dashed var(--border);
+      border-radius: 13px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
     .summary {
-      margin-top:18px;
-      padding:15px;
-      border:1px solid var(--border);
-      border-radius:13px;
-      background:var(--panel2);
+      margin-top: 20px;
+      padding: 15px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--panel2);
     }
+
     .summary div {
-      display:flex;
-      justify-content:space-between;
-      gap:12px;
-      margin:10px 0;
-      font-size:13px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 10px 0;
+      font-size: 13px;
     }
-    .summary span { color:var(--muted); }
-    .summary strong { text-align:right; overflow-wrap:anywhere; }
-    #price { color:var(--purple); font-size:20px; }
-    button {
-      width:100%;
-      margin-top:18px;
-      padding:15px;
-      border:0;
-      border-radius:12px;
-      background:var(--purple);
-      color:#170d22;
-      font-weight:800;
-      font-size:15px;
+
+    .summary span {
+      color: var(--muted);
     }
-    button:disabled { opacity:.55; cursor:not-allowed; }
+
+    .summary strong {
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    #price {
+      color: var(--purple);
+      font-size: 20px;
+    }
+
+    .disabled-button {
+      width: 100%;
+      margin-top: 18px;
+      padding: 15px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--purple);
+      color: #170d22;
+      font-weight: 800;
+      font-size: 15px;
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
     #result {
-      display:none;
-      margin-top:16px;
-      padding:14px;
-      border:1px solid var(--border);
-      border-radius:12px;
-      white-space:pre-wrap;
-      overflow-wrap:anywhere;
-      line-height:1.6;
-      font-size:13px;
+      display: none;
+      margin-top: 16px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-wrap: anywhere;
+      line-height: 1.6;
+      font-size: 13px;
     }
-    a { color:var(--purple); }
+
+    a {
+      color: var(--purple);
+    }
+
+    @media (max-width: 380px) {
+      .topbar {
+        gap: 8px;
+      }
+
+      .brand {
+        font-size: 20px;
+      }
+
+      .back {
+        padding: 9px;
+        font-size: 12px;
+      }
+
+      .panel {
+        padding: 13px;
+      }
+    }
   </style>
 </head>
+
 <body>
 <main>
-  <div class="brand">Tele<span>Hub</span></div>
-  <a class="back" href="dashboard.html">← Back to Dashboard</a>
+  <header class="topbar">
+    <div class="brand">TELE<span>HUB</span></div>
+    <a class="back" href="dashboard.html">← Dashboard</a>
+  </header>
 
   <div class="eyebrow">STAY CONNECTED</div>
   <h1>Buy Data</h1>
-  <p class="muted">Choose a network to view available data plans.</p>
+  <p class="muted">
+    Choose your network, enter the recipient's number,
+    then select a data category to see available plans.
+  </p>
 
   <div class="notice">
-    <strong>Billam integration testing</strong><br>
-    This page loads the Billam data catalogue only. Live purchases and
-    wallet deductions are disabled while the provider integration is verified.
-    A displayed provider price is not yet your final customer selling price.
+    <strong>Data catalogue testing</strong><br>
+    Available plans depend on the information returned by Billam.
+    Prices shown are catalogue prices and have not yet been confirmed
+    as final customer prices. Purchases and wallet deductions are disabled.
   </div>
 
   <section class="panel">
-    <label class="field-label">Choose network</label>
+    <!-- STEP 1: NETWORK -->
+    <label class="field-label">1. Choose network</label>
+
     <div class="networks">
       <label class="network">
         <input type="radio" name="network" value="MTN">
         MTN
       </label>
+
       <label class="network">
         <input type="radio" name="network" value="AIRTEL">
         Airtel
       </label>
+
       <label class="network">
         <input type="radio" name="network" value="GLO">
         Glo
       </label>
+
       <label class="network">
         <input type="radio" name="network" value="9MOBILE">
-        9mobile / T2
+        9mobile
       </label>
     </div>
 
-    <label class="field-label" for="phone">Recipient phone number</label>
-    <input id="phone" type="tel" inputmode="numeric"
-      placeholder="08012345678" maxlength="11"
-      pattern="0[0-9]{10}" autocomplete="off">
-    <p class="hint">An 11-digit Nigerian phone number.</p>
+    <!-- STEP 2: PHONE NUMBER -->
+    <label class="field-label" for="phone">
+      2. Recipient phone number
+    </label>
 
-    <label class="field-label" for="plan">Available data plans</label>
-    <select id="plan" disabled>
-      <option value="">Select a network first</option>
-    </select>
-    <p class="hint" id="planHint" aria-live="polite">
-      Choose a network to load Billam plans.
+    <input
+      id="phone"
+      type="tel"
+      inputmode="numeric"
+      autocomplete="off"
+      placeholder="08012345678"
+      maxlength="11"
+      aria-describedby="phoneHint"
+    >
+
+    <p class="hint" id="phoneHint">
+      Enter the 11-digit Nigerian phone number that will receive the data.
     </p>
 
-    <div class="summary" aria-live="polite">
-      <div><span>Network</span><strong id="networkSummary">Not selected</strong></div>
-      <div><span>Recipient</span><strong id="phoneSummary">Not entered</strong></div>
-      <div><span>Selected plan</span><strong id="planSummary">Not selected</strong></div>
-      <div><span>Provider price</span><strong id="price">₦0</strong></div>
+    <!-- STEP 3: DATA CATEGORY -->
+    <label class="field-label">3. Choose data type</label>
+
+    <div class="types">
+      <label class="type-option">
+        <input type="radio" name="dataType" value="SME">
+        SME
+      </label>
+
+      <label class="type-option">
+        <input type="radio" name="dataType" value="Gifting">
+        Gifting
+      </label>
+
+      <label class="type-option">
+        <input type="radio" name="dataType" value="Data">
+        Data
+      </label>
     </div>
 
-    <button type="button" id="purchase" disabled>
+    <!-- STEP 4: AUTOMATIC PLAN CARDS -->
+    <label class="field-label">4. Available plans</label>
+
+    <p class="hint" id="planHint" aria-live="polite">
+      Choose a network, enter the phone number, and select a data type.
+      Matching plans will appear here.
+    </p>
+
+    <div
+      class="plans-grid"
+      id="plansGrid"
+      aria-live="polite"
+    >
+      <div class="empty-plans">
+        Your available plans will appear here after you complete the selections above.
+      </div>
+    </div>
+
+    <!-- ORDER SUMMARY -->
+    <div class="summary" aria-live="polite">
+      <div>
+        <span>Network</span>
+        <strong id="networkSummary">Not selected</strong>
+      </div>
+
+      <div>
+        <span>Recipient</span>
+        <strong id="phoneSummary">Not entered</strong>
+      </div>
+
+      <div>
+        <span>Data type</span>
+        <strong id="typeSummary">Not selected</strong>
+      </div>
+
+      <div>
+        <span>Selected plan</span>
+        <strong id="planSummary">Not selected</strong>
+      </div>
+
+      <div>
+        <span>Catalogue price</span>
+        <strong id="price">₦0</strong>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="disabled-button"
+      disabled
+    >
       Purchases Not Enabled
     </button>
+
     <div id="result" role="status" aria-live="polite"></div>
   </section>
 
-  <p class="muted"><a href="orders.html">View My Orders</a></p>
+  <p class="muted">
+    <a href="orders.html">View My Orders</a>
+  </p>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 "use strict";
 
-const SUPABASE_URL = "https://klgsiayrnvsdssyzghaw.supabase.co";
-const SUPABASE_KEY = "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_URL =
+  "https://klgsiayrnvsdssyzghaw.supabase.co";
 
-const planSelect = document.getElementById("plan");
+const SUPABASE_KEY =
+  "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const phoneInput = document.getElementById("phone");
+const plansGrid = document.getElementById("plansGrid");
 const planHint = document.getElementById("planHint");
 const result = document.getElementById("result");
-const phoneInput = document.getElementById("phone");
 
-let plans = [];
+let allPlans = [];
+let loadedNetwork = "";
+let selectedPlan = null;
 let requestNumber = 0;
 
 function selectedNetwork() {
-  return document.querySelector('input[name="network"]:checked')?.value || "";
+  return document.querySelector(
+    'input[name="network"]:checked'
+  )?.value || "";
+}
+
+function selectedType() {
+  return document.querySelector(
+    'input[name="dataType"]:checked'
+  )?.value || "";
+}
+
+function validPhone() {
+  return /^0[0-9]{10}$/.test(phoneInput.value.trim());
 }
 
 function money(value) {
   const amount = Number(value);
-  return Number.isFinite(amount)
-    ? "₦" + amount.toLocaleString("en-NG")
-    : "Price unavailable";
+
+  if (!Number.isFinite(amount)) {
+    return "Price unavailable";
+  }
+
+  return "₦" + amount.toLocaleString("en-NG");
 }
 
-function message(text) {
+function showMessage(text) {
   result.style.display = "block";
   result.textContent = String(text);
 }
 
 function updateSummary() {
-  const network = selectedNetwork();
-  const plan = plans.find(p => p.token === planSelect.value);
-
   document.getElementById("networkSummary").textContent =
-    network || "Not selected";
+    selectedNetwork() || "Not selected";
+
   document.getElementById("phoneSummary").textContent =
     phoneInput.value.trim() || "Not entered";
+
+  document.getElementById("typeSummary").textContent =
+    selectedType() || "Not selected";
+
   document.getElementById("planSummary").textContent =
-    plan ? plan.name : "Not selected";
+    selectedPlan ? selectedPlan.name : "Not selected";
+
   document.getElementById("price").textContent =
-    plan ? money(plan.selling_price) : "₦0";
+    selectedPlan
+      ? money(selectedPlan.selling_price)
+      : "₦0";
+}
+
+/*
+ * Categorize a provider plan using its type/name metadata.
+ *
+ * Exact plan_type metadata takes priority. Text matching is
+ * only a fallback, so unclear provider names are not guessed
+ * into a category.
+ */
+function classifyPlan(plan) {
+  const rawType = String(
+    plan.plan_type || ""
+  ).trim().toLowerCase();
+
+  const name = String(plan.name || "").trim();
+
+  const searchableText = [
+    name,
+    plan.size || "",
+    plan.validity || ""
+  ].join(" ").toLowerCase();
+
+  const categoryText = rawType + " " + searchableText;
+
+  if (
+    /\bsme\b/.test(rawType) ||
+    /\bsme\b/.test(searchableText)
+  ) {
+    return "SME";
+  }
+
+  if (
+    /\bgifting\b/.test(rawType) ||
+    /\bgift\b/.test(rawType) ||
+    /\bgifting\b/.test(searchableText) ||
+    /\bgift\b/.test(searchableText)
+  ) {
+    return "Gifting";
+  }
+
+  /*
+   * Only classify a generic Data plan when the provider
+   * explicitly identifies it as data and not SME/Gifting.
+   */
+  if (
+    /\bdata\b/.test(rawType) &&
+    !/\bsme\b|\bgift(?:ing)?\b/.test(rawType)
+  ) {
+    return "Data";
+  }
+
+  if (
+    /\bdata\b/.test(searchableText) &&
+    !/\bsme\b|\bgift(?:ing)?\b/.test(searchableText)
+  ) {
+    return "Data";
+  }
+
+  return "";
+}
+
+function renderPlans() {
+  const network = selectedNetwork();
+  const type = selectedType();
+  const phone = phoneInput.value.trim();
+
+  selectedPlan = null;
+  plansGrid.replaceChildren();
+
+  if (!network) {
+    showEmpty("First, choose MTN, Airtel, Glo, or 9mobile.");
+    planHint.textContent = "Choose your network first.";
+    updateSummary();
+    return;
+  }
+
+  if (!/^0[0-9]{10}$/.test(phone)) {
+    showEmpty("Enter a valid 11-digit Nigerian recipient number to view plans.");
+    planHint.textContent = "Enter the recipient's phone number.";
+    updateSummary();
+    return;
+  }
+
+  if (!type) {
+    showEmpty("Choose SME, Gifting, or Data to see matching plans.");
+    planHint.textContent = "Select a data type.";
+    updateSummary();
+    return;
+  }
+
+  if (loadedNetwork !== network) {
+    showEmpty("Loading plans for " + network + "…");
+    planHint.textContent = "Loading the network catalogue.";
+    updateSummary();
+    return;
+  }
+
+  const matchingPlans = allPlans.filter(plan =>
+    classifyPlan(plan) === type
+  );
+
+  if (matchingPlans.length === 0) {
+    showEmpty(
+      "No plans could be identified for " + type +
+      " on " + network +
+      ". Billam must return a clear plan category for these plans. " +
+      "Please verify the catalogue metadata before enabling purchases."
+    );
+
+    planHint.textContent =
+      "No matching plans found. The provider's category labels may need checking.";
+
+    updateSummary();
+    return;
+  }
+
+  matchingPlans.forEach(plan => {
+    const card = document.createElement("button");
+
+    card.type = "button";
+    card.className = "plan-card";
+
+    const name = document.createElement("span");
+    name.className = "plan-name";
+    name.textContent = plan.name;
+
+    const price = document.createElement("span");
+    price.className = "plan-price";
+    price.textContent = money(plan.selling_price);
+
+    const details = document.createElement("span");
+    details.className = "plan-detail";
+
+    const detailParts = [];
+
+    if (plan.size) detailParts.push(plan.size);
+    if (plan.validity) detailParts.push(plan.validity);
+
+    details.textContent = detailParts.join(" · ") ||
+      "Catalogue plan";
+
+    card.append(name, price, details);
+
+    card.addEventListener("click", () => {
+      selectedPlan = plan;
+
+      plansGrid.querySelectorAll(".plan-card")
+        .forEach(item => item.classList.remove("selected"));
+
+      card.classList.add("selected");
+      updateSummary();
+    });
+
+    plansGrid.appendChild(card);
+  });
+
+  planHint.textContent =
+    matchingPlans.length + " matching " + type +
+    " plan(s) found for " + network +
+    ". Tap a plan box to select it.";
+
+  updateSummary();
+}
+
+function showEmpty(text) {
+  const box = document.createElement("div");
+
+  box.className = "empty-plans";
+  box.textContent = text;
+
+  plansGrid.appendChild(box);
 }
 
 async function loadPlans() {
   const thisRequest = ++requestNumber;
   const network = selectedNetwork();
 
-  plans = [];
-  planSelect.disabled = true;
-  planSelect.innerHTML = '<option value="">Loading Billam plans…</option>';
-  planHint.textContent = "Contacting the Billam catalogue…";
+  allPlans = [];
+  loadedNetwork = "";
+  selectedPlan = null;
+
   result.style.display = "none";
+  plansGrid.replaceChildren();
+
+  showEmpty("Loading the available network plans…");
+  planHint.textContent = "Contacting the data catalogue.";
+
   updateSummary();
 
   if (!network) {
-    planSelect.innerHTML = '<option value="">Select a network first</option>';
-    planHint.textContent = "Choose a network to load plans.";
+    renderPlans();
     return;
   }
 
   try {
-    const { data: sessionData, error: sessionError } = await db.auth.getSession();
-    if (sessionError) throw sessionError;
+    const {
+      data: sessionData,
+      error: sessionError
+    } = await db.auth.getSession();
+
+    if (sessionError) {
+      throw sessionError;
+    }
 
     if (!sessionData.session) {
-      window.location.href = "login.html?next=" + encodeURIComponent("data.html");
+      window.location.href =
+        "login.html?next=" + encodeURIComponent("data.html");
       return;
     }
 
-    const { data, error } = await db.functions.invoke(
+    const {
+      data,
+      error
+    } = await db.functions.invoke(
       "billam-data-catalog",
-      { body: { network } }
+      {
+        body: {
+          network: network
+        }
+      }
     );
 
     if (thisRequest !== requestNumber) return;
-    if (error) throw error;
-    if (!data || data.success !== true || !Array.isArray(data.plans)) {
-      throw new Error(data?.error || "Billam returned an unexpected catalogue response.");
+
+    if (error) {
+      throw error;
     }
 
-    plans = data.plans.filter(p =>
-      typeof p.token === "string" &&
-      typeof p.name === "string" &&
-      Number.isFinite(Number(p.selling_price)) &&
-      Number(p.selling_price) > 0
+    if (
+      !data ||
+      data.success !== true ||
+      !Array.isArray(data.plans)
+    ) {
+      throw new Error(
+        data?.error ||
+        "The catalogue returned an unexpected response."
+      );
+    }
+
+    allPlans = data.plans.filter(plan =>
+      typeof plan.token === "string" &&
+      typeof plan.name === "string" &&
+      Number.isFinite(Number(plan.selling_price)) &&
+      Number(plan.selling_price) > 0
     );
 
-    if (!plans.length) {
-      planSelect.innerHTML = '<option value="">No plans returned</option>';
-      planHint.textContent =
-        "No usable plans were returned. Check Billam API access and the catalogue endpoint.";
-      return;
-    }
+    loadedNetwork = network;
 
-    planSelect.innerHTML = '<option value="">Choose a plan</option>';
-
-    for (const p of plans) {
-      const option = document.createElement("option");
-      option.value = p.token;
-      option.textContent = p.name + " — " + money(p.selling_price);
-      planSelect.appendChild(option);
-    }
-
-    planSelect.disabled = false;
-    planHint.textContent =
-      plans.length + " catalogue entries loaded. Purchases remain disabled.";
+    renderPlans();
 
   } catch (error) {
     if (thisRequest !== requestNumber) return;
 
-    console.error("Billam catalogue error:", error);
-    planSelect.innerHTML = '<option value="">Could not load plans</option>';
+    console.error("Data catalogue error:", error);
+
     planHint.textContent =
-      "Could not load plans. Check the Billam API credential, endpoint and function logs.";
-    message(error?.message || "Catalogue request failed.");
-  } finally {
-    if (thisRequest === requestNumber) updateSummary();
+      "Could not load plans. Check the catalogue function and provider API.";
+
+    plansGrid.replaceChildren();
+
+    showEmpty(
+      "Plans could not be loaded. Check your internet connection " +
+      "and the Billam catalogue integration. No purchase was made."
+    );
+
+    showMessage(
+      error?.message || "The catalogue request failed."
+    );
   }
 }
 
-document.querySelectorAll('input[name="network"]').forEach(input => {
-  input.addEventListener("change", loadPlans);
-});
+document.querySelectorAll('input[name="network"]')
+  .forEach(input => {
+    input.addEventListener("change", loadPlans);
+  });
 
-planSelect.addEventListener("change", updateSummary);
-phoneInput.addEventListener("input", updateSummary);
+document.querySelectorAll('input[name="dataType"]')
+  .forEach(input => {
+    input.addEventListener("change", renderPlans);
+  });
 
-document.getElementById("purchase").addEventListener("click", () => {
-  message("Purchases are disabled. No provider purchase was sent and no wallet funds were deducted.");
-});
+phoneInput.addEventListener("input", renderPlans);
 
 updateSummary();
+renderPlans();
 </script>
+
 <script src="auth-guard.js"></script>
 </body>
 </html>
