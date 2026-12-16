@@ -6,725 +6,332 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0811">
   <title>Buy Data | Tele-Hub</title>
-
   <style>
     :root {
-      --bg: #0b0811;
-      --panel: #17111f;
-      --panel2: #100c17;
-      --purple: #bd83ff;
-      --border: #382747;
-      --text: #f6f1fc;
-      --muted: #b5a9c3;
-      --silver: #e4e0eb;
+      --bg:#0b0811;
+      --panel:#17111f;
+      --panel2:#100c17;
+      --purple:#bd83ff;
+      --border:#382747;
+      --text:#f6f1fc;
+      --muted:#b5a9c3;
+      --silver:#e4e0eb;
     }
-
-    * { box-sizing: border-box; }
-
+    * { box-sizing:border-box; }
     body {
-      margin: 0;
-      padding: 16px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: Arial, sans-serif;
+      margin:0;
+      padding:16px;
+      background:var(--bg);
+      color:var(--text);
+      font-family:Arial,sans-serif;
     }
-
-    main { max-width: 650px; margin: 0 auto; }
-
-    .brand {
-      font-size: 21px;
-      font-weight: 800;
-      margin: 18px 0;
-    }
-
-    .brand span, .eyebrow, .price { color: var(--purple); }
-
+    main { max-width:650px; margin:auto; }
+    .brand { font-size:22px; font-weight:800; margin:18px 0; }
+    .brand span,.eyebrow { color:var(--purple); }
     .back {
-      display: inline-block;
-      padding: 12px 15px;
-      margin-bottom: 22px;
-      color: var(--purple);
-      background: var(--panel);
-      border: 1px solid #70449a;
-      border-radius: 12px;
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 700;
+      display:inline-block;
+      padding:12px 15px;
+      margin-bottom:22px;
+      border:1px solid #70449a;
+      border-radius:12px;
+      background:var(--panel);
+      color:var(--purple);
+      text-decoration:none;
+      font-weight:700;
     }
-
-    .eyebrow {
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 2px;
+    .eyebrow { font-size:12px; font-weight:800; letter-spacing:2px; }
+    h1 { margin:8px 0; font-size:30px; }
+    .muted,.hint { color:var(--muted); line-height:1.6; font-size:13px; }
+    .panel,.notice {
+      margin:18px 0;
+      padding:18px;
+      border:1px solid var(--border);
+      border-radius:18px;
+      background:var(--panel);
     }
-
-    h1 { margin: 8px 0; font-size: 30px; }
-
-    .muted {
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.6;
-    }
-
-    .notice {
-      margin: 20px 0;
-      padding: 14px;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      background: var(--panel2);
-      color: #d4c7e2;
-      font-size: 13px;
-      line-height: 1.6;
-    }
-
-    .panel {
-      padding: 20px;
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      background: var(--panel);
-    }
-
+    .notice { background:var(--panel2); line-height:1.6; }
     .field-label {
-      display: block;
-      margin: 20px 0 10px;
-      font-size: 14px;
-      font-weight: 700;
+      display:block;
+      margin:20px 0 10px;
+      font-size:14px;
+      font-weight:700;
     }
-
     .networks {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
     }
-
     .network {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-height: 60px;
-      padding: 12px;
-      background: var(--panel2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      cursor: pointer;
+      display:flex;
+      align-items:center;
+      gap:9px;
+      padding:14px 10px;
+      border:1px solid var(--border);
+      border-radius:13px;
+      background:var(--panel2);
+      cursor:pointer;
     }
-
     .network:has(input:checked) {
-      border-color: var(--purple);
-      background: #21152d;
+      border-color:var(--purple);
+      background:#21152d;
     }
-
-    .network input {
-      width: 18px;
-      height: 18px;
-      margin: 0;
-      accent-color: var(--purple);
+    input[type=radio] { accent-color:var(--purple); }
+    input[type=tel],select {
+      width:100%;
+      padding:14px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      background:var(--panel2);
+      color:var(--text);
+      font-size:15px;
     }
-
-    .network-mark {
-      display: grid;
-      place-items: center;
-      min-width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      background: #2a1b39;
-      color: var(--purple);
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .network-name { font-size: 13px; font-weight: 700; }
-
-    select, input[type="tel"] {
-      display: block;
-      width: 100%;
-      padding: 14px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--panel2);
-      color: var(--text);
-      font-size: 15px;
-    }
-
-    select:disabled { opacity: .65; }
-
-    select:focus, input:focus, button:focus-visible {
-      outline: 2px solid var(--purple);
-      outline-offset: 2px;
-    }
-
-    .hint {
-      margin-top: 8px;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.5;
-      overflow-wrap: anywhere;
-    }
-
+    select:disabled { opacity:.65; }
     .summary {
-      margin-top: 18px;
-      padding: 15px;
-      background: var(--panel2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      margin-top:18px;
+      padding:15px;
+      border:1px solid var(--border);
+      border-radius:13px;
+      background:var(--panel2);
     }
-
-    .summary-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      margin: 10px 0;
-      font-size: 13px;
+    .summary div {
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      margin:10px 0;
+      font-size:13px;
     }
-
-    .summary-row span:first-child { color: var(--muted); }
-
-    .summary-row strong {
-      text-align: right;
-      overflow-wrap: anywhere;
-    }
-
-    .price { font-size: 20px; }
-
+    .summary span { color:var(--muted); }
+    .summary strong { text-align:right; overflow-wrap:anywhere; }
+    #price { color:var(--purple); font-size:20px; }
     button {
-      width: 100%;
-      margin-top: 20px;
-      padding: 15px;
-      border: 0;
-      border-radius: 12px;
-      background: var(--purple);
-      color: #170d22;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
+      width:100%;
+      margin-top:18px;
+      padding:15px;
+      border:0;
+      border-radius:12px;
+      background:var(--purple);
+      color:#170d22;
+      font-weight:800;
+      font-size:15px;
     }
-
-    button:disabled {
-      cursor: not-allowed;
-      opacity: .55;
+    button:disabled { opacity:.55; cursor:not-allowed; }
+    #result {
+      display:none;
+      margin-top:16px;
+      padding:14px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      white-space:pre-wrap;
+      overflow-wrap:anywhere;
+      line-height:1.6;
+      font-size:13px;
     }
-
-    .result {
-      display: none;
-      margin-top: 18px;
-      padding: 14px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      line-height: 1.6;
-      overflow-wrap: anywhere;
-      white-space: pre-wrap;
-      font-size: 13px;
-    }
-
-    .orders-link { color: var(--purple); }
-
-    @media (max-width: 360px) {
-      body { padding: 12px; }
-      .panel { padding: 14px; }
-      .network { padding: 9px; gap: 7px; }
-      .network-name { font-size: 12px; }
-    }
+    a { color:var(--purple); }
   </style>
 </head>
-
 <body>
 <main>
-  <header>
-    <div class="brand">Tele<span>Hub</span></div>
+  <div class="brand">Tele<span>Hub</span></div>
+  <a class="back" href="dashboard.html">← Back to Dashboard</a>
 
-    <a class="back" href="dashboard.html">
-      ← Back to Dashboard
-    </a>
-
-    <div class="eyebrow">STAY CONNECTED</div>
-    <h1>Buy Data</h1>
-
-    <p class="muted">
-      Select your network and data plan to prepare a sandbox test order.
-    </p>
-  </header>
+  <div class="eyebrow">STAY CONNECTED</div>
+  <h1>Buy Data</h1>
+  <p class="muted">Choose a network to view available data plans.</p>
 
   <div class="notice">
-    <strong>Sandbox testing only:</strong>
-    Submitting an order sends a test request to the configured backend.
-    No wallet funds will be deducted by this page. A test request does not
-    guarantee data delivery. Live purchases remain disabled.
+    <strong>Billam integration testing</strong><br>
+    This page loads the Billam data catalogue only. Live purchases and
+    wallet deductions are disabled while the provider integration is verified.
+    A displayed provider price is not yet your final customer selling price.
   </div>
 
   <section class="panel">
-    <form id="dataForm">
-      <span class="field-label">Choose your network</span>
+    <label class="field-label">Choose network</label>
+    <div class="networks">
+      <label class="network">
+        <input type="radio" name="network" value="MTN">
+        MTN
+      </label>
+      <label class="network">
+        <input type="radio" name="network" value="AIRTEL">
+        Airtel
+      </label>
+      <label class="network">
+        <input type="radio" name="network" value="GLO">
+        Glo
+      </label>
+      <label class="network">
+        <input type="radio" name="network" value="9MOBILE">
+        9mobile / T2
+      </label>
+    </div>
 
-      <div class="networks">
-        <label class="network">
-          <input type="radio" name="network" value="mtn" required>
-          <span class="network-mark">M</span>
-          <span class="network-name">MTN</span>
-        </label>
+    <label class="field-label" for="phone">Recipient phone number</label>
+    <input id="phone" type="tel" inputmode="numeric"
+      placeholder="08012345678" maxlength="11"
+      pattern="0[0-9]{10}" autocomplete="off">
+    <p class="hint">An 11-digit Nigerian phone number.</p>
 
-        <label class="network">
-          <input type="radio" name="network" value="airtel" required>
-          <span class="network-mark">A</span>
-          <span class="network-name">Airtel</span>
-        </label>
+    <label class="field-label" for="plan">Available data plans</label>
+    <select id="plan" disabled>
+      <option value="">Select a network first</option>
+    </select>
+    <p class="hint" id="planHint" aria-live="polite">
+      Choose a network to load Billam plans.
+    </p>
 
-        <label class="network">
-          <input type="radio" name="network" value="glo" required>
-          <span class="network-mark">G</span>
-          <span class="network-name">Glo</span>
-        </label>
+    <div class="summary" aria-live="polite">
+      <div><span>Network</span><strong id="networkSummary">Not selected</strong></div>
+      <div><span>Recipient</span><strong id="phoneSummary">Not entered</strong></div>
+      <div><span>Selected plan</span><strong id="planSummary">Not selected</strong></div>
+      <div><span>Provider price</span><strong id="price">₦0</strong></div>
+    </div>
 
-        <label class="network">
-          <input type="radio" name="network" value="9mobile" required>
-          <span class="network-mark">9</span>
-          <span class="network-name">9mobile / T2</span>
-        </label>
-      </div>
-
-      <label class="field-label" for="phone">Test recipient phone number</label>
-      <input
-        id="phone"
-        type="tel"
-        inputmode="numeric"
-        autocomplete="off"
-        placeholder="08012345678"
-        maxlength="11"
-        pattern="0[0-9]{10}"
-        required
-      >
-
-      <p class="hint">
-        Use only a supplier-approved sandbox test number.
-        Do not enter a customer's number for testing.
-      </p>
-
-      <label class="field-label" for="plan">Choose a data plan</label>
-      <select id="plan" required disabled>
-        <option value="">Select a network first</option>
-      </select>
-
-      <p id="planHint" class="hint" aria-live="polite">
-        Select a network to load saved plans.
-      </p>
-
-      <div class="summary" aria-live="polite">
-        <div class="summary-row">
-          <span>Network</span>
-          <strong id="summaryNetwork">Not selected</strong>
-        </div>
-
-        <div class="summary-row">
-          <span>Test recipient</span>
-          <strong id="summaryPhone">Not entered</strong>
-        </div>
-
-        <div class="summary-row">
-          <span>Data plan</span>
-          <strong id="summaryPlan">Not selected</strong>
-        </div>
-
-        <div class="summary-row">
-          <span>Displayed selling price</span>
-          <strong class="price" id="summaryPrice">₦0</strong>
-        </div>
-      </div>
-
-      <button id="testPurchaseButton" type="submit" disabled>
-        Loading sandbox checkout…
-      </button>
-
-      <p class="hint">
-        Sandbox orders are for integration testing, not customer purchases.
-        No live wallet checkout is available here.
-      </p>
-    </form>
-
-    <div id="result" class="result" role="status" aria-live="polite"></div>
+    <button type="button" id="purchase" disabled>
+      Purchases Not Enabled
+    </button>
+    <div id="result" role="status" aria-live="polite"></div>
   </section>
 
-  <p class="muted">
-    <a class="orders-link" href="orders.html">View My Orders</a>
-  </p>
+  <p class="muted"><a href="orders.html">View My Orders</a></p>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-(() => {
-  "use strict";
+"use strict";
 
-  const SUPABASE_URL =
-    "https://klgsiayrnvsdssyzghaw.supabase.co";
+const SUPABASE_URL = "https://klgsiayrnvsdssyzghaw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  // Public publishable key only. Never put a service-role or secret key here.
-  const SUPABASE_KEY =
-    "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
+const planSelect = document.getElementById("plan");
+const planHint = document.getElementById("planHint");
+const result = document.getElementById("result");
+const phoneInput = document.getElementById("phone");
 
-  const db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+let plans = [];
+let requestNumber = 0;
 
-  const form = document.getElementById("dataForm");
-  const phoneInput = document.getElementById("phone");
-  const planSelect = document.getElementById("plan");
-  const planHint = document.getElementById("planHint");
-  const result = document.getElementById("result");
-  const submitButton = document.getElementById("testPurchaseButton");
+function selectedNetwork() {
+  return document.querySelector('input[name="network"]:checked')?.value || "";
+}
 
-  let availablePlans = [];
-  let loadingPlans = false;
-  let submitting = false;
-  let requestNumber = 0;
+function money(value) {
+  const amount = Number(value);
+  return Number.isFinite(amount)
+    ? "₦" + amount.toLocaleString("en-NG")
+    : "Price unavailable";
+}
 
-  // Keep the same key for retries of the same unresolved submission.
-  let currentIdempotencyKey = createIdempotencyKey();
+function message(text) {
+  result.style.display = "block";
+  result.textContent = String(text);
+}
 
-  function createIdempotencyKey() {
-    if (window.crypto && typeof window.crypto.randomUUID === "function") {
-      return window.crypto.randomUUID();
+function updateSummary() {
+  const network = selectedNetwork();
+  const plan = plans.find(p => p.token === planSelect.value);
+
+  document.getElementById("networkSummary").textContent =
+    network || "Not selected";
+  document.getElementById("phoneSummary").textContent =
+    phoneInput.value.trim() || "Not entered";
+  document.getElementById("planSummary").textContent =
+    plan ? plan.name : "Not selected";
+  document.getElementById("price").textContent =
+    plan ? money(plan.selling_price) : "₦0";
+}
+
+async function loadPlans() {
+  const thisRequest = ++requestNumber;
+  const network = selectedNetwork();
+
+  plans = [];
+  planSelect.disabled = true;
+  planSelect.innerHTML = '<option value="">Loading Billam plans…</option>';
+  planHint.textContent = "Contacting the Billam catalogue…";
+  result.style.display = "none";
+  updateSummary();
+
+  if (!network) {
+    planSelect.innerHTML = '<option value="">Select a network first</option>';
+    planHint.textContent = "Choose a network to load plans.";
+    return;
+  }
+
+  try {
+    const { data: sessionData, error: sessionError } = await db.auth.getSession();
+    if (sessionError) throw sessionError;
+
+    if (!sessionData.session) {
+      window.location.href = "login.html?next=" + encodeURIComponent("data.html");
+      return;
     }
 
-    return "th-" + Date.now().toString(36) + "-" +
-      Math.random().toString(36).slice(2) + "-" +
-      Math.random().toString(36).slice(2);
-  }
+    const { data, error } = await db.functions.invoke(
+      "billam-data-catalog",
+      { body: { network } }
+    );
 
-  function selectedNetwork() {
-    return document.querySelector(
-      'input[name="network"]:checked'
-    )?.value || "";
-  }
-
-  function selectedPlan() {
-    return availablePlans.find(
-      plan => plan.token === planSelect.value
-    ) || null;
-  }
-
-  function formatNaira(value) {
-    const amount = Number(value);
-
-    if (!Number.isFinite(amount)) return "Price unavailable";
-
-    return "₦" + amount.toLocaleString("en-NG", {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2
-    });
-  }
-
-  function updateSummary() {
-    const network = selectedNetwork();
-    const plan = selectedPlan();
-
-    document.getElementById("summaryNetwork").textContent =
-      network ? network.toUpperCase() : "Not selected";
-
-    document.getElementById("summaryPhone").textContent =
-      phoneInput.value.trim() || "Not entered";
-
-    document.getElementById("summaryPlan").textContent =
-      plan ? plan.name : "Not selected";
-
-    document.getElementById("summaryPrice").textContent =
-      plan ? formatNaira(plan.selling_price) : "₦0";
-
-    updateButtonState();
-  }
-
-  function updateButtonState() {
-    submitButton.disabled =
-      submitting ||
-      loadingPlans ||
-      !selectedNetwork() ||
-      !selectedPlan();
-  }
-
-  function showMessage(message) {
-    result.textContent = String(message);
-    result.style.display = "block";
-  }
-
-  async function readError(error) {
-    let message = error?.message || "Request failed.";
-
-    try {
-      const response = error?.context;
-
-      if (response && typeof response.clone === "function") {
-        const raw = await response.clone().text();
-
-        if (raw) {
-          try {
-            const body = JSON.parse(raw);
-            message = body.error || body.message || message;
-          } catch {
-            message = raw.slice(0, 300);
-          }
-        }
-      }
-    } catch {
-      // Keep the fallback error message.
-    }
-
-    return String(message).slice(0, 400);
-  }
-
-  async function requireSession() {
-    const { data, error } = await db.auth.getSession();
-
+    if (thisRequest !== requestNumber) return;
     if (error) throw error;
-
-    if (!data.session) {
-      window.location.href =
-        "login.html?next=" + encodeURIComponent("data.html");
-      return false;
+    if (!data || data.success !== true || !Array.isArray(data.plans)) {
+      throw new Error(data?.error || "Billam returned an unexpected catalogue response.");
     }
 
-    return true;
+    plans = data.plans.filter(p =>
+      typeof p.token === "string" &&
+      typeof p.name === "string" &&
+      Number.isFinite(Number(p.selling_price)) &&
+      Number(p.selling_price) > 0
+    );
+
+    if (!plans.length) {
+      planSelect.innerHTML = '<option value="">No plans returned</option>';
+      planHint.textContent =
+        "No usable plans were returned. Check Billam API access and the catalogue endpoint.";
+      return;
+    }
+
+    planSelect.innerHTML = '<option value="">Choose a plan</option>';
+
+    for (const p of plans) {
+      const option = document.createElement("option");
+      option.value = p.token;
+      option.textContent = p.name + " — " + money(p.selling_price);
+      planSelect.appendChild(option);
+    }
+
+    planSelect.disabled = false;
+    planHint.textContent =
+      plans.length + " catalogue entries loaded. Purchases remain disabled.";
+
+  } catch (error) {
+    if (thisRequest !== requestNumber) return;
+
+    console.error("Billam catalogue error:", error);
+    planSelect.innerHTML = '<option value="">Could not load plans</option>';
+    planHint.textContent =
+      "Could not load plans. Check the Billam API credential, endpoint and function logs.";
+    message(error?.message || "Catalogue request failed.");
+  } finally {
+    if (thisRequest === requestNumber) updateSummary();
   }
+}
 
-  async function loadPlans() {
-    const thisRequest = ++requestNumber;
-    const network = selectedNetwork();
+document.querySelectorAll('input[name="network"]').forEach(input => {
+  input.addEventListener("change", loadPlans);
+});
 
-    availablePlans = [];
-    planSelect.disabled = true;
-    planSelect.innerHTML =
-      '<option value="">Loading saved plans...</option>';
+planSelect.addEventListener("change", updateSummary);
+phoneInput.addEventListener("input", updateSummary);
 
-    loadingPlans = true;
-    result.style.display = "none";
-    planHint.textContent = "Loading saved plans from Tele-Hub...";
-    updateSummary();
+document.getElementById("purchase").addEventListener("click", () => {
+  message("Purchases are disabled. No provider purchase was sent and no wallet funds were deducted.");
+});
 
-    if (!network) {
-      loadingPlans = false;
-      planSelect.innerHTML =
-        '<option value="">Select a network first</option>';
-      planHint.textContent = "Select a network to load saved plans.";
-      updateSummary();
-      return;
-    }
-
-    try {
-      const authenticated = await requireSession();
-
-      if (!authenticated) return;
-
-      const { data, error } = await db.functions.invoke(
-        "telehub-data-plan-catalog",
-        {
-          body: {
-            network,
-            plan_type: "data"
-          }
-        }
-      );
-
-      if (thisRequest !== requestNumber) return;
-
-      if (error) {
-        throw new Error(await readError(error));
-      }
-
-      if (!data || data.success !== true || !Array.isArray(data.plans)) {
-        throw new Error(
-          data?.error || "The saved catalog response was invalid."
-        );
-      }
-
-      availablePlans = data.plans
-        .filter(plan =>
-          typeof plan.token === "string" &&
-          typeof plan.name === "string" &&
-          Number.isFinite(Number(plan.selling_price))
-        )
-        .map(plan => ({
-          token: plan.token,
-          name: plan.name,
-          selling_price: Number(plan.selling_price),
-          is_active: plan.is_active === true
-        }));
-
-      if (!availablePlans.length) {
-        planSelect.innerHTML =
-          '<option value="">No saved plans found</option>';
-        planHint.textContent =
-          "No plans were returned for this network. Check the saved catalog.";
-        return;
-      }
-
-      planSelect.innerHTML =
-        '<option value="">Choose a data plan</option>';
-
-      availablePlans.forEach(plan => {
-        const option = document.createElement("option");
-        option.value = plan.token;
-        option.textContent =
-          plan.name + " — " + formatNaira(plan.selling_price) +
-          (plan.is_active ? "" : " (Inactive)");
-        option.disabled = !plan.is_active;
-        planSelect.appendChild(option);
-      });
-
-      planSelect.disabled = false;
-      planHint.textContent =
-        availablePlans.length +
-        " plans loaded. Only active plans can be selected for sandbox testing.";
-
-    } catch (error) {
-      if (thisRequest !== requestNumber) return;
-
-      console.error("Catalog loading failed:", error);
-      planSelect.innerHTML =
-        '<option value="">Could not load plans</option>';
-
-      planHint.textContent =
-        "Could not load plans: " +
-        String(error?.message || "Unknown error").slice(0, 300);
-
-    } finally {
-      if (thisRequest === requestNumber) {
-        loadingPlans = false;
-        updateSummary();
-      }
-    }
-  }
-
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-
-    if (submitting || loadingPlans) return;
-
-    const network = selectedNetwork();
-    const plan = selectedPlan();
-    const phone = phoneInput.value.trim();
-
-    if (!network) {
-      showMessage("Please select a network.");
-      return;
-    }
-
-    if (!/^0[0-9]{10}$/.test(phone)) {
-      showMessage("Enter a valid 11-digit Nigerian phone number.");
-      phoneInput.focus();
-      return;
-    }
-
-    if (!plan || !plan.token) {
-      showMessage("Please select a data plan.");
-      return;
-    }
-
-    if (plan.is_active !== true) {
-      showMessage("This plan is inactive and cannot be submitted.");
-      return;
-    }
-
-    if (!currentIdempotencyKey) {
-      currentIdempotencyKey = createIdempotencyKey();
-    }
-
-    submitting = true;
-    submitButton.disabled = true;
-    submitButton.textContent = "Submitting sandbox test…";
-    showMessage("Checking your session and submitting the sandbox request…");
-
-    try {
-      const authenticated = await requireSession();
-
-      if (!authenticated) return;
-
-      const { data, error } = await db.functions.invoke(
-        "naijagateway-test-purchase",
-        {
-          body: {
-            network,
-            phone,
-            plan_type: "data",
-            plan_token: plan.token,
-            idempotency_key: currentIdempotencyKey
-          }
-        }
-      );
-
-      if (error) {
-        throw new Error(await readError(error));
-      }
-
-      if (!data || data.success !== true) {
-        throw new Error(
-          data?.error || data?.message ||
-          "The sandbox request was not confirmed."
-        );
-      }
-
-      const status = String(data.status || "submitted").toLowerCase();
-      const orderId = data.order_id || data.orderId || data.id || "Not provided";
-
-      showMessage(
-        "Sandbox request response received.\n\n" +
-        "Status: " + status + "\n" +
-        "Order reference: " + orderId + "\n\n" +
-        "This is not confirmation of real data delivery. " +
-        "No wallet debit was made by this page. Check My Orders " +
-        "before trying again."
-      );
-
-      // Do not create a new key for pending/processing orders.
-      // The existing key protects retries from duplicate submissions.
-      if (
-        ["success", "completed", "failed", "cancelled", "rejected"].includes(status)
-      ) {
-        currentIdempotencyKey = createIdempotencyKey();
-      }
-
-    } catch (error) {
-      console.error("Sandbox checkout error:", error);
-
-      showMessage(
-        "The sandbox request could not be confirmed.\n\n" +
-        String(error?.message || "Unknown error").slice(0, 350) +
-        "\n\nCheck My Orders before retrying. Keep the same submission " +
-        "key for an unresolved request to help prevent duplicates."
-      );
-
-      // Keep the same idempotency key after errors because the server
-      // may have created an order even if the browser did not receive it.
-
-    } finally {
-      submitting = false;
-      submitButton.textContent = "Submit Sandbox Test Order";
-      updateButtonState();
-    }
-  });
-
-  document.querySelectorAll('input[name="network"]').forEach(input => {
-    input.addEventListener("change", loadPlans);
-  });
-
-  planSelect.addEventListener("change", updateSummary);
-  phoneInput.addEventListener("input", updateSummary);
-
-  (async () => {
-    try {
-      const authenticated = await requireSession();
-      if (!authenticated) return;
-
-      submitButton.textContent = "Submit Sandbox Test Order";
-      await loadPlans();
-    } catch (error) {
-      console.error("Session check failed:", error);
-      planHint.textContent =
-        "Could not verify your login. Please sign in again.";
-      submitButton.textContent = "Sign in to continue";
-      submitButton.disabled = true;
-    }
-  })();
-})();
+updateSummary();
 </script>
-
 <script src="auth-guard.js"></script>
 </body>
 </html>
