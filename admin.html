@@ -2,117 +2,190 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10091c">
-  <title>Tele-Hub Admin Dashboard</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root {
-      --bg:#0b0712;--panel:#171021;--purple:#a855f7;
-      --silver:#e4e0eb;--muted:#a69bb5;--border:#49305f;
-    }
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--bg);color:var(--silver);font-family:Arial,sans-serif}
-    main{max-width:1150px;margin:auto;padding:20px 14px 45px}
-    header,.toolbar,.filters{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
-    header{margin-bottom:24px}
-    .brand{font-size:24px;font-weight:900;color:white}
-    .brand span{color:#d8b4fe}
-    h1,h2{color:white}
-    h1{font-size:27px}
-    p{color:var(--muted);font-size:14px;line-height:1.6}
-    button,input,select{font:inherit}
-    button{padding:11px 13px;border:1px solid var(--border);border-radius:9px;background:#251733;color:white;cursor:pointer}
-    button.primary{background:var(--purple);border-color:var(--purple)}
-    button.reject{background:#471d2a;border-color:#a33a55}
-    button:disabled{opacity:.5;cursor:not-allowed}
-    input,select{width:100%;min-width:0;background:#100b18;color:white;border:1px solid var(--border);border-radius:9px;padding:12px}
-    .panel,.stat{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;margin:18px 0}
-    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-    .stat small{color:var(--muted)}
-    .stat strong{display:block;color:white;font-size:23px;margin-top:10px;overflow-wrap:anywhere}
-    .filters{margin:14px 0}
-    .filters input{flex:1}
-    .tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
-    table{border-collapse:collapse;width:100%;min-width:760px;text-align:left}
-    th,td{padding:12px;border-bottom:1px solid #33223f;font-size:13px;vertical-align:middle}
-    th{background:#251733;color:#d8b4fe}
-    td button{margin:3px}
-    .badge{display:inline-block;padding:5px 8px;border:1px solid var(--border);border-radius:20px;font-size:10px;text-transform:uppercase}
-    .pending{color:#fde68a}.processing{color:#d8b4fe}
-    .successful,.verified{color:#86efac}.failed,.cancelled,.rejected{color:#fca5a5}
-    .notice{padding:12px;border-radius:9px;background:#251733;color:#e9d5ff;overflow-wrap:anywhere}
-    .notice.error{background:#391722;color:#fecdd3}
-    .notice[hidden]{display:none}
-    .empty{text-align:center;padding:22px;color:var(--muted)}
-    .id{max-width:180px;overflow-wrap:anywhere}
-    .smalltext{font-size:12px;overflow-wrap:anywhere}
-    dialog{width:min(600px,94%);max-height:85vh;overflow:auto;background:var(--panel);color:var(--silver);border:1px solid #8b5bb2;border-radius:15px;padding:20px}
-    dialog::backdrop{background:#000b}
-    .detail{border-bottom:1px solid #392648;padding:12px 0}
-    .detail b{display:block;color:#d8b4fe;font-size:12px;margin-bottom:7px}
-    .detail pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 Arial,sans-serif;margin:0}
-    footer{text-align:center;color:var(--muted);font-size:12px;margin-top:25px}
-    @media(max-width:600px){
-      .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-      h1{font-size:24px}
-      .panel{padding:12px}
-      .filters{align-items:stretch}
-      .filters input,.filters select{width:100%}
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10091c">
+<title>Tele-Hub Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --bg:#0b0712;
+  --panel:#171021;
+  --purple:#a855f7;
+  --silver:#e4e0eb;
+  --muted:#a69bb5;
+  --border:#49305f;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--silver);
+  font-family:Arial,sans-serif;
+}
+main {max-width:1100px;margin:auto;padding:20px 14px 40px}
+header,.toolbar,.filters {
+  display:flex;
+  gap:10px;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+}
+header {margin-bottom:25px}
+.brand {font-size:24px;font-weight:900;color:white}
+.brand span {color:#d8b4fe}
+h1,h2 {color:white}
+h1 {font-size:26px}
+p {color:var(--muted);font-size:14px;line-height:1.6}
+button,input,select {font:inherit}
+button {
+  padding:11px 14px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:#251733;
+  color:white;
+  cursor:pointer;
+}
+button.primary {background:var(--purple)}
+button:disabled {opacity:.5}
+input,select {
+  min-width:0;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:#100b18;
+  color:white;
+}
+.panel,.stat {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:16px;
+  margin:18px 0;
+}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+}
+.stat small {color:var(--muted)}
+.stat strong {
+  display:block;
+  color:white;
+  font-size:22px;
+  margin-top:9px;
+  overflow-wrap:anywhere;
+}
+.filters {margin:14px 0}
+.filters input {flex:1}
+.tablewrap {
+  overflow-x:auto;
+  border:1px solid var(--border);
+  border-radius:10px;
+}
+table {
+  border-collapse:collapse;
+  width:100%;
+  min-width:700px;
+  text-align:left;
+}
+th,td {
+  padding:12px;
+  border-bottom:1px solid #33223f;
+  font-size:13px;
+  vertical-align:middle;
+}
+th {background:#251733;color:#d8b4fe}
+.badge {
+  display:inline-block;
+  padding:5px 8px;
+  border:1px solid var(--border);
+  border-radius:20px;
+  font-size:10px;
+  text-transform:uppercase;
+}
+.successful,.completed,.credited {color:#86efac}
+.pending,.processing {color:#fde68a}
+.failed,.rejected {color:#fca5a5}
+.notice {
+  padding:12px;
+  border-radius:9px;
+  background:#251733;
+  color:#e9d5ff;
+  overflow-wrap:anywhere;
+}
+.notice.error {background:#391722;color:#fecdd3}
+.notice[hidden] {display:none}
+.empty {text-align:center;padding:22px;color:var(--muted)}
+.id {max-width:190px;overflow-wrap:anywhere}
+dialog {
+  width:min(600px,94%);
+  max-height:85vh;
+  overflow:auto;
+  background:var(--panel);
+  color:var(--silver);
+  border:1px solid #8b5bb2;
+  border-radius:15px;
+  padding:20px;
+}
+dialog::backdrop {background:#000b}
+.detail {border-bottom:1px solid #392648;padding:12px 0}
+.detail b {
+  display:block;
+  color:#d8b4fe;
+  font-size:12px;
+  margin-bottom:7px;
+}
+.detail pre {
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  font:13px/1.5 Arial,sans-serif;
+  margin:0;
+}
+footer {text-align:center;color:var(--muted);font-size:12px;margin-top:25px}
+@media(max-width:600px) {
+  .stats {grid-template-columns:1fr 1fr}
+  h1 {font-size:23px}
+  .panel {padding:12px}
+  .filters {align-items:stretch}
+  .filters input,.filters select {width:100%}
+}
+</style>
 </head>
 <body>
 <main>
   <header>
     <div class="brand">Tele<span>-Hub</span> Admin</div>
     <div class="toolbar">
-      <button id="refresh" type="button">Refresh All</button>
+      <button id="refresh" type="button">Refresh</button>
       <button id="logout" type="button">Log out</button>
     </div>
   </header>
 
-  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+  <div id="notice" class="notice" role="status" hidden></div>
 
   <h1>Admin Dashboard</h1>
-  <p>Manage customer orders and review manual wallet funding. Verify transfers against actual bank records before crediting a wallet.</p>
+  <p>View customer orders and wallet funding records. Manual deposit approval is not available here.</p>
 
   <section class="stats">
-    <div class="stat"><small>Orders loaded</small><strong id="total">—</strong></div>
-    <div class="stat"><small>Pending orders</small><strong id="pending">—</strong></div>
-    <div class="stat"><small>Processing orders</small><strong id="processing">—</strong></div>
-    <div class="stat"><small>Successful orders</small><strong id="successful">—</strong></div>
-  </section>
-
-  <section class="panel" id="supplierSyncPanel">
-    <h2>NaijaGateway Data Plan Sync</h2>
-    <p>Fetch supplier plan names and costs and save them with the ₦50 markup. All synced plans remain inactive. This action does not place an order or deduct a wallet.</p>
-    <div class="filters">
-      <select id="syncNetwork" aria-label="Network">
-        <option value="mtn">MTN</option>
-        <option value="airtel">Airtel</option>
-        <option value="glo">Glo</option>
-        <option value="9mobile">9mobile / T2</option>
-      </select>
-      <select id="syncPlanType" aria-label="Plan type">
-        <option value="data">Data</option>
-        <option value="sme">SME</option>
-        <option value="gifting">Gifting</option>
-        <option value="corporate-gifting">Corporate Gifting</option>
-        <option value="awoof-gifting">Awoof Gifting</option>
-        <option value="share">Share</option>
-      </select>
-      <button id="syncPlans" class="primary" type="button">Sync Inactive Plans</button>
+    <div class="stat">
+      <small>Orders loaded</small>
+      <strong id="orderCount">—</strong>
     </div>
-    <p id="syncSummary" class="notice" role="status" aria-live="polite">Administrator access is checked before syncing.</p>
+    <div class="stat">
+      <small>Funding records</small>
+      <strong id="fundingCount">—</strong>
+    </div>
+    <div class="stat">
+      <small>Customers with funding records</small>
+      <strong id="customerCount">—</strong>
+    </div>
   </section>
 
   <section class="panel">
     <h2>Customer Orders</h2>
-    <p>Includes orders for Data, Airtime, Electricity and Cable when saved to the orders table.</p>
     <div class="filters">
-      <input id="orderSearch" type="search" placeholder="Search order ID or service">
+      <input id="orderSearch" placeholder="Search order, customer ID or service">
       <select id="orderFilter">
         <option value="all">All statuses</option>
         <option value="pending">Pending</option>
@@ -120,53 +193,66 @@
         <option value="successful">Successful</option>
         <option value="failed">Failed</option>
         <option value="cancelled">Cancelled</option>
-        <option value="refunded">Refunded</option>
       </select>
     </div>
-    <p id="orderSummary">Loading orders…</p>
+    <p id="orderSummary">Loading orders...</p>
     <div class="tablewrap">
       <table>
-        <thead><tr><th>Order</th><th>Service</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
-        <tbody id="orders"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Customer ID</th>
+            <th>Service</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody id="orders">
+          <tr><td colspan="6" class="empty">Loading...</td></tr>
+        </tbody>
       </table>
     </div>
   </section>
 
   <section class="panel">
-    <h2>Manual Funding Review</h2>
-    <p>Verify a transfer in the actual bank records before selecting Verify &amp; Credit. The database review function handles the wallet credit.</p>
+    <h2>Customers Who Funded Their Wallet</h2>
+    <p>Shows recorded wallet deposit transactions. Only genuine, successfully credited records should be treated as completed funding.</p>
     <div class="filters">
-      <input id="paymentSearch" type="search" placeholder="Search transaction reference or submission ID">
-      <select id="paymentFilter">
-        <option value="all">All statuses</option>
-        <option value="pending">Pending</option>
-        <option value="verified">Verified</option>
-        <option value="rejected">Rejected</option>
+      <input id="fundingSearch" placeholder="Search customer or transaction reference">
+      <select id="fundingFilter">
+        <option value="all">All records</option>
+        <option value="successful">Successful</option>
+        <option value="completed">Completed</option>
+        <option value="credited">Credited</option>
       </select>
     </div>
-
-    <button id="previewTestFunding" type="button">Show Safe Test Preview</button>
-    <p class="smalltext">Browser-only preview. This is not a real payment, is not saved to the database, and cannot be credited.</p>
-    <p id="paymentSummary">Loading funding requests…</p>
-
+    <p id="fundingSummary">Loading funding records...</p>
     <div class="tablewrap">
       <table>
-        <thead><tr><th>Submission</th><th>Amount</th><th>Reference</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
-        <tbody id="payments"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+        <thead>
+          <tr>
+            <th>Customer ID</th>
+            <th>Amount</th>
+            <th>Transaction Reference</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody id="funding">
+          <tr><td colspan="6" class="empty">Loading...</td></tr>
+        </tbody>
       </table>
     </div>
   </section>
 
   <dialog id="details">
-    <h2>Order Details</h2>
+    <h2>Record Details</h2>
     <div id="detailContent"></div>
-    <div class="toolbar"><button id="closeDetails" class="primary" type="button">Close</button></div>
-  </dialog>
-
-  <dialog id="paymentDetails">
-    <h2>Funding Request Details</h2>
-    <div id="paymentDetailContent"></div>
-    <div class="toolbar"><button id="closePaymentDetails" class="primary" type="button">Close</button></div>
+    <div class="toolbar">
+      <button id="closeDetails" class="primary" type="button">Close</button>
+    </div>
   </dialog>
 
   <footer>Tele-Hub · Administrator area</footer>
@@ -175,13 +261,20 @@
 <script>
 "use strict";
 
-const SUPABASE_URL = "https://klgsiayrnvsdssyzghaw.supabase.co";
-const SUPABASE_KEY = "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_URL =
+  "https://klgsiayrnvsdssyzghaw.supabase.co";
+const SUPABASE_KEY =
+  "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
 const $ = id => document.getElementById(id);
 
 let ordersData = [];
-let paymentsData = [];
+let fundingData = [];
 let adminAllowed = false;
 let verifiedUserId = null;
 let loading = false;
@@ -192,72 +285,13 @@ function message(text, error = false) {
   $("notice").hidden = false;
 }
 
-function statusOf(value) {
-  return String(value || "unknown").toLowerCase();
-}
-
-async function syncSupplierPlans() {
-  const button = $("syncPlans");
-  const summary = $("syncSummary");
-
-  if (!adminAllowed || !(await confirmSameSession())) {
-    message("Active administrator access is required to sync supplier plans.", true);
-    return;
-  }
-
-  const network = $("syncNetwork").value;
-  const plan_type = $("syncPlanType").value;
-  button.disabled = true;
-  button.textContent = "Syncing…";
-  summary.textContent = "Contacting NaijaGateway and saving plans as inactive…";
-
-  try {
-    const { data, error } = await db.functions.invoke(
-      "naijagateway-sync-data-pricing",
-      { body: { network, plan_type } }
-    );
-
-    if (error) {
-      let detail = error.message || "Supplier sync failed.";
-      try {
-        const response = error.context;
-        if (response && typeof response.clone === "function") {
-          const raw = await response.clone().text();
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            detail = parsed.error || parsed.message || detail;
-          }
-        }
-      } catch (_) {}
-      throw new Error(detail);
-    }
-
-    if (!data || data.success !== true) {
-      throw new Error(data?.error || "The sync did not confirm success.");
-    }
-
-    summary.textContent =
-      "Saved " + Number(data.plans_saved || 0) + " plan(s) for " +
-      network.toUpperCase() + " · " + plan_type +
-      ". Markup: ₦50. All plans inactive; purchases remain disabled.";
-    message("Supplier plan sync completed. No purchases were made.");
-  } catch (error) {
-    console.error("Supplier pricing sync failed:", error);
-    summary.textContent =
-      "Sync failed: " + (error.message || "Unknown error") +
-      ". No purchases were made. Check admin access and supplier configuration.";
-    message("Supplier plan sync failed. See the sync panel for details.", true);
-  } finally {
-    button.disabled = false;
-    button.textContent = "Sync Inactive Plans";
-  }
-}
-
 function money(value) {
   const n = Number(value);
   if (!Number.isFinite(n)) return "—";
   return new Intl.NumberFormat("en-NG", {
-    style: "currency", currency: "NGN", maximumFractionDigits: 2
+    style: "currency",
+    currency: "NGN",
+    maximumFractionDigits: 2
   }).format(n);
 }
 
@@ -267,14 +301,18 @@ function dateText(value) {
   return Number.isNaN(d.getTime()) ? "—" : d.toLocaleString("en-NG");
 }
 
+function statusOf(value) {
+  return String(value || "unknown").toLowerCase();
+}
+
 function cell(value) {
   const td = document.createElement("td");
   td.textContent = String(value ?? "—");
   return td;
 }
 
-function emptyRow(tableId, colspan, text) {
-  const tbody = $(tableId);
+function emptyRow(id, colspan, text) {
+  const tbody = $(id);
   tbody.replaceChildren();
   const tr = document.createElement("tr");
   const td = cell(text);
@@ -287,16 +325,14 @@ function emptyRow(tableId, colspan, text) {
 function clearData() {
   adminAllowed = false;
   ordersData = [];
-  paymentsData = [];
+  fundingData = [];
 
-  ["total", "pending", "processing", "successful"].forEach(id => {
+  ["orderCount", "fundingCount", "customerCount"].forEach(id => {
     $(id).textContent = "—";
   });
 
-  emptyRow("orders", 5, "Administrator access required.");
-  emptyRow("payments", 6, "Administrator access required.");
-  $("orderSummary").textContent = "Access restricted.";
-  $("paymentSummary").textContent = "Access restricted.";
+  emptyRow("orders", 6, "Administrator access required.");
+  emptyRow("funding", 6, "Administrator access required.");
 }
 
 async function checkAdmin() {
@@ -305,22 +341,23 @@ async function checkAdmin() {
 
   if (!data.session) {
     clearData();
-    message("Please log in first. Redirecting to login…");
     window.location.replace("login.html?next=admin.html");
     return false;
   }
 
   verifiedUserId = data.session.user.id;
-  const { data: isAdmin, error: adminError } = await db.rpc("is_active_admin");
+
+  const { data: isAdmin, error: adminError } =
+    await db.rpc("is_active_admin");
 
   if (adminError) {
     clearData();
-    throw new Error("Could not verify administrator access. Check the is_active_admin database function.");
+    throw new Error("Could not verify administrator access.");
   }
 
   if (isAdmin !== true) {
     clearData();
-    message("Access denied. This account is not an active administrator.", true);
+    message("Access denied: administrator access required.", true);
     return false;
   }
 
@@ -332,9 +369,11 @@ async function confirmSameSession() {
   const { data, error } = await db.auth.getSession();
   if (error) throw error;
 
-  if (!data.session || data.session.user.id !== verifiedUserId || !adminAllowed) {
+  if (!data.session ||
+      data.session.user.id !== verifiedUserId ||
+      !adminAllowed) {
     clearData();
-    message("Your session changed or admin access is no longer valid. Log in again.", true);
+    message("Administrator session is no longer valid.", true);
     return false;
   }
 
@@ -343,82 +382,109 @@ async function confirmSameSession() {
 
 async function loadAll() {
   if (loading) return;
+
   loading = true;
   $("refresh").disabled = true;
-  $("refresh").textContent = "Loading…";
+  $("refresh").textContent = "Loading...";
 
   try {
     if (!await checkAdmin()) return;
 
-    const [ordersResult, paymentsResult] = await Promise.all([
+    const [ordersResult, fundingResult] = await Promise.all([
       db.from("orders")
         .select("id,user_id,service_type,service_name,customer_details,amount,status,provider_reference,created_at,updated_at")
-        .order("created_at", { ascending: false }).limit(200),
+        .order("created_at", { ascending: false })
+        .limit(200),
 
-      db.from("payment_submissions")
-        .select("id,user_id,amount,payment_reference,status,notes,created_at,proof_path")
-        .order("created_at", { ascending: false }).limit(200)
+      db.from("wallet_transactions")
+        .select("*")
+        .eq("transaction_type", "deposit")
+        .order("created_at", { ascending: false })
+        .limit(200)
     ]);
 
     if (ordersResult.error) {
-      console.error(ordersResult.error);
-      throw new Error("Could not load orders. Check the orders table columns and permissions.");
+      throw new Error("Could not load orders: " + ordersResult.error.message);
     }
 
-    if (paymentsResult.error) {
-      console.error(paymentsResult.error);
-      throw new Error("Could not load funding requests. Check payment_submissions permissions.");
+    if (fundingResult.error) {
+      throw new Error("Could not load wallet deposits: " + fundingResult.error.message);
     }
 
     if (!await confirmSameSession()) return;
 
     ordersData = ordersResult.data || [];
-    paymentsData = paymentsResult.data || [];
-    renderOrders();
-    renderPayments();
+    fundingData = fundingResult.data || [];
 
-    message("Loaded " + ordersData.length + " orders and " + paymentsData.length + " funding requests.");
+    renderOrders();
+    renderFunding();
+
+    const customers = new Set(
+      fundingData.map(row => row.user_id).filter(Boolean)
+    );
+
+    $("orderCount").textContent = ordersData.length;
+    $("fundingCount").textContent = fundingData.length;
+    $("customerCount").textContent = customers.size;
+
+    message("Dashboard refreshed. No deposits were created or changed.");
   } catch (error) {
     console.error(error);
-    message(error.message || "Dashboard could not be loaded.", true);
+    message(error.message || "Could not load the dashboard.", true);
   } finally {
     loading = false;
     $("refresh").disabled = false;
-    $("refresh").textContent = "Refresh All";
+    $("refresh").textContent = "Refresh";
   }
 }
 
 function renderOrders() {
   if (!adminAllowed) return;
 
-  $("total").textContent = ordersData.length;
-  $("pending").textContent = ordersData.filter(o => statusOf(o.status) === "pending").length;
-  $("processing").textContent = ordersData.filter(o => statusOf(o.status) === "processing").length;
-  $("successful").textContent = ordersData.filter(o => statusOf(o.status) === "successful").length;
-
   const term = $("orderSearch").value.trim().toLowerCase();
-  const chosen = $("orderFilter").value;
+  const status = $("orderFilter").value;
 
-  const filtered = ordersData.filter(o => {
-    const text = [o.id, o.service_type, o.service_name].filter(Boolean).join(" ").toLowerCase();
-    return text.includes(term) && (chosen === "all" || statusOf(o.status) === chosen);
+  const rows = ordersData.filter(order => {
+    const searchable = [
+      order.id,
+      order.user_id,
+      order.service_type,
+      order.service_name,
+      order.customer_details
+    ].map(value =>
+      typeof value === "object"
+        ? JSON.stringify(value)
+        : String(value || "")
+    ).join(" ").toLowerCase();
+
+    return searchable.includes(term) &&
+      (status === "all" || statusOf(order.status) === status);
   });
 
-  $("orderSummary").textContent = filtered.length + " shown · " + ordersData.length + " loaded";
+  $("orderSummary").textContent =
+    rows.length + " orders shown";
+
   $("orders").replaceChildren();
 
-  if (!filtered.length) {
-    emptyRow("orders", 5, "No matching orders.");
+  if (!rows.length) {
+    emptyRow("orders", 6, "No matching orders.");
     return;
   }
 
-  for (const order of filtered) {
+  rows.forEach(order => {
     const tr = document.createElement("tr");
     const id = cell(order.id);
     id.className = "id";
-    const service = cell((order.service_name || "Unnamed service") + " · " + (order.service_type || "Unspecified"));
-    const amount = cell(money(order.amount));
 
+    const customer = cell(order.user_id);
+    customer.className = "id";
+
+    const service = cell(
+      [order.service_name, order.service_type]
+        .filter(Boolean).join(" · ") || "—"
+    );
+
+    const amount = cell(money(order.amount));
     const statusCell = document.createElement("td");
     const badge = document.createElement("span");
     badge.className = "badge " + statusOf(order.status);
@@ -427,227 +493,125 @@ function renderOrders() {
 
     const action = document.createElement("td");
     const button = document.createElement("button");
-    button.className = "primary";
-    button.type = "button";
-    button.textContent = "View Details";
-    button.addEventListener("click", () => showOrderDetails(order));
+    button.textContent = "View";
+    button.addEventListener("click", () => showDetails(
+      "Customer Order",
+      order
+    ));
     action.appendChild(button);
 
-    tr.append(id, service, amount, statusCell, action);
+    tr.append(id, customer, service, amount, statusCell, action);
     $("orders").appendChild(tr);
-  }
+  });
 }
 
-function addDetail(container, label, value) {
-  const div = document.createElement("div");
-  div.className = "detail";
-  const b = document.createElement("b");
-  b.textContent = label;
-  const pre = document.createElement("pre");
-
-  if (value === null || value === undefined || value === "") {
-    pre.textContent = "Not supplied";
-  } else if (typeof value === "object") {
-    pre.textContent = JSON.stringify(value, null, 2);
-  } else {
-    pre.textContent = String(value);
-  }
-
-  div.append(b, pre);
-  container.appendChild(div);
-}
-
-function showOrderDetails(order) {
-  if (!adminAllowed) return;
-  const c = $("detailContent");
-  c.replaceChildren();
-
-  addDetail(c, "Order ID", order.id);
-  addDetail(c, "Customer user ID", order.user_id);
-  addDetail(c, "Service name", order.service_name);
-  addDetail(c, "Service type", order.service_type);
-  addDetail(c, "Amount", money(order.amount));
-  addDetail(c, "Status", order.status);
-  addDetail(c, "Customer details", order.customer_details);
-  addDetail(c, "Provider reference", order.provider_reference);
-  addDetail(c, "Created", dateText(order.created_at));
-  addDetail(c, "Updated", dateText(order.updated_at));
-  $("details").showModal();
-}
-
-function renderPayments() {
+function renderFunding() {
   if (!adminAllowed) return;
 
-  const term = $("paymentSearch").value.trim().toLowerCase();
-  const chosen = $("paymentFilter").value;
+  const term = $("fundingSearch").value.trim().toLowerCase();
+  const chosen = $("fundingFilter").value;
 
-  const filtered = paymentsData.filter(p => {
-    const text = [p.id, p.payment_reference, p.user_id].filter(Boolean).join(" ").toLowerCase();
-    return text.includes(term) && (chosen === "all" || statusOf(p.status) === chosen);
+  const rows = fundingData.filter(row => {
+    const searchable = [
+      row.user_id,
+      row.reference,
+      row.transaction_reference,
+      row.description,
+      row.id
+    ].filter(Boolean).join(" ").toLowerCase();
+
+    const status = statusOf(row.status);
+
+    return searchable.includes(term) &&
+      (chosen === "all" || status === chosen);
   });
 
-  const realCount = paymentsData.filter(p => p.test_mode !== true).length;
-  const hasPreview = paymentsData.some(p => p.test_mode === true);
+  $("fundingSummary").textContent =
+    rows.length + " deposit records shown";
 
-  $("paymentSummary").textContent =
-    filtered.length + " shown · " + realCount + " real requests loaded" +
-    (hasPreview ? " · TEST PREVIEW ONLY (not saved)" : "");
+  $("funding").replaceChildren();
 
-  $("payments").replaceChildren();
-
-  if (!filtered.length) {
-    emptyRow("payments", 6, "No matching funding requests.");
+  if (!rows.length) {
+    emptyRow("funding", 6, "No recorded wallet deposits found.");
     return;
   }
 
-  for (const payment of filtered) {
+  rows.forEach(row => {
     const tr = document.createElement("tr");
-    const id = cell(payment.id);
-    id.className = "id";
-    const amount = cell(money(payment.amount));
-    const reference = cell(payment.payment_reference || "—");
+    const customer = cell(row.user_id);
+    customer.className = "id";
+
+    const amount = cell(money(row.amount));
+    const reference = cell(
+      row.transaction_reference ||
+      row.reference ||
+      row.id
+    );
+    reference.className = "id";
 
     const statusCell = document.createElement("td");
     const badge = document.createElement("span");
-    const status = statusOf(payment.status);
-    badge.className = "badge " + status;
-    badge.textContent = status;
+    badge.className = "badge " + statusOf(row.status);
+    badge.textContent = statusOf(row.status);
     statusCell.appendChild(badge);
 
-    const date = cell(dateText(payment.created_at));
+    const date = cell(dateText(row.created_at));
     const action = document.createElement("td");
-    const detailsButton = document.createElement("button");
-    detailsButton.type = "button";
-    detailsButton.textContent = "View Details";
-    detailsButton.addEventListener("click", () => showPaymentDetails(payment));
-    action.appendChild(detailsButton);
+    const button = document.createElement("button");
+    button.textContent = "View";
+    button.addEventListener("click", () => showDetails(
+      "Wallet Funding Record",
+      row
+    ));
+    action.appendChild(button);
 
-    if (status === "pending" && payment.test_mode === true) {
-      const previewButton = document.createElement("button");
-      previewButton.type = "button";
-      previewButton.disabled = true;
-      previewButton.textContent = "TEST — no credit";
-      action.appendChild(previewButton);
-    } else if (status === "pending") {
-      const verifyButton = document.createElement("button");
-      verifyButton.type = "button";
-      verifyButton.className = "primary";
-      verifyButton.textContent = "Verify & Credit";
-      verifyButton.addEventListener("click", () => reviewFunding(payment.id, "verify"));
-      action.appendChild(verifyButton);
+    tr.append(customer, amount, reference, statusCell, date, action);
+    $("funding").appendChild(tr);
+  });
+}
 
-      const rejectButton = document.createElement("button");
-      rejectButton.type = "button";
-      rejectButton.className = "reject";
-      rejectButton.textContent = "Reject";
-      rejectButton.addEventListener("click", () => reviewFunding(payment.id, "reject"));
-      action.appendChild(rejectButton);
+function showDetails(title, record) {
+  if (!adminAllowed) return;
+
+  $("details").querySelector("h2").textContent = title;
+  const content = $("detailContent");
+  content.replaceChildren();
+
+  Object.entries(record).forEach(([key, value]) => {
+    const div = document.createElement("div");
+    div.className = "detail";
+
+    const label = document.createElement("b");
+    label.textContent = key.replaceAll("_", " ");
+
+    const pre = document.createElement("pre");
+
+    if (value && typeof value === "object") {
+      pre.textContent = JSON.stringify(value, null, 2);
+    } else {
+      pre.textContent = value == null ? "—" : String(value);
     }
 
-    tr.append(id, amount, reference, statusCell, date, action);
-    $("payments").appendChild(tr);
-  }
-}
-
-function showPaymentDetails(payment) {
-  if (!adminAllowed) return;
-  const c = $("paymentDetailContent");
-  c.replaceChildren();
-
-  addDetail(c, "Submission ID", payment.id);
-  addDetail(c, "Customer user ID", payment.user_id);
-  addDetail(c, "Amount submitted", money(payment.amount));
-  addDetail(c, "Bank transaction ID", payment.payment_reference);
-  addDetail(c, "Status", payment.status);
-  addDetail(c, "Submitted at", dateText(payment.created_at));
-  addDetail(c, "Notes", payment.notes);
-
-  const warning = document.createElement("p");
-  warning.className = "notice";
-  warning.textContent = payment.test_mode === true
-    ? "TEST PREVIEW ONLY. This is not a real submission. It was not saved and must never be approved."
-    : "Check the actual bank records before approving. A submitted transaction ID is not proof that funds were received.";
-
-  c.appendChild(warning);
-  $("paymentDetails").showModal();
-}
-
-async function reviewFunding(submissionId, decision) {
-  if (!adminAllowed || !submissionId) {
-    message("Administrator access required.", true);
-    return;
-  }
-
-  const payment = paymentsData.find(p => p.id === submissionId);
-  if (!payment || payment.test_mode === true) {
-    message("Test previews cannot be approved or rejected.", true);
-    return;
-  }
-
-  const promptText = decision === "verify"
-    ? "Have you independently confirmed this exact transfer in the bank records? If confirmed, the customer's wallet will be credited."
-    : "Reject this funding request? The wallet will not be credited.";
-
-  if (!window.confirm(promptText)) return;
-
-  try {
-    if (!await confirmSameSession()) return;
-
-    const { error } = await db.rpc("admin_review_manual_funding", {
-      p_submission_id: submissionId,
-      p_decision: decision
-    });
-
-    if (error) throw error;
-
-    message(decision === "verify"
-      ? "Transfer verified and wallet credit processed."
-      : "Funding request rejected. No wallet credit was issued.");
-
-    await loadAll();
-  } catch (error) {
-    console.error("Funding review failed:", error);
-    message("Could not process the request: " + (error.message || "Unknown error"), true);
-  }
-}
-
-/* This is an in-memory UI preview only. It never writes to Supabase. */
-$("previewTestFunding").addEventListener("click", () => {
-  if (!adminAllowed) {
-    message("Administrator access is required to preview funding requests.", true);
-    return;
-  }
-
-  paymentsData = paymentsData.filter(p => p.test_mode !== true);
-  paymentsData.unshift({
-    id: "TEST-PREVIEW-NOT-A-REAL-ID",
-    user_id: "TEST ONLY — no customer",
-    amount: 100,
-    payment_reference: "TEST-ONLY-NO-TRANSFER",
-    status: "pending",
-    notes: "Browser-only preview. Not saved. Never approve.",
-    created_at: new Date().toISOString(),
-    proof_path: null,
-    test_mode: true
+    div.append(label, pre);
+    content.appendChild(div);
   });
 
-  $("paymentSearch").value = "";
-  $("paymentFilter").value = "all";
-  renderPayments();
-  message("Safe preview shown in this browser only. No database write or wallet credit occurred.");
-});
+  $("details").showModal();
+}
 
-$("syncPlans").addEventListener("click", syncSupplierPlans);
 $("refresh").addEventListener("click", loadAll);
 $("orderSearch").addEventListener("input", renderOrders);
 $("orderFilter").addEventListener("change", renderOrders);
-$("paymentSearch").addEventListener("input", renderPayments);
-$("paymentFilter").addEventListener("change", renderPayments);
-$("closeDetails").addEventListener("click", () => $("details").close());
-$("closePaymentDetails").addEventListener("click", () => $("paymentDetails").close());
+$("fundingSearch").addEventListener("input", renderFunding);
+$("fundingFilter").addEventListener("change", renderFunding);
+
+$("closeDetails").addEventListener("click", () => {
+  $("details").close();
+});
 
 $("logout").addEventListener("click", async () => {
   $("logout").disabled = true;
+
   try {
     const { error } = await db.auth.signOut();
     if (error) throw error;
