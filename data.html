@@ -148,14 +148,9 @@
       background: var(--panel2);
       color: var(--text);
       text-align: left;
-      cursor: pointer;
       overflow-wrap: anywhere;
       line-height: 1.5;
-    }
-
-    .plan-card:focus-visible {
-      outline: 2px solid var(--purple);
-      outline-offset: 2px;
+      cursor: pointer;
     }
 
     .plan-card.selected {
@@ -233,11 +228,7 @@
       color: #170d22;
       font-weight: 800;
       font-size: 15px;
-      cursor: pointer;
-    }
-
-    .action-button:disabled {
-      opacity: 0.55;
+      opacity: .55;
       cursor: not-allowed;
     }
 
@@ -279,10 +270,10 @@
   </p>
 
   <div class="notice">
-    <strong>Billam catalogue and connection testing</strong><br>
-    Available plans are loaded from Supabase. Purchase requests
-    are for preflight testing only. Purchases and wallet deductions
-    must remain disabled until the complete payment flow is reviewed.
+    <strong>Billam data catalogue</strong><br>
+    Plans are requested through Tele-Hub's existing Supabase
+    function. Purchases are temporarily unavailable while payment
+    processing and order security are being completed.
   </div>
 
   <section class="panel">
@@ -315,7 +306,7 @@
       id="phone"
       type="tel"
       inputmode="numeric"
-      autocomplete="off"
+      autocomplete="tel-national"
       placeholder="08012345678"
       maxlength="11"
       aria-describedby="phoneHint"
@@ -341,12 +332,12 @@
     <label class="field-label">4. Available plans</label>
 
     <p class="hint" id="planHint" aria-live="polite">
-      Choose a network, enter the phone number, and select a data type.
+      Choose a network to load its catalogue.
     </p>
 
     <div class="plans-grid" id="plansGrid" aria-live="polite">
       <div class="empty-plans">
-        Your available plans will appear here.
+        Select a network to begin.
       </div>
     </div>
 
@@ -373,13 +364,8 @@
       </div>
     </div>
 
-    <button
-      type="button"
-      class="action-button"
-      id="purchaseButton"
-      disabled
-    >
-      Check Selected Plan (No Purchase)
+    <button type="button" class="action-button" disabled>
+      Purchases Temporarily Disabled
     </button>
 
     <div id="result" role="status" aria-live="polite"></div>
@@ -410,14 +396,12 @@ const phoneInput = document.getElementById("phone");
 const plansGrid = document.getElementById("plansGrid");
 const planHint = document.getElementById("planHint");
 const result = document.getElementById("result");
-const purchaseButton = document.getElementById("purchaseButton");
 
 let allPlans = [];
 let loadedNetwork = "";
 let selectedPlan = null;
 let requestNumber = 0;
 let catalogueLoading = false;
-let testInProgress = false;
 
 function selectedNetwork() {
   return document.querySelector(
@@ -431,14 +415,33 @@ function selectedType() {
   )?.value || "";
 }
 
+function validPhone() {
+  return /^0[0-9]{10}$/.test(phoneInput.value.trim());
+}
+
+function validPlan(plan) {
+  if (!plan) return false;
+
+  const id = Number(plan.plan_id ?? plan.id);
+  const price = Number(plan.selling_price);
+
+  return Number.isSafeInteger(id) &&
+    id > 0 &&
+    Number.isFinite(price) &&
+    price > 0;
+}
+
 function money(value) {
   const amount = Number(value);
 
-  if (!Number.isFinite(amount)) {
+  if (!Number.isFinite(amount) || amount <= 0) {
     return "Price unavailable";
   }
 
-  return "₦" + amount.toLocaleString("en-NG");
+  return "₦" + amount.toLocaleString("en-NG", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
 }
 
 function updateSummary() {
@@ -455,62 +458,44 @@ function updateSummary() {
     selectedPlan ? selectedPlan.name : "Not selected";
 
   document.getElementById("price").textContent =
-    selectedPlan
-      ? money(selectedPlan.selling_price)
-      : "₦0";
+    selectedPlan ? money(selectedPlan.selling_price) : "₦0";
+}
 
-  const planId = selectedPlan
-    ? Number(selectedPlan.plan_id ?? selectedPlan.id)
-    : NaN;
-
-  purchaseButton.disabled =
-    testInProgress ||
-    catalogueLoading ||
-    !selectedPlan ||
-    !Number.isSafeInteger(planId) ||
-    planId <= 0 ||
-    !/^0[0-9]{10}$/.test(phoneInput.value.trim()) ||
-    !selectedNetwork() ||
-    selectedNetwork() !== loadedNetwork;
+function showEmpty(message) {
+  const box = document.createElement("div");
+  box.className = "empty-plans";
+  box.textContent = message;
+  plansGrid.appendChild(box);
 }
 
 /*
- * Only classify plans where the catalogue clearly identifies
- * SME or Gifting. Do not guess unknown categories.
+ * Do not guess a plan's category.
+ * Display a plan only when its category is clearly identified.
  */
 function classifyPlan(plan) {
-  const type = String(plan.plan_type || "")
-    .trim().toLowerCase();
-
-  const name = String(plan.name || "")
-    .trim().toLowerCase();
-
-  const size = String(plan.size || "")
-    .trim().toLowerCase();
-
-  const text = type + " " + name + " " + size;
+  const text = [
+    plan.plan_type,
+    plan.name,
+    plan.size,
+    plan.category
+  ]
+    .filter(value => value !== null && value !== undefined)
+    .join(" ")
+    .toLowerCase()
+    .replace(/[_-]+/g, " ");
 
   if (/\bsme\b/.test(text)) return "SME";
-
   if (/\bgifting\b|\bgift\b/.test(text)) return "Gifting";
 
   return "";
 }
 
-function showEmpty(text) {
-  const box = document.createElement("div");
-  box.className = "empty-plans";
-  box.textContent = text;
-  plansGrid.appendChild(box);
-}
-
 function renderPlans() {
-  const network = selectedNetwork();
-  const type = selectedType();
-  const phone = phoneInput.value.trim();
-
   selectedPlan = null;
   plansGrid.replaceChildren();
+
+  const network = selectedNetwork();
+  const type = selectedType();
 
   if (!network) {
     showEmpty("Choose a network first.");
@@ -519,7 +504,7 @@ function renderPlans() {
     return;
   }
 
-  if (!/^0[0-9]{10}$/.test(phone)) {
+  if (!validPhone()) {
     showEmpty("Enter a valid 11-digit Nigerian phone number.");
     planHint.textContent = "Enter the recipient's phone number.";
     updateSummary();
@@ -534,21 +519,22 @@ function renderPlans() {
   }
 
   if (catalogueLoading || loadedNetwork !== network) {
-    showEmpty("Loading the network catalogue…");
-    planHint.textContent = "Loading available plans.";
+    showEmpty("Loading available plans…");
+    planHint.textContent = "Loading Billam's catalogue.";
     updateSummary();
     return;
   }
 
-  const matchingPlans = allPlans.filter(
-    plan => classifyPlan(plan) === type
+  const matchingPlans = allPlans.filter(plan =>
+    classifyPlan(plan) === type && validPlan(plan)
   );
 
-  if (matchingPlans.length === 0) {
+  if (!matchingPlans.length) {
     showEmpty(
       "No clearly labelled " + type + " plans were found for " +
-      network + ". Check Billam's catalogue labels before enabling purchases."
+      network + ". The Billam catalogue categories need to be checked."
     );
+
     planHint.textContent = "No matching plans found.";
     updateSummary();
     return;
@@ -558,6 +544,8 @@ function renderPlans() {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "plan-card";
+    card.setAttribute("aria-label", plan.name + ", " +
+      money(plan.selling_price) + ". Purchases disabled.");
 
     const name = document.createElement("span");
     name.className = "plan-name";
@@ -574,7 +562,7 @@ function renderPlans() {
     if (plan.size) parts.push(plan.size);
     if (plan.validity) parts.push(plan.validity);
 
-    details.textContent = parts.join(" · ") || "Catalogue plan";
+    details.textContent = parts.join(" · ") || "Billam catalogue plan";
 
     card.append(name, price, details);
 
@@ -582,25 +570,34 @@ function renderPlans() {
       selectedPlan = plan;
 
       plansGrid.querySelectorAll(".plan-card")
-        .forEach(item => item.classList.remove("selected"));
+        .forEach(item => {
+          item.classList.remove("selected");
+          item.setAttribute("aria-pressed", "false");
+        });
 
       card.classList.add("selected");
+      card.setAttribute("aria-pressed", "true");
+
       updateSummary();
+
+      result.style.display = "block";
+      result.textContent =
+        "Plan selected for review. Purchasing is not enabled yet.";
     });
 
+    card.setAttribute("aria-pressed", "false");
     plansGrid.appendChild(card);
   });
 
   planHint.textContent =
-    matchingPlans.length + " " + type +
-    " plan(s) available for " + network +
-    ". Tap a plan to select it.";
+    matchingPlans.length + " matching " + type +
+    " plan(s) found for " + network + ".";
 
   updateSummary();
 }
 
 async function loadPlans() {
-  const thisRequest = ++requestNumber;
+  const currentRequest = ++requestNumber;
   const network = selectedNetwork();
 
   allPlans = [];
@@ -610,10 +607,11 @@ async function loadPlans() {
 
   result.style.display = "none";
   plansGrid.replaceChildren();
-  showEmpty(network ? "Loading available plans…" : "Choose a network first.");
+
+  showEmpty(network ? "Loading Billam plans…" : "Choose a network first.");
 
   planHint.textContent = network
-    ? "Contacting the Billam catalogue."
+    ? "Requesting the provider catalogue."
     : "Choose your network.";
 
   updateSummary();
@@ -640,12 +638,10 @@ async function loadPlans() {
 
     const { data, error } = await db.functions.invoke(
       "billam-data-catalog",
-      {
-        body: { network }
-      }
+      { body: { network } }
     );
 
-    if (thisRequest !== requestNumber) return;
+    if (currentRequest !== requestNumber) return;
     if (error) throw error;
 
     if (
@@ -654,158 +650,36 @@ async function loadPlans() {
       !Array.isArray(data.plans)
     ) {
       throw new Error(
-        data?.error || "Unexpected catalogue response."
+        data?.error || "Unexpected Billam catalogue response."
       );
     }
 
-    /*
-     * Keep the original provider plan object so we can inspect
-     * the actual ID field returned by Billam.
-     */
     allPlans = data.plans.filter(plan =>
       typeof plan.name === "string" &&
-      Number.isFinite(Number(plan.selling_price)) &&
-      Number(plan.selling_price) > 0
+      validPlan(plan)
     );
 
     loadedNetwork = network;
 
   } catch (error) {
-    if (thisRequest !== requestNumber) return;
+    if (currentRequest !== requestNumber) return;
 
     console.error("Billam catalogue error:", error);
+
     result.style.display = "block";
     result.textContent =
-      error?.message || "The catalogue request failed.";
+      "Could not load the catalogue. " +
+      (error?.message || "Please try again.");
 
     allPlans = [];
     loadedNetwork = "";
+    planHint.textContent = "Catalogue unavailable.";
 
-    planHint.textContent = "Could not load plans.";
   } finally {
-    if (thisRequest === requestNumber) {
+    if (currentRequest === requestNumber) {
       catalogueLoading = false;
       renderPlans();
     }
-  }
-}
-
-async function testSelectedPlan() {
-  if (purchaseButton.disabled || !selectedPlan) return;
-
-  const network = selectedNetwork();
-  const phone = phoneInput.value.trim();
-
-  /*
-   * The catalogue may use token, id, or plan_id.
-   * Do not submit a guessed or invalid provider ID.
-   */
-  const rawPlanId =
-    selectedPlan.plan_id ??
-    selectedPlan.id ??
-    selectedPlan.token;
-
-  const planId = Number(rawPlanId);
-
-  if (
-    rawPlanId === undefined ||
-    rawPlanId === null ||
-    String(rawPlanId).trim() === "" ||
-    !Number.isSafeInteger(planId) ||
-    planId <= 0
-  ) {
-    result.style.display = "block";
-    result.textContent =
-      "The selected catalogue entry does not expose a verified " +
-      "numeric plan ID. No request was sent. The Billam catalogue " +
-      "response must be checked before continuing.";
-    return;
-  }
-
-  testInProgress = true;
-  updateSummary();
-
-  purchaseButton.textContent = "Checking plan...";
-  result.style.display = "block";
-  result.textContent =
-    "Checking the plan with the test-only Supabase function. " +
-    "No purchase should be made.";
-
-  try {
-    const {
-      data: sessionData,
-      error: sessionError
-    } = await db.auth.getSession();
-
-    if (sessionError) throw sessionError;
-
-    if (!sessionData.session) {
-      throw new Error("Please sign in again.");
-    }
-
-    const { data, error } = await db.functions.invoke(
-      "billam-wallet-data-purchase",
-      {
-        body: {
-          network,
-          plan_id: planId,
-          phone,
-          idempotency_key:
-            "telehub-preflight-" + crypto.randomUUID()
-        }
-      }
-    );
-
-    let responseData = data;
-
-    /*
-     * Supabase may represent an HTTP 423 response as an error.
-     * Read the response body when available.
-     */
-    if (error) {
-      if (
-        error.context &&
-        typeof error.context.json === "function"
-      ) {
-        try {
-          responseData = await error.context.json();
-        } catch {
-          // The response body could not be read.
-        }
-      }
-
-      if (!responseData) throw error;
-    }
-
-    if (
-      responseData?.code === "PURCHASES_DISABLED" ||
-      responseData?.error === "PURCHASES_DISABLED"
-    ) {
-      result.textContent =
-        "CONNECTION TEST PASSED: The function validated the " +
-        "selected plan. Purchases remain disabled. No order or " +
-        "wallet deduction was made by this test.";
-    } else {
-      result.textContent =
-        "Function response: " +
-        JSON.stringify(responseData || {
-          message: "No readable response returned."
-        });
-    }
-
-  } catch (error) {
-    console.error("Billam purchase preflight error:", error);
-
-    result.textContent =
-      "Connection test failed: " +
-      (error?.message || "Unknown error") +
-      ". Check the Supabase function logs. No live purchase " +
-      "should be enabled during this test.";
-  } finally {
-    testInProgress = false;
-    purchaseButton.textContent =
-      "Check Selected Plan (No Purchase)";
-    updateSummary();
   }
 }
 
@@ -820,8 +694,6 @@ document.querySelectorAll('input[name="dataType"]')
   });
 
 phoneInput.addEventListener("input", renderPlans);
-
-purchaseButton.addEventListener("click", testSelectedPlan);
 
 updateSummary();
 renderPlans();
