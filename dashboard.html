@@ -155,6 +155,7 @@
       color: white;
       font-size: clamp(29px, 7vw, 38px);
       font-weight: 800;
+      overflow-wrap: anywhere;
     }
 
     .wallet-note { color: #b8a9c8; font-size: 12px; }
@@ -240,7 +241,7 @@
     .activity-row:last-child { border-bottom: 0; }
     .activity-name { color: #f4f0fa; font-weight: 700; }
     .activity-date { margin-top: 5px; color: var(--muted); }
-    .activity-amount { text-align: right; }
+    .activity-amount { text-align: right; overflow-wrap: anywhere; }
     .activity-status { margin-top: 5px; color: var(--light-purple); }
 
     .empty-state {
@@ -299,6 +300,16 @@
         border-radius: 18px 18px 0 0;
       }
     }
+
+    @media (max-width: 360px) {
+      .container { padding-right: 12px; padding-left: 12px; }
+      .brand { gap: 7px; font-size: 18px; }
+      .header-right { gap: 6px; }
+      .logout-button { padding: 9px 8px; }
+      .wallet { padding: 18px; }
+      .fund-button { padding: 10px; }
+      .service-card { padding: 15px 12px; }
+    }
   </style>
 </head>
 
@@ -333,7 +344,7 @@
       </div>
     </header>
 
-    <p id="pageMessage" role="status"></p>
+    <p id="pageMessage" role="status" aria-live="polite"></p>
 
     <section class="welcome">
       <div class="eyebrow">Your digital space</div>
@@ -347,7 +358,9 @@
         <div class="wallet-symbol" aria-hidden="true">₦</div>
       </div>
 
-      <div class="balance" id="walletBalance">Loading...</div>
+      <div class="balance" id="walletBalance" aria-live="polite">
+        Loading...
+      </div>
 
       <div class="wallet-bottom">
         <div class="wallet-note">Your available balance</div>
@@ -376,16 +389,16 @@
           <p>Top up your phone quickly and conveniently.</p>
         </a>
 
-        <a class="service-card" href="electricity.html">
-          <div class="service-icon" aria-hidden="true">ϟ</div>
-          <h3>Electricity</h3>
-          <p>Access electricity bill payment services.</p>
-        </a>
-
         <a class="service-card" href="cable.html">
           <div class="service-icon" aria-hidden="true">▣</div>
           <h3>Cable TV</h3>
           <p>Manage your television subscriptions.</p>
+        </a>
+
+        <a class="service-card" href="electricity.html">
+          <div class="service-icon" aria-hidden="true">ϟ</div>
+          <h3>Electricity</h3>
+          <p>Access electricity bill payment services.</p>
         </a>
       </div>
     </section>
@@ -417,6 +430,7 @@
   </nav>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script>
     "use strict";
 
@@ -456,6 +470,7 @@
 
     async function loadDashboard() {
       const message = document.getElementById("pageMessage");
+      const balanceElement = document.getElementById("walletBalance");
 
       try {
         const { data: authData, error: authError } =
@@ -473,11 +488,16 @@
           ? metadataName.split(/\s+/)[0]
           : "";
 
-        const { data: profile } = await supabaseClient
-          .from("profiles")
-          .select("display_name")
-          .eq("id", user.id)
-          .maybeSingle();
+        const { data: profile, error: profileError } =
+          await supabaseClient
+            .from("profiles")
+            .select("display_name")
+            .eq("id", user.id)
+            .maybeSingle();
+
+        if (profileError) {
+          console.error("Profile loading failed:", profileError);
+        }
 
         if (profile?.display_name?.trim()) {
           firstName = profile.display_name.trim().split(/\s+/)[0];
@@ -495,10 +515,23 @@
             .from("wallets")
             .select("balance, currency")
             .eq("user_id", user.id)
+            .eq("currency", "NGN")
             .maybeSingle();
 
-        document.getElementById("walletBalance").textContent =
-          walletError ? "Unavailable" : money(wallet?.balance ?? 0);
+        // Improved wallet display:
+        // A missing wallet is no longer shown as a valid ₦0 balance.
+        if (walletError) {
+          console.error("Wallet loading failed:", walletError);
+          balanceElement.textContent = "Unavailable";
+          message.textContent =
+            "Your wallet balance could not be loaded. Please refresh and try again.";
+        } else if (!wallet) {
+          balanceElement.textContent = "Wallet not found";
+          message.textContent =
+            "Your wallet could not be found. Please contact support for assistance.";
+        } else {
+          balanceElement.textContent = money(wallet.balance);
+        }
 
         await loadRecentActivity(user.id);
 
@@ -508,7 +541,7 @@
         message.textContent =
           "We couldn't load all your account details. Please refresh and try again.";
 
-        document.getElementById("walletBalance").textContent = "Unavailable";
+        balanceElement.textContent = "Unavailable";
 
         document.getElementById("recentActivity").innerHTML =
           '<div class="empty-state"><h3>Activity unavailable</h3><p>Please check your connection and refresh.</p></div>';
@@ -535,6 +568,12 @@
       ]);
 
       if (transactionsResult.error && ordersResult.error) {
+        console.error(
+          "Recent activity loading failed:",
+          transactionsResult.error,
+          ordersResult.error
+        );
+
         container.innerHTML =
           '<div class="empty-state"><h3>Activity unavailable</h3><p>Your activity could not be loaded right now.</p></div>';
         return;
@@ -544,14 +583,16 @@
         name: item.description || item.transaction_type || "Wallet transaction",
         amount: Number(item.amount || 0),
         status: item.status || "pending",
-        date: item.created_at
+        date: item.created_at,
+        source: "transaction"
       }));
 
       const orders = (ordersResult.data || []).map(item => ({
         name: `${item.service_type || "Service"} order`,
         amount: Number(item.amount || 0),
         status: item.status || "pending",
-        date: item.created_at
+        date: item.created_at,
+        source: "order"
       }));
 
       const activities = [...transactions, ...orders]
