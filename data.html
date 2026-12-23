@@ -125,7 +125,9 @@
       background: #21152d;
     }
 
-    input[type="radio"] { accent-color: var(--purple); }
+    input[type="radio"] {
+      accent-color: var(--purple);
+    }
 
     input[type="tel"] {
       width: 100%;
@@ -271,9 +273,10 @@
 
   <div class="notice">
     <strong>Billam data catalogue</strong><br>
-    Plans are requested through Tele-Hub's existing Supabase
-    function. Purchases are temporarily unavailable while payment
-    processing and order security are being completed.
+    Available plans are loaded from Tele-Hub's Supabase function.
+    Plan selection is for review only. Real purchases and wallet
+    deductions remain disabled while the payment and order safeguards
+    are being verified.
   </div>
 
   <section class="panel">
@@ -461,33 +464,48 @@ function updateSummary() {
     selectedPlan ? money(selectedPlan.selling_price) : "₦0";
 }
 
+/*
+ * Classify using the visible plan name first.
+ * If the name does not clearly identify the type,
+ * use Billam's explicit category fields.
+ * Never guess when the information conflicts.
+ */
+function classifyPlan(plan) {
+  if (!plan) return "";
+
+  const name = String(plan.name || "")
+    .toLowerCase()
+    .replace(/[_-]+/g, " ");
+
+  const nameHasSME = /\bsme\b/.test(name);
+  const nameHasGifting = /\bgifting\b|\bgift\b/.test(name);
+
+  if (nameHasSME && !nameHasGifting) return "SME";
+  if (nameHasGifting && !nameHasSME) return "Gifting";
+
+  const fields = [
+    plan.plan_type,
+    plan.category
+  ]
+    .filter(value => value !== null && value !== undefined)
+    .map(value => String(value).toLowerCase())
+    .join(" ")
+    .replace(/[_-]+/g, " ");
+
+  const fieldHasSME = /\bsme\b/.test(fields);
+  const fieldHasGifting = /\bgifting\b|\bgift\b/.test(fields);
+
+  if (fieldHasSME && !fieldHasGifting) return "SME";
+  if (fieldHasGifting && !fieldHasSME) return "Gifting";
+
+  return "";
+}
+
 function showEmpty(message) {
   const box = document.createElement("div");
   box.className = "empty-plans";
   box.textContent = message;
   plansGrid.appendChild(box);
-}
-
-/*
- * Do not guess a plan's category.
- * Display a plan only when its category is clearly identified.
- */
-function classifyPlan(plan) {
-  const text = [
-    plan.plan_type,
-    plan.name,
-    plan.size,
-    plan.category
-  ]
-    .filter(value => value !== null && value !== undefined)
-    .join(" ")
-    .toLowerCase()
-    .replace(/[_-]+/g, " ");
-
-  if (/\bsme\b/.test(text)) return "SME";
-  if (/\bgifting\b|\bgift\b/.test(text)) return "Gifting";
-
-  return "";
 }
 
 function renderPlans() {
@@ -530,12 +548,24 @@ function renderPlans() {
   );
 
   if (!matchingPlans.length) {
+    const networkPlans = allPlans.filter(validPlan);
+    const unknownCount = networkPlans.filter(
+      plan => !classifyPlan(plan)
+    ).length;
+
     showEmpty(
-      "No clearly labelled " + type + " plans were found for " +
-      network + ". The Billam catalogue categories need to be checked."
+      unknownCount
+        ? "Some Billam plans have unclear or conflicting category labels. " +
+          "We won't guess their category. Check the catalogue category fields."
+        : "No " + type + " plans are available for " + network + "."
     );
 
-    planHint.textContent = "No matching plans found.";
+    planHint.textContent =
+      networkPlans.length
+        ? "Loaded " + networkPlans.length +
+          " plans; none matched the selected category."
+        : "No valid plans were returned.";
+
     updateSummary();
     return;
   }
@@ -544,8 +574,12 @@ function renderPlans() {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "plan-card";
-    card.setAttribute("aria-label", plan.name + ", " +
-      money(plan.selling_price) + ". Purchases disabled.");
+    card.setAttribute(
+      "aria-label",
+      plan.name + ", " + money(plan.selling_price) +
+      ". Purchases disabled."
+    );
+    card.setAttribute("aria-pressed", "false");
 
     const name = document.createElement("span");
     name.className = "plan-name";
@@ -562,7 +596,8 @@ function renderPlans() {
     if (plan.size) parts.push(plan.size);
     if (plan.validity) parts.push(plan.validity);
 
-    details.textContent = parts.join(" · ") || "Billam catalogue plan";
+    details.textContent =
+      parts.join(" · ") || "Billam catalogue plan";
 
     card.append(name, price, details);
 
@@ -585,7 +620,6 @@ function renderPlans() {
         "Plan selected for review. Purchasing is not enabled yet.";
     });
 
-    card.setAttribute("aria-pressed", "false");
     plansGrid.appendChild(card);
   });
 
@@ -608,7 +642,9 @@ async function loadPlans() {
   result.style.display = "none";
   plansGrid.replaceChildren();
 
-  showEmpty(network ? "Loading Billam plans…" : "Choose a network first.");
+  showEmpty(
+    network ? "Loading Billam plans…" : "Choose a network first."
+  );
 
   planHint.textContent = network
     ? "Requesting the provider catalogue."
