@@ -125,9 +125,7 @@
       background: #21152d;
     }
 
-    input[type="radio"] {
-      accent-color: var(--purple);
-    }
+    input[type="radio"] { accent-color: var(--purple); }
 
     input[type="tel"] {
       width: 100%;
@@ -273,10 +271,10 @@
 
   <div class="notice">
     <strong>Billam data catalogue</strong><br>
-    Available plans are loaded from Tele-Hub's Supabase function.
-    Plan selection is for review only. Real purchases and wallet
-    deductions remain disabled while the payment and order safeguards
-    are being verified.
+    Available plans are loaded through Tele-Hub's Supabase function.
+    You can review plans and prices, but real purchases and wallet
+    deductions are disabled while payment and order safeguards are
+    being verified.
   </div>
 
   <section class="panel">
@@ -465,10 +463,9 @@ function updateSummary() {
 }
 
 /*
- * Classify using the visible plan name first.
- * If the name does not clearly identify the type,
- * use Billam's explicit category fields.
- * Never guess when the information conflicts.
+ * Prefer an unambiguous category in the visible plan name.
+ * Use explicit provider category fields as a fallback.
+ * Never guess when the labels conflict.
  */
 function classifyPlan(plan) {
   if (!plan) return "";
@@ -548,23 +545,13 @@ function renderPlans() {
   );
 
   if (!matchingPlans.length) {
-    const networkPlans = allPlans.filter(validPlan);
-    const unknownCount = networkPlans.filter(
-      plan => !classifyPlan(plan)
-    ).length;
-
     showEmpty(
-      unknownCount
-        ? "Some Billam plans have unclear or conflicting category labels. " +
-          "We won't guess their category. Check the catalogue category fields."
-        : "No " + type + " plans are available for " + network + "."
+      "No " + type + " plans are currently listed for " +
+      network + ". Choose the other data type to view available plans."
     );
 
     planHint.textContent =
-      networkPlans.length
-        ? "Loaded " + networkPlans.length +
-          " plans; none matched the selected category."
-        : "No valid plans were returned.";
+      "Only plans matching the selected data type are displayed.";
 
     updateSummary();
     return;
