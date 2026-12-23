@@ -47,7 +47,7 @@ button {
   cursor:pointer;
 }
 button.primary {background:var(--purple)}
-button:disabled {opacity:.5}
+button:disabled {opacity:.5;cursor:not-allowed}
 input,select {
   min-width:0;
   padding:12px;
@@ -113,6 +113,8 @@ th {background:#251733;color:#d8b4fe}
   background:#251733;
   color:#e9d5ff;
   overflow-wrap:anywhere;
+  white-space:pre-wrap;
+  line-height:1.5;
 }
 .notice.error {background:#391722;color:#fecdd3}
 .notice[hidden] {display:none}
@@ -143,6 +145,7 @@ dialog::backdrop {background:#000b}
   margin:0;
 }
 footer {text-align:center;color:var(--muted);font-size:12px;margin-top:25px}
+.small {font-size:12px}
 @media(max-width:600px) {
   .stats {grid-template-columns:1fr 1fr}
   h1 {font-size:23px}
@@ -165,7 +168,7 @@ footer {text-align:center;color:var(--muted);font-size:12px;margin-top:25px}
   <div id="notice" class="notice" role="status" hidden></div>
 
   <h1>Admin Dashboard</h1>
-  <p>View customer orders and wallet funding records. Manual deposit approval is not available here.</p>
+  <p>Manage customer orders, review wallet funding records and synchronize the Billam data-plan catalogue.</p>
 
   <section class="stats">
     <div class="stat">
@@ -180,6 +183,42 @@ footer {text-align:center;color:var(--muted);font-size:12px;margin-top:25px}
       <small>Customers with funding records</small>
       <strong id="customerCount">—</strong>
     </div>
+  </section>
+
+  <!-- BILLAM CATALOGUE SYNC -->
+  <section class="panel">
+    <h2>Billam Data Plans</h2>
+    <p>
+      Synchronize available mobile data plans and provider costs into the
+      Tele-Hub pricing table. This action is for catalogue synchronization,
+      not for purchasing data.
+    </p>
+
+    <div class="notice">
+      Live purchases remain disabled. Syncing the catalogue should not deduct
+      customer wallet balances. New plans must be reviewed and explicitly
+      activated through the secure pricing-management process before sale.
+    </div>
+
+    <p id="billamAdminStatus">Waiting for administrator verification…</p>
+
+    <button id="syncBillam" class="primary" type="button" disabled>
+      Sync Billam Data Plans
+    </button>
+
+    <button id="checkBillam" type="button" disabled>
+      Check Admin Access
+    </button>
+
+    <div id="billamResult" class="notice" role="status" aria-live="polite"
+         style="margin-top:14px">
+      Catalogue has not been synchronized from this page yet.
+    </div>
+
+    <p class="small">
+      Only use this action with your approved administrator account.
+      Never place provider secret keys or Supabase service-role keys in this file.
+    </p>
   </section>
 
   <section class="panel">
@@ -263,6 +302,9 @@ footer {text-align:center;color:var(--muted);font-size:12px;margin-top:25px}
 
 const SUPABASE_URL =
   "https://klgsiayrnvsdssyzghaw.supabase.co";
+
+// This is the public publishable key already configured for this app.
+// Never replace it with a secret or service-role key.
 const SUPABASE_KEY =
   "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
 
@@ -278,11 +320,18 @@ let fundingData = [];
 let adminAllowed = false;
 let verifiedUserId = null;
 let loading = false;
+let syncingBillam = false;
 
 function message(text, error = false) {
   $("notice").textContent = text;
   $("notice").className = error ? "notice error" : "notice";
   $("notice").hidden = false;
+}
+
+function billamMessage(text, error = false) {
+  $("billamResult").textContent = text;
+  $("billamResult").className =
+    error ? "notice error" : "notice";
 }
 
 function money(value) {
@@ -333,6 +382,11 @@ function clearData() {
 
   emptyRow("orders", 6, "Administrator access required.");
   emptyRow("funding", 6, "Administrator access required.");
+
+  $("billamAdminStatus").textContent =
+    "Administrator access is not verified.";
+  $("syncBillam").disabled = true;
+  $("checkBillam").disabled = true;
 }
 
 async function checkAdmin() {
@@ -362,6 +416,11 @@ async function checkAdmin() {
   }
 
   adminAllowed = true;
+  $("billamAdminStatus").textContent =
+    "Administrator access confirmed.";
+  $("checkBillam").disabled = false;
+  $("syncBillam").disabled = false;
+
   return true;
 }
 
@@ -380,12 +439,111 @@ async function confirmSameSession() {
   return true;
 }
 
+/*
+ * BILLAM CATALOGUE SYNC
+ *
+ * The Edge Function independently checks the signed-in user's
+ * administrator status. Frontend checks are not the security boundary.
+ * The server-side purchase kill switch must remain disabled.
+ */
+async function syncBillamPlans() {
+  if (syncingBillam) return;
+
+  try {
+    if (!await checkAdmin()) {
+      billamMessage("Administrator access required.", true);
+      return;
+    }
+
+    if (!await confirmSameSession()) {
+      billamMessage("Your administrator session is no longer valid.", true);
+      return;
+    }
+
+    const confirmed = window.confirm(
+      "Synchronize the Billam data-plan catalogue now? " +
+      "This is not a data purchase and should not deduct customer wallet funds."
+    );
+
+    if (!confirmed) return;
+
+    syncingBillam = true;
+    $("syncBillam").disabled = true;
+    $("checkBillam").disabled = true;
+    $("syncBillam").textContent = "Syncing…";
+
+    billamMessage(
+      "Request sent to the secure server function. Please wait and do not repeat the request."
+    );
+
+    const { data, error } = await db.functions.invoke(
+      "billam-sync-data-pricing",
+      { body: {} }
+    );
+
+    if (error) {
+      let detail = error.message || "Unknown function error";
+
+      if (error.context &&
+          typeof error.context.json === "function") {
+        try {
+          const responseBody = await error.context.json();
+          detail += "\n" + JSON.stringify(responseBody, null, 2);
+        } catch (_) {
+          // Keep the original error if the response isn't JSON.
+        }
+      }
+
+      billamMessage(
+        "Catalogue sync failed or could not be confirmed.\n" + detail,
+        true
+      );
+      return;
+    }
+
+    billamMessage(
+      "Server response:\n" +
+      JSON.stringify(data, null, 2) +
+      "\n\nPurchase enablement reported by server: " +
+      String(data && data.purchases_enabled)
+    );
+
+    if (!data || data.success !== true) {
+      billamMessage(
+        "The server did not confirm a successful sync. Review the response and function logs before retrying.\n" +
+        JSON.stringify(data, null, 2),
+        true
+      );
+    }
+  } catch (error) {
+    console.error("Billam sync error:", error);
+    billamMessage(
+      "Could not complete the sync request.\n" +
+      (error.message || "Check your connection and Supabase function logs."),
+      true
+    );
+  } finally {
+    syncingBillam = false;
+    $("syncBillam").textContent = "Sync Billam Data Plans";
+
+    try {
+      await checkAdmin();
+    } catch (error) {
+      clearData();
+      billamMessage(
+        "Please sign in again and verify administrator access.",
+        true
+      );
+    }
+  }
+}
+
 async function loadAll() {
   if (loading) return;
 
   loading = true;
   $("refresh").disabled = true;
-  $("refresh").textContent = "Loading...";
+  $("refresh").textContent = "Loading…";
 
   try {
     if (!await checkAdmin()) return;
@@ -461,9 +619,7 @@ function renderOrders() {
       (status === "all" || statusOf(order.status) === status);
   });
 
-  $("orderSummary").textContent =
-    rows.length + " orders shown";
-
+  $("orderSummary").textContent = rows.length + " orders shown";
   $("orders").replaceChildren();
 
   if (!rows.length) {
@@ -494,10 +650,9 @@ function renderOrders() {
     const action = document.createElement("td");
     const button = document.createElement("button");
     button.textContent = "View";
-    button.addEventListener("click", () => showDetails(
-      "Customer Order",
-      order
-    ));
+    button.addEventListener("click", () =>
+      showDetails("Customer Order", order)
+    );
     action.appendChild(button);
 
     tr.append(id, customer, service, amount, statusCell, action);
@@ -559,10 +714,9 @@ function renderFunding() {
     const action = document.createElement("td");
     const button = document.createElement("button");
     button.textContent = "View";
-    button.addEventListener("click", () => showDetails(
-      "Wallet Funding Record",
-      row
-    ));
+    button.addEventListener("click", () =>
+      showDetails("Wallet Funding Record", row)
+    );
     action.appendChild(button);
 
     tr.append(customer, amount, reference, statusCell, date, action);
@@ -585,12 +739,9 @@ function showDetails(title, record) {
     label.textContent = key.replaceAll("_", " ");
 
     const pre = document.createElement("pre");
-
-    if (value && typeof value === "object") {
-      pre.textContent = JSON.stringify(value, null, 2);
-    } else {
-      pre.textContent = value == null ? "—" : String(value);
-    }
+    pre.textContent = value && typeof value === "object"
+      ? JSON.stringify(value, null, 2)
+      : value == null ? "—" : String(value);
 
     div.append(label, pre);
     content.appendChild(div);
@@ -600,6 +751,28 @@ function showDetails(title, record) {
 }
 
 $("refresh").addEventListener("click", loadAll);
+$("syncBillam").addEventListener("click", syncBillamPlans);
+
+$("checkBillam").addEventListener("click", async () => {
+  $("checkBillam").disabled = true;
+
+  try {
+    const allowed = await checkAdmin();
+
+    billamMessage(
+      allowed
+        ? "Administrator access confirmed. Catalogue sync is available."
+        : "Administrator access could not be confirmed.",
+      !allowed
+    );
+  } catch (error) {
+    clearData();
+    billamMessage(error.message || "Admin verification failed.", true);
+  } finally {
+    if (adminAllowed) $("checkBillam").disabled = false;
+  }
+});
+
 $("orderSearch").addEventListener("input", renderOrders);
 $("orderFilter").addEventListener("change", renderOrders);
 $("fundingSearch").addEventListener("input", renderFunding);
@@ -619,6 +792,13 @@ $("logout").addEventListener("click", async () => {
   } catch (error) {
     message("Logout failed. Please try again.", true);
     $("logout").disabled = false;
+  }
+});
+
+db.auth.onAuthStateChange((_event, session) => {
+  if (!session) {
+    clearData();
+    window.location.replace("login.html?next=admin.html");
   }
 });
 
