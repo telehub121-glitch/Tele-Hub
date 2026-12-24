@@ -17,7 +17,9 @@
       --danger: #ff929e;
       --success: #92efbd;
     }
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
     body {
       margin: 0;
       background: var(--bg);
@@ -38,7 +40,9 @@
       font-weight: 900;
       letter-spacing: 1px;
     }
-    .logo span { color: var(--purple); }
+    .logo span {
+      color: var(--purple);
+    }
     a {
       color: var(--purple);
       text-decoration: none;
@@ -81,7 +85,9 @@
       line-height: 1.6;
       margin: 16px 0;
     }
-    .notice strong { color: var(--purple); }
+    .notice strong {
+      color: var(--purple);
+    }
     .networks {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -115,7 +121,9 @@
       outline: 2px solid var(--purple);
       outline-offset: 3px;
     }
-    .field { margin-bottom: 17px; }
+    .field {
+      margin-bottom: 17px;
+    }
     .field label {
       display: block;
       font-size: 13px;
@@ -134,7 +142,9 @@
       font: inherit;
       outline: none;
     }
-    input:focus { border-color: var(--purple); }
+    input:focus {
+      border-color: var(--purple);
+    }
     .hint {
       color: var(--muted);
       font-size: 11px;
@@ -154,7 +164,9 @@
       margin: 9px 0;
       font-size: 13px;
     }
-    .summary-row span:first-child { color: var(--muted); }
+    .summary-row span:first-child {
+      color: var(--muted);
+    }
     .summary-row strong {
       text-align: right;
       overflow-wrap: anywhere;
@@ -171,7 +183,7 @@
       cursor: pointer;
     }
     button:disabled {
-      opacity: .5;
+      opacity: 0.5;
       cursor: not-allowed;
     }
     .secondary {
@@ -193,7 +205,9 @@
       line-height: 1.6;
       overflow-wrap: anywhere;
     }
-    #message.show { display: block; }
+    #message.show {
+      display: block;
+    }
     #message.error {
       color: var(--danger);
       border: 1px solid #773641;
@@ -225,29 +239,34 @@
   <main>
     <section class="card">
       <h1>Buy Airtime</h1>
-      <p>Choose your network, enter the phone number and airtime amount.</p>
+      <p>
+        Choose your network, enter the phone number and airtime amount.
+      </p>
       <div class="notice">
         <strong>Safety mode active</strong><br>
-        This page checks the Billam catalogue and submits a guarded
-        request. The server currently blocks live purchases, so no
-        airtime order or wallet deduction should occur.
+        Check airtime availability through Billam. Live purchases remain
+        disabled until the purchase and payment flow is ready.
       </div>
       <h2>1. Select network</h2>
       <div class="networks">
         <div class="network">
-          <input type="radio" id="mtn" name="network" value="MTN" checked>
+          <input type="radio" id="mtn" name="network"
+                 value="MTN" checked>
           <label for="mtn">MTN</label>
         </div>
         <div class="network">
-          <input type="radio" id="airtel" name="network" value="AIRTEL">
+          <input type="radio" id="airtel" name="network"
+                 value="AIRTEL">
           <label for="airtel">Airtel</label>
         </div>
         <div class="network">
-          <input type="radio" id="glo" name="network" value="GLO">
+          <input type="radio" id="glo" name="network"
+                 value="GLO">
           <label for="glo">Glo</label>
         </div>
         <div class="network">
-          <input type="radio" id="nine" name="network" value="9MOBILE">
+          <input type="radio" id="nine" name="network"
+                 value="9MOBILE">
           <label for="nine">9mobile</label>
         </div>
       </div>
@@ -265,7 +284,9 @@
             maxlength="11"
             required
           >
-          <div class="hint">Enter an 11-digit Nigerian phone number.</div>
+          <div class="hint">
+            Enter an 11-digit Nigerian phone number.
+          </div>
         </div>
         <div class="field">
           <label for="amount">Airtime amount (₦)</label>
@@ -280,7 +301,9 @@
             placeholder="1000"
             required
           >
-          <div class="hint">₦50–₦50,000, in multiples of ₦50.</div>
+          <div class="hint">
+            ₦50–₦50,000, in multiples of ₦50.
+          </div>
         </div>
         <div class="summary">
           <div class="summary-row">
@@ -307,18 +330,6 @@
       </form>
       <a class="secondary" href="orders.html">View My Orders</a>
     </section>
-    <section class="card">
-      <h2>Before you continue</h2>
-      <p>
-        If a request has an uncertain outcome, do not try to create a
-        replacement order. This page retains the original request key
-        until the server confirms that it is safe to clear it.
-      </p>
-      <p>
-        Do not share your password, Supabase service-role key, or Billam
-        API key with anyone.
-      </p>
-    </section>
   </main>
   <footer>TELEHUB · Airtime services</footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -326,12 +337,12 @@
     "use strict";
     const SUPABASE_URL =
       "https://klgsiayrnvsdssyzghaw.supabase.co";
-    // This is the public publishable key, not a service-role secret.
     const SUPABASE_ANON_KEY =
       "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
     const CATALOG_FUNCTION = "billam-airtime-catalog";
     const PURCHASE_FUNCTION = "billam-wallet-airtime-purchase";
     const PENDING_KEY = "telehub_airtime_pending_request_v1";
+    const DRAFT_KEY = "telehub_airtime_form_draft_v1";
     const supabase = window.supabase.createClient(
       SUPABASE_URL,
       SUPABASE_ANON_KEY,
@@ -396,6 +407,48 @@
       messageBox.textContent = "";
       messageBox.className = "";
     }
+    // Save form details in this browser tab's session.
+    // This does not create an order or make a payment.
+    function saveDraft() {
+      try {
+        const draft = {
+          network: selectedNetwork(),
+          phone: phoneInput.value,
+          amount: amountInput.value
+        };
+        sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      } catch (error) {
+        // The form remains usable if browser storage is unavailable.
+      }
+    }
+    // Restore the user's details when the page opens again.
+    function restoreDraft() {
+      try {
+        const raw = sessionStorage.getItem(DRAFT_KEY);
+        if (!raw) return;
+        const draft = JSON.parse(raw);
+        const allowedNetworks = [
+          "MTN", "AIRTEL", "GLO", "9MOBILE"
+        ];
+        if (allowedNetworks.includes(draft.network)) {
+          const radio = document.querySelector(
+            'input[name="network"][value="' + draft.network + '"]'
+          );
+          if (radio) radio.checked = true;
+        }
+        if (typeof draft.phone === "string") {
+          phoneInput.value = draft.phone;
+        }
+        if (
+          typeof draft.amount === "string" ||
+          typeof draft.amount === "number"
+        ) {
+          amountInput.value = String(draft.amount);
+        }
+      } catch (error) {
+        // Ignore an invalid saved draft rather than clearing the form.
+      }
+    }
     function readPending() {
       try {
         const raw = localStorage.getItem(PENDING_KEY);
@@ -420,17 +473,25 @@
         if (existing.intent !== fingerprint) {
           throw new Error(
             "A previous airtime request may still be unresolved. " +
-            "Keep the original network, phone number and amount, " +
-            "then check the order before trying different details."
+            "Restore its original network, phone number and amount " +
+            "before trying again."
           );
         }
+        // Reuse the original key. Never generate a new key for
+        // the same unresolved request.
         return existing.key;
+      }
+      if (!crypto.randomUUID) {
+        throw new Error(
+          "This browser cannot safely create a request identifier. " +
+          "Please update your browser and try again."
+        );
       }
       const key = "th-airtime-" + crypto.randomUUID();
       localStorage.setItem(
         PENDING_KEY,
         JSON.stringify({
-          key,
+          key: key,
           intent: fingerprint,
           createdAt: new Date().toISOString()
         })
@@ -441,7 +502,7 @@
       try {
         localStorage.removeItem(PENDING_KEY);
       } catch {
-        // If storage cannot be cleared, retain the safety lock.
+        // Do not reset the user's form if storage is unavailable.
       }
     }
     function refreshSummary() {
@@ -452,34 +513,13 @@
       const amount = Number(amountInput.value);
       document.getElementById("summaryAmount").textContent =
         validAmount(amount) ? formatNaira(amount) : "₦0";
-      updatePendingWarning();
-    }
-    function updatePendingWarning() {
-      const pending = readPending();
-      if (!pending || busy) return;
-      const intent = currentIntent();
-      const matches =
-        pending.intent === intentFingerprint(intent);
-      if (!matches) {
-        submitButton.disabled = true;
-        showMessage(
-          "A previous request may be unresolved. Restore the same " +
-          "network, phone number and amount before continuing. " +
-          "Do not create a replacement request.",
-          "error"
-        );
-      } else {
-        submitButton.disabled = false;
-        showMessage(
-          "A previous request key is saved for these exact details. " +
-          "It will be reused; a new key will not be generated.",
-          "info"
-        );
-      }
+      saveDraft();
     }
     async function getSession() {
       const { data, error } = await supabase.auth.getSession();
-      if (error) throw new Error("Could not check your login session.");
+      if (error) {
+        throw new Error("Could not check your login session.");
+      }
       if (!data.session) {
         throw new Error(
           "Please sign in to Tele-Hub before checking airtime."
@@ -506,13 +546,13 @@
       } catch {
         throw new Error(
           "The server returned an unreadable response. " +
-          "Do not create a replacement purchase."
+          "Your form details have been retained."
         );
       }
       return {
         ok: response.ok,
         status: response.status,
-        data
+        data: data
       };
     }
     async function checkCatalogue(network, accessToken) {
@@ -538,13 +578,24 @@
       });
       if (!item) {
         throw new Error(
-          "This network is not currently available in Billam's catalogue."
+          "This network was not found in Billam's catalogue."
         );
       }
       return item;
     }
-    form.addEventListener("input", refreshSummary);
-    form.addEventListener("change", refreshSummary);
+    // Listen to network changes as well as form-field changes.
+    document.querySelectorAll('input[name="network"]').forEach(radio => {
+      radio.addEventListener("change", () => {
+        clearMessage();
+        refreshSummary();
+      });
+    });
+    phoneInput.addEventListener("input", () => {
+      refreshSummary();
+    });
+    amountInput.addEventListener("input", () => {
+      refreshSummary();
+    });
     form.addEventListener("submit", async event => {
       event.preventDefault();
       if (busy) return;
@@ -570,12 +621,14 @@
         pending.intent !== intentFingerprint(intent)
       ) {
         showMessage(
-          "A previous request may still be unresolved. Restore its " +
-          "original details; do not submit a different request.",
+          "A previous request may still be unresolved. " +
+          "Restore its original details before trying again.",
           "error"
         );
         return;
       }
+      // Save before making any network request.
+      saveDraft();
       busy = true;
       submitButton.disabled = true;
       submitButton.textContent = "Checking Billam…";
@@ -601,8 +654,6 @@
             "The amount is outside Billam's current limits for this network."
           );
         }
-        // Reuse an existing key for the same unresolved request.
-        // Never generate a replacement key while the outcome is uncertain.
         const idempotencyKey = savePending(intent);
         showMessage(
           "Catalogue verified. Checking the server safety gate…",
@@ -619,50 +670,44 @@
           session.access_token
         );
         const data = result.data || {};
-        // This is the expected current response while live purchases
-        // are disabled. The server explicitly confirms no order was made.
         if (
           data.code === "PURCHASES_DISABLED" &&
           data.purchases_enabled === false
         ) {
+          // The backend explicitly confirmed that no purchase was made.
           clearPending();
           showMessage(
-            "Safety check passed. Billam's catalogue and network were " +
-            "verified, but live purchases are disabled. No airtime order " +
-            "was created and no Tele-Hub wallet funds were deducted.",
+            "Billam's catalogue and network were verified, but live " +
+            "purchases are disabled. No airtime order was created and " +
+            "no Tele-Hub wallet funds were deducted. Your entered " +
+            "details are still in the form.",
             "success"
           );
           return;
         }
-        // If the server confirms a terminal result, the saved request
-        // can be cleared. Uncertain or processing results stay locked.
         if (
-          data.status === "successful" ||
-          data.status === "failed" ||
-          data.status === "cancelled" ||
-          data.status === "refunded"
+          ["successful", "failed", "cancelled", "refunded"]
+            .includes(data.status)
         ) {
           clearPending();
         }
         if (
           data.status === "processing" ||
           data.code === "ORDER_PENDING_REVIEW" ||
-          data.code === "ORDER_PENDING_RECONCILIATION" ||
-          data.code === "ORDER_PENDING_REVIEW" ||
           data.code === "ORDER_PENDING_RECONCILIATION"
         ) {
           showMessage(
-            "This request may already exist and needs reconciliation. " +
-            "Do not submit another purchase. Keep the same details and " +
-            "contact Tele-Hub support or an administrator to check the order.",
+            "This request may already exist and needs checking. " +
+            "Do not submit another purchase. Your form details " +
+            "have been retained.",
             "error"
           );
           return;
         }
         if (data.duplicate === true) {
           showMessage(
-            "This request already exists. No second provider purchase " +
-            "was submitted. Check the existing order before trying again.",
+            "This request already exists. Check the existing order " +
+            "before trying again. Your form details have been retained.",
             "info"
           );
           return;
@@ -671,32 +716,49 @@
           showMessage(
             data.message ||
             data.error ||
-            "The server did not confirm a completed airtime request. " +
-            "Do not try a new request until the outcome is checked.",
+            "The server did not confirm the request. Your form " +
+            "details have been retained. Check the order outcome " +
+            "before trying again.",
             "error"
           );
           return;
         }
         showMessage(
-          "The server returned a response, but this page does not " +
-          "treat it as proof of delivery. Check your order history.",
+          "The server responded, but this page cannot confirm delivery. " +
+          "Check your order history. Your form details remain available.",
           "info"
         );
       } catch (error) {
-        // Keep any saved idempotency key if the outcome could be uncertain.
         showMessage(
           error && error.message
-            ? error.message
-            : "The request could not be confirmed. Do not create a replacement purchase.",
+            ? error.message + " Your form details have been retained."
+            : "The request could not be confirmed. Your form details " +
+              "have been retained. Check the outcome before retrying.",
           "error"
         );
       } finally {
         busy = false;
         submitButton.textContent = "Check Airtime Availability";
-        submitButton.disabled = false;
-        updatePendingWarning();
+        // Do not clear or reset any form field here.
+        refreshSummary();
+        const pending = readPending();
+        if (
+          pending &&
+          pending.intent !== intentFingerprint(currentIntent())
+        ) {
+          submitButton.disabled = true;
+          showMessage(
+            "A previous request may still be unresolved. Restore its " +
+            "original details before trying again.",
+            "error"
+          );
+        } else {
+          submitButton.disabled = false;
+        }
       }
     });
+    // Restore saved values before showing the page.
+    restoreDraft();
     refreshSummary();
   </script>
 </body>
