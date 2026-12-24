@@ -1,384 +1,137 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0811">
-  <title>Buy Airtime | Tele-Hub</title>
-
-  <style>
-    :root {
-      --bg: #0b0811;
-      --panel: #17111f;
-      --panel2: #100c17;
-      --purple: #bd83ff;
-      --silver: #e4e0eb;
-      --muted: #a69caf;
-      --border: #382747;
-      --danger: #ff8d9b;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--silver);
-      font-family: Arial, Helvetica, sans-serif;
-    }
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 18px 16px;
-      border-bottom: 1px solid var(--border);
-      background: var(--panel2);
-    }
-
-    .brand {
-      font-size: 19px;
-      font-weight: 900;
-      letter-spacing: 1px;
-    }
-
-    .brand span { color: var(--purple); }
-
-    .back {
-      color: var(--silver);
-      text-decoration: none;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      padding: 9px 13px;
-      border-radius: 11px;
-      font-size: 13px;
-      white-space: nowrap;
-    }
-
-    .back:hover { border-color: var(--purple); }
-
-    main {
-      width: min(100% - 28px, 600px);
-      margin: 25px auto 45px;
-    }
-
-    .intro { margin-bottom: 20px; }
-
-    h1 {
-      font-size: 27px;
-      margin: 0 0 8px;
-    }
-
-    .muted {
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.6;
-      margin: 0;
-    }
-
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 17px;
-      padding: 19px;
-      margin-bottom: 17px;
-    }
-
-    h2 {
-      font-size: 17px;
-      margin: 0 0 17px;
-    }
-
-    .field { margin-bottom: 17px; }
-
-    label {
-      display: block;
-      font-size: 13px;
-      margin-bottom: 8px;
-      color: var(--silver);
-    }
-
-    input, select {
-      display: block;
-      width: 100%;
-      min-height: 47px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--panel2);
-      color: var(--silver);
-      padding: 12px;
-      font-size: 15px;
-      outline: none;
-    }
-
-    input:focus, select:focus {
-      border-color: var(--purple);
-    }
-
-    .networks {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .network-option {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 13px;
-      background: var(--panel2);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      cursor: pointer;
-      margin: 0;
-    }
-
-    .network-option input {
-      width: 17px;
-      min-height: 17px;
-      accent-color: var(--purple);
-      margin: 0;
-    }
-
-    .summary-row {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 14px;
-    }
-
-    .summary-row span:first-child { color: var(--muted); }
-    .summary-row strong {
-      text-align: right;
-      overflow-wrap: anywhere;
-    }
-
-    .total {
-      color: var(--purple);
-      font-size: 20px;
-    }
-
-    .primary {
-      width: 100%;
-      border: 0;
-      border-radius: 12px;
-      min-height: 49px;
-      padding: 13px;
-      background: var(--purple);
-      color: #170d21;
-      font-weight: 800;
-      font-size: 15px;
-      margin-top: 17px;
-    }
-
-    .primary:disabled {
-      background: #65566f;
-      color: #e4e0eb;
-      cursor: not-allowed;
-      opacity: 0.8;
-    }
-
-    .notice {
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.6;
-      margin: 12px 0 0;
-    }
-
-    .status {
-      font-size: 13px;
-      color: var(--danger);
-      margin-top: 10px;
-      line-height: 1.5;
-    }
-
-    footer {
-      text-align: center;
-      padding: 20px;
-      color: var(--muted);
-      font-size: 12px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0811">
+<title>Buy Airtime | Tele-Hub</title>
+<style>
+:root{--bg:#0b0811;--panel:#17111f;--panel2:#100c17;--purple:#bd83ff;--border:#382747;--text:#f6f1fc;--muted:#b5a9c3;--silver:#e4e0eb}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+main{max-width:650px;margin:auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 28px}
+.brand{font-size:22px;font-weight:800;margin:0}
+.brand span,.eyebrow{color:var(--purple)}
+.back{color:var(--silver);text-decoration:none;background:var(--panel);border:1px solid var(--border);padding:9px 13px;border-radius:11px;font-size:13px;white-space:nowrap}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:2px}
+h1{margin:8px 0;font-size:30px}
+.muted,.hint{color:var(--muted);line-height:1.6;font-size:13px}
+.panel,.notice{margin:18px 0;padding:18px;border:1px solid var(--border);border-radius:18px;background:var(--panel)}
+.notice{background:var(--panel2);line-height:1.6;font-size:13px}
+.field-label{display:block;margin:20px 0 10px;font-size:14px;font-weight:700}
+input,select{width:100%;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--panel2);color:var(--text);font-size:16px}
+select option{background:var(--panel2)}
+.action-button{width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;background:var(--purple);color:#170d22;font-weight:800;font-size:15px;opacity:.55;cursor:not-allowed}
+#result{display:none;margin-top:16px;padding:14px;border:1px solid var(--border);border-radius:12px;overflow-wrap:anywhere;line-height:1.6;font-size:13px}
+a{color:var(--purple)}
+@media(max-width:380px){.brand{font-size:20px}.back{padding:9px;font-size:12px}.panel{padding:13px}}
+</style>
 </head>
-
 <body>
-  <header>
-    <div class="brand">TELE<span>HUB</span></div>
-    <a class="back" href="dashboard.html">← Dashboard</a>
-  </header>
+<main>
+<header class="topbar">
+  <div class="brand">TELE<span>HUB</span></div>
+  <a class="back" href="dashboard.html">← Dashboard</a>
+</header>
 
-  <main>
-    <section class="intro">
-      <h1>Buy Airtime</h1>
-      <p class="muted">
-        Choose a network, enter the recipient's phone number and amount,
-        then review your order summary.
-      </p>
-    </section>
+<div class="eyebrow">STAY CONNECTED</div>
+<h1>Buy Airtime</h1>
+<p class="muted">Choose your network, enter the recipient's number and airtime amount.</p>
 
-    <form id="airtimeForm">
-      <section class="panel">
-        <h2>Airtime Details</h2>
+<div class="notice">
+<strong>Billam airtime</strong><br>
+Network availability is loaded from Billam. Purchases and wallet deductions remain disabled until the payment flow is verified.
+</div>
 
-        <div class="field">
-          <label>Select Network</label>
-          <div class="networks">
-            <label class="network-option">
-              <input type="radio" name="network" value="MTN" checked>
-              MTN
-            </label>
-            <label class="network-option">
-              <input type="radio" name="network" value="Airtel">
-              Airtel
-            </label>
-            <label class="network-option">
-              <input type="radio" name="network" value="Glo">
-              Glo
-            </label>
-            <label class="network-option">
-              <input type="radio" name="network" value="9mobile">
-              9mobile
-            </label>
-          </div>
-        </div>
+<section class="panel">
+<label class="field-label" for="network">1. Choose network</label>
+<select id="network">
+<option value="">Loading networks…</option>
+</select>
 
-        <div class="field">
-          <label for="phone">Recipient Phone Number</label>
-          <input
-            id="phone"
-            name="phone"
-            type="tel"
-            inputmode="numeric"
-            autocomplete="tel-national"
-            maxlength="11"
-            placeholder="e.g. 08012345678"
-            required
-          >
-        </div>
+<label class="field-label" for="phone">2. Recipient phone number</label>
+<input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="08012345678">
+<p class="hint" id="phoneHint" aria-live="polite">Enter an 11-digit Nigerian phone number.</p>
 
-        <div class="field" style="margin-bottom:0">
-          <label for="amount">Airtime Amount (₦)</label>
-          <input
-            id="amount"
-            name="amount"
-            type="number"
-            inputmode="numeric"
-            min="50"
-            max="50000"
-            step="1"
-            placeholder="Enter amount"
-            required
-          >
-          <p class="notice">Enter a whole amount between ₦50 and ₦50,000.</p>
-        </div>
-      </section>
+<label class="field-label" for="amount">3. Airtime amount (₦)</label>
+<input id="amount" type="number" inputmode="numeric" min="50" max="50000" step="50" placeholder="e.g. 100">
+<p class="hint" id="amountHint" aria-live="polite">Enter an amount from ₦50 to ₦50,000, in increments of ₦50.</p>
 
-      <section class="panel">
-        <h2>Order Summary</h2>
+<button class="action-button" type="button" disabled>Pay Now — Temporarily Disabled</button>
+<div id="result" role="status" aria-live="polite"></div>
+</section>
 
-        <div class="summary-row">
-          <span>Service</span>
-          <strong>Airtime</strong>
-        </div>
+<p class="muted"><a href="orders.html">View My Orders</a></p>
+</main>
 
-        <div class="summary-row">
-          <span>Network</span>
-          <strong id="summaryNetwork">MTN</strong>
-        </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+const db=window.supabase.createClient(
+ "https://klgsiayrnvsdssyzghaw.supabase.co",
+ "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np"
+);
+const network=document.getElementById("network");
+const phone=document.getElementById("phone");
+const amount=document.getElementById("amount");
+const result=document.getElementById("result");
+const phoneHint=document.getElementById("phoneHint");
+const amountHint=document.getElementById("amountHint");
+let availableNetworks=[];
+let requestNumber=0;
 
-        <div class="summary-row">
-          <span>Recipient</span>
-          <strong id="summaryPhone">Not entered</strong>
-        </div>
-
-        <div class="summary-row">
-          <span>Airtime Amount</span>
-          <strong id="summaryAmount">₦0</strong>
-        </div>
-
-        <div class="summary-row" style="border-bottom:0">
-          <span>Total</span>
-          <strong class="total" id="summaryTotal">₦0</strong>
-        </div>
-
-        <button type="button" class="primary" id="payButton" disabled>
-          Pay Now
-        </button>
-
-        <p class="notice">
-          Payments are not available yet. This summary is for review only.
-          No money will be deducted and no airtime will be sent.
-        </p>
-        <p class="status" id="status" role="status" aria-live="polite">
-          Payment is currently unavailable.
-        </p>
-      </section>
-    </form>
-  </main>
-
-  <footer>© <span id="year"></span> Tele-Hub</footer>
-
-  <script>
-    const form = document.getElementById("airtimeForm");
-    const phoneInput = document.getElementById("phone");
-    const amountInput = document.getElementById("amount");
-
-    const summaryNetwork = document.getElementById("summaryNetwork");
-    const summaryPhone = document.getElementById("summaryPhone");
-    const summaryAmount = document.getElementById("summaryAmount");
-    const summaryTotal = document.getElementById("summaryTotal");
-    const status = document.getElementById("status");
-
-    const naira = value =>
-      "₦" + Number(value).toLocaleString("en-NG", {
-        maximumFractionDigits: 0
-      });
-
-    function updateSummary() {
-      const selectedNetwork =
-        form.querySelector('input[name="network"]:checked');
-
-      const network = selectedNetwork ? selectedNetwork.value : "Not selected";
-      const phone = phoneInput.value.trim();
-      const amountText = amountInput.value.trim();
-      const amount = Number(amountText);
-
-      summaryNetwork.textContent = network;
-      summaryPhone.textContent = phone || "Not entered";
-
-      const validAmount =
-        amountText !== "" &&
-        Number.isSafeInteger(amount) &&
-        amount >= 50 &&
-        amount <= 50000;
-
-      summaryAmount.textContent = validAmount ? naira(amount) : "₦0";
-      summaryTotal.textContent = validAmount ? naira(amount) : "₦0";
-
-      if (phone && !/^0\d{10}$/.test(phone)) {
-        status.textContent =
-          "Check the phone number. Enter an 11-digit Nigerian number beginning with 0.";
-      } else if (amountText && !validAmount) {
-        status.textContent =
-          "Enter a whole amount between ₦50 and ₦50,000.";
-      } else {
-        status.textContent = "Payment is currently unavailable.";
-      }
-    }
-
-    form.addEventListener("input", updateSummary);
-    form.addEventListener("change", updateSummary);
-    form.addEventListener("submit", event => event.preventDefault());
-
-    document.getElementById("year").textContent =
-      new Date().getFullYear();
-
-    updateSummary();
-  </script>
+function message(text){
+ result.textContent=text;
+ result.style.display="block";
+}
+function validate(){
+ const p=phone.value.trim();
+ const a=Number(amount.value);
+ const net=network.value;
+ const validPhone=/^0[789][01]\d{8}$/.test(p);
+ const validAmount=Number.isInteger(a)&&a>=50&&a<=50000&&a%50===0;
+ phoneHint.textContent=p===""?"Enter an 11-digit Nigerian phone number.":
+  validPhone?"Phone number format looks valid.":"Enter a valid 11-digit Nigerian phone number.";
+ amountHint.textContent=amount.value===""?"Enter an amount from ₦50 to ₦50,000, in increments of ₦50.":
+  validAmount?"Amount format looks valid.":"Use ₦50–₦50,000 in increments of ₦50.";
+ return Boolean(net&&availableNetworks.includes(net)&&validPhone&&validAmount);
+}
+async function loadNetworks(){
+ const id=++requestNumber;
+ network.innerHTML='<option value="">Loading networks…</option>';
+ try{
+  const {data:sd,error:se}=await db.auth.getSession();
+  if(se)throw se;
+  if(!sd.session){
+   location.href="login.html?next="+encodeURIComponent("airtime.html");
+   return;
+  }
+  const {data,error}=await db.functions.invoke("billam-airtime-catalog",{body:{}});
+  if(error)throw error;
+  if(id!==requestNumber)return;
+  if(!data||data.success!==true||!Array.isArray(data.networks)){
+   throw new Error(data?.error||"Unexpected airtime catalogue response.");
+  }
+  availableNetworks=data.networks.map(n=>{
+   if(typeof n==="string")return n.toUpperCase();
+   return String(n?.network||n?.name||"").toUpperCase();
+  }).filter(n=>["MTN","AIRTEL","GLO","9MOBILE"].includes(n));
+  network.replaceChildren(new Option("Choose network",""));
+  availableNetworks.forEach(n=>network.add(new Option(
+   n==="9MOBILE"?"9mobile":n.charAt(0)+n.slice(1).toLowerCase(),n
+  )));
+  if(!availableNetworks.length)message("Billam returned no supported airtime networks.");
+ }catch(e){
+  if(id!==requestNumber)return;
+  network.replaceChildren(new Option("Networks unavailable",""));
+  message("Could not load Billam networks. "+(e?.message||"Please try again."));
+ }
+ validate();
+}
+[network,phone,amount].forEach(el=>el.addEventListener("input",validate));
+loadNetworks();
+</script>
+<script src="auth-guard.js"></script>
 </body>
 </html>
