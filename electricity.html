@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#100c1b">
-  <title>Electricity Payment | TeleHub</title>
+  <title>Electricity Payment | Tele-Hub</title>
 
   <style>
     :root {
@@ -124,6 +124,11 @@
     }
 
     input::placeholder { color: #776b84; }
+
+    select option {
+      color: white;
+      background: #171120;
+    }
 
     .types {
       display: grid;
@@ -263,6 +268,23 @@
       margin: 18px 0;
     }
 
+    .review-button {
+      width: 100%;
+      min-height: 49px;
+      border: 1px solid #7445a0;
+      border-radius: 12px;
+      color: white;
+      background: #301b43;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .review-button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
     .purchase {
       width: 100%;
       min-height: 51px;
@@ -274,6 +296,19 @@
       cursor: not-allowed;
       opacity: .75;
     }
+
+    .review-result {
+      display: none;
+      margin-top: 18px;
+      border: 1px solid #52336e;
+      border-radius: 14px;
+      padding: 15px;
+      background: #130d1d;
+    }
+
+    .review-result.visible { display: block; }
+
+    .review-result h2 { margin-bottom: 12px; }
 
     .footnote {
       color: #81758d;
@@ -299,33 +334,27 @@
 
     <div class="eyebrow">Bills and utilities</div>
     <h1>Electricity Payment</h1>
+
     <p class="subtitle">
-      Enter your meter details and check the registered customer
-      through Billam's secure server-side validation service.
+      Select your electricity provider, enter your meter details
+      and verify the registered customer through Billam.
     </p>
 
     <section class="card">
-      <h2>Enter electricity details</h2>
+      <h2>1. Choose electricity provider</h2>
 
       <form id="electricityForm" autocomplete="on">
         <div class="field">
           <label for="provider">Electricity provider</label>
           <select id="provider" required>
-            <option value="">Select provider</option>
-            <option value="IKEJA">Ikeja Electric</option>
-            <option value="EKO">Eko Electric</option>
-            <option value="ABUJA">Abuja Electric</option>
-            <option value="IBADAN">Ibadan Electric</option>
-            <option value="ENUGU">Enugu Electric</option>
-            <option value="PH">Port Harcourt Electric</option>
-            <option value="BENIN">Benin Electric</option>
-            <option value="JOS">Jos Electric</option>
-            <option value="KADUNA">Kaduna Electric</option>
-            <option value="KANO">Kano Electric</option>
-            <option value="YOLA">Yola Electric</option>
-            <option value="ABA">Aba Electric</option>
+            <option value="">Loading providers...</option>
           </select>
+          <small class="helper" id="providerMessage">
+            Connecting to the provider catalogue.
+          </small>
         </div>
+
+        <h2>2. Enter meter details</h2>
 
         <div class="field">
           <label>Meter type</label>
@@ -335,6 +364,7 @@
                 value="PREPAID" checked>
               Prepaid
             </label>
+
             <label class="type-option">
               <input type="radio" name="meterType"
                 value="POSTPAID">
@@ -345,44 +375,64 @@
 
         <div class="field">
           <label for="meterNumber">Meter number</label>
-          <input id="meterNumber" type="text"
-            inputmode="numeric" autocomplete="off"
-            minlength="6" maxlength="30"
+          <input
+            id="meterNumber"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            minlength="6"
+            maxlength="30"
             pattern="[0-9]{6,30}"
-            placeholder="Enter meter number" required>
+            placeholder="Enter meter number"
+            required
+          >
           <small class="helper">
-            Enter the number printed on your meter or electricity bill.
+            Enter the meter number printed on your meter or bill.
           </small>
         </div>
 
         <div class="field">
           <label for="phone">Contact phone number</label>
-          <input id="phone" type="tel" inputmode="tel"
-            autocomplete="tel" maxlength="11"
+          <input
+            id="phone"
+            type="tel"
+            inputmode="numeric"
+            autocomplete="tel"
+            maxlength="11"
+            pattern="0[0-9]{10}"
             placeholder="08012345678"
-            pattern="0[0-9]{10}" required>
+            required
+          >
         </div>
+
+        <h2>3. Enter payment amount</h2>
 
         <div class="field">
           <label for="amount">Intended amount (₦)</label>
-          <input id="amount" type="number"
-            inputmode="numeric" min="100"
-            max="50000" step="1"
-            placeholder="e.g. 5000" required>
+          <input
+            id="amount"
+            type="number"
+            inputmode="numeric"
+            min="100"
+            max="50000"
+            step="1"
+            placeholder="e.g. 5000"
+            required
+          >
           <small class="helper">
-            Billam's documented electricity purchase range is
-            ₦100–₦50,000. This page does not submit purchases.
+            Enter a whole amount between ₦100 and ₦50,000.
+            This is an intended amount, not a completed payment.
           </small>
         </div>
 
         <section class="details-box" aria-live="polite">
           <div class="details-heading">
-            <h2>Customer details</h2>
+            <h2>4. Verify customer</h2>
             <span class="status-pill" id="statusPill">Waiting</span>
           </div>
 
           <p class="status-message" id="statusMessage">
-            Select a provider and enter your meter number.
+            Complete the details above to begin verification.
           </p>
 
           <div class="detail-row">
@@ -423,11 +473,71 @@
           </div>
         </section>
 
+        <button
+          type="button"
+          class="review-button"
+          id="reviewButton"
+          disabled
+        >
+          Review details
+        </button>
+
+        <section
+          class="review-result"
+          id="reviewResult"
+          aria-live="polite"
+        >
+          <h2>5. Review your details</h2>
+
+          <div class="detail-row">
+            <span>Provider</span>
+            <strong id="reviewProvider">—</strong>
+          </div>
+
+          <div class="detail-row">
+            <span>Registered customer</span>
+            <strong id="reviewName">—</strong>
+          </div>
+
+          <div class="detail-row">
+            <span>Meter number</span>
+            <strong id="reviewMeter">—</strong>
+          </div>
+
+          <div class="detail-row">
+            <span>Meter type</span>
+            <strong id="reviewType">—</strong>
+          </div>
+
+          <div class="detail-row">
+            <span>Contact phone</span>
+            <strong id="reviewPhone">—</strong>
+          </div>
+
+          <div class="detail-row">
+            <span>Customer address</span>
+            <strong id="reviewAddress">—</strong>
+          </div>
+
+          <div class="amount-row">
+            <div class="detail-row">
+              <span>Intended amount</span>
+              <strong id="reviewAmount">—</strong>
+            </div>
+          </div>
+
+          <p class="status-message">
+            This is a review only. No electricity token will be
+            purchased and no money will be deducted.
+          </p>
+        </section>
+
         <div class="notice">
-          <strong>Live payments are disabled.</strong>
-          This page can validate meter details only. It does not
-          debit your Tele-Hub wallet or buy electricity.
-          Do not treat a successful validation as a completed payment.
+          <strong>Electricity purchases are disabled.</strong>
+          Billam verification does not mean a payment has been made.
+          Do not transfer money or assume that a token has been issued
+          from this page. Live purchases and wallet deductions have
+          not been enabled.
         </div>
 
         <button type="button" class="purchase" disabled>
@@ -437,8 +547,9 @@
     </section>
 
     <p class="footnote">
-      Do not share API keys or passwords. If validation fails,
-      check your Billam credentials, permissions and account access.
+      Never place your Billam API key or Supabase secret key in this
+      HTML file. Provider and meter requests must be handled securely
+      by your server-side functions.
     </p>
   </main>
 
@@ -453,7 +564,9 @@
     const SUPABASE_PUBLISHABLE_KEY =
       "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
 
+    const PROVIDERS_FUNCTION = "billam-electricity-providers";
     const VALIDATION_FUNCTION = "billam-electricity-validate";
+
     const $ = id => document.getElementById(id);
 
     const provider = $("provider");
@@ -461,26 +574,27 @@
     const phoneInput = $("phone");
     const amountInput = $("amount");
 
-    const providerNames = {
-      IKEJA: "Ikeja Electric",
-      EKO: "Eko Electric",
-      ABUJA: "Abuja Electric",
-      IBADAN: "Ibadan Electric",
-      ENUGU: "Enugu Electric",
-      PH: "Port Harcourt Electric",
-      BENIN: "Benin Electric",
-      JOS: "Jos Electric",
-      KADUNA: "Kaduna Electric",
-      KANO: "Kano Electric",
-      YOLA: "Yola Electric",
-      ABA: "Aba Electric"
-    };
+    const fallbackProviders = [
+      { code: "IKEJA", name: "Ikeja Electric" },
+      { code: "EKO", name: "Eko Electric" },
+      { code: "ABUJA", name: "Abuja Electric" },
+      { code: "IBADAN", name: "Ibadan Electric" },
+      { code: "ENUGU", name: "Enugu Electric" },
+      { code: "PH", name: "Port Harcourt Electric" },
+      { code: "BENIN", name: "Benin Electric" },
+      { code: "JOS", name: "Jos Electric" },
+      { code: "KADUNA", name: "Kaduna Electric" },
+      { code: "KANO", name: "Kano Electric" },
+      { code: "YOLA", name: "Yola Electric" },
+      { code: "ABA", name: "Aba Electric" }
+    ];
 
     let db = null;
     let timer = null;
     let requestId = 0;
-    let lastVerifiedSignature = "";
+    let verifiedSignature = "";
     let verifiedCustomer = null;
+    let providerSource = "fallback";
 
     function getMeterType() {
       return document.querySelector(
@@ -492,7 +606,9 @@
       return [
         provider.value,
         getMeterType(),
-        meterInput.value.trim()
+        meterInput.value.trim(),
+        phoneInput.value.trim(),
+        amountInput.value.trim()
       ].join("|");
     }
 
@@ -505,20 +621,27 @@
     function setStatus(state, title, message) {
       $("statusPill").className =
         "status-pill" + (state ? " " + state : "");
+
       $("statusPill").textContent = title;
       $("statusMessage").textContent = message;
     }
 
-    function clearVerifiedCustomer() {
+    function clearVerification() {
       verifiedCustomer = null;
-      lastVerifiedSignature = "";
+      verifiedSignature = "";
+
       $("detailName").textContent = "Not verified";
       $("detailAddress").textContent = "—";
+
+      $("reviewResult").classList.remove("visible");
+      $("reviewButton").disabled = true;
     }
 
     function updateDetails() {
+      const selected = provider.options[provider.selectedIndex];
+
       $("detailProvider").textContent =
-        providerNames[provider.value] || "—";
+        provider.value && selected ? selected.textContent : "—";
 
       $("detailMeter").textContent =
         meterInput.value.trim() || "—";
@@ -540,36 +663,176 @@
     }
 
     function validInputs() {
+      const amount = Number(amountInput.value);
+
       return Boolean(
         provider.value &&
         /^[0-9]{6,30}$/.test(meterInput.value.trim()) &&
         /^0[0-9]{10}$/.test(phoneInput.value.trim()) &&
-        Number.isSafeInteger(Number(amountInput.value)) &&
-        Number(amountInput.value) >= 100 &&
-        Number(amountInput.value) <= 50000
+        amountInput.value.trim() !== "" &&
+        Number.isSafeInteger(amount) &&
+        amount >= 100 &&
+        amount <= 50000
       );
+    }
+
+    function normalizeProviders(data) {
+      const list = Array.isArray(data)
+        ? data
+        : data?.providers ||
+          data?.data?.providers ||
+          data?.data ||
+          [];
+
+      if (!Array.isArray(list)) return [];
+
+      return list.map(item => {
+        if (typeof item === "string") {
+          return {
+            code: item.trim().toUpperCase(),
+            name: item.trim()
+          };
+        }
+
+        const code = String(
+          item.code ||
+          item.disco ||
+          item.provider ||
+          item.value ||
+          ""
+        ).trim().toUpperCase();
+
+        const name = String(
+          item.name ||
+          item.provider_name ||
+          item.disco_name ||
+          item.label ||
+          code
+        ).trim();
+
+        return { code, name };
+      }).filter(item => item.code && item.name);
+    }
+
+    function renderProviders(list) {
+      const previousValue = provider.value;
+
+      provider.replaceChildren(
+        new Option("Select provider", "")
+      );
+
+      list.forEach(item => {
+        provider.add(new Option(item.name, item.code));
+      });
+
+      if (list.some(item => item.code === previousValue)) {
+        provider.value = previousValue;
+      }
+
+      updateDetails();
+    }
+
+    async function loadProviders() {
+      renderProviders(fallbackProviders);
+      providerSource = "fallback";
+
+      $("providerMessage").textContent =
+        "Showing supported provider options while checking Billam's live catalogue.";
+
+      if (!db) {
+        $("providerMessage").textContent =
+          "Could not initialize Supabase. Provider options are shown, but verification is unavailable.";
+        return;
+      }
+
+      try {
+        const { data: sessionData, error: sessionError } =
+          await db.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        if (!sessionData?.session) {
+          $("providerMessage").textContent =
+            "Sign in to load the live provider list and verify a meter.";
+          return;
+        }
+
+        const { data, error } = await db.functions.invoke(
+          PROVIDERS_FUNCTION,
+          { body: {} }
+        );
+
+        if (error) {
+          throw new Error(
+            data?.error ||
+            error.message ||
+            "Provider catalogue request failed."
+          );
+        }
+
+        if (!data || data.success === false) {
+          throw new Error(
+            data?.error || "Billam did not return a provider list."
+          );
+        }
+
+        const liveProviders = normalizeProviders(data);
+
+        if (!liveProviders.length) {
+          throw new Error(
+            "No recognizable providers were returned by the function."
+          );
+        }
+
+        renderProviders(liveProviders);
+        providerSource = "live";
+
+        $("providerMessage").textContent =
+          "Provider options loaded from the electricity provider function.";
+
+        setStatus(
+          "good",
+          "Providers loaded",
+          "Choose your provider, then enter your meter details and amount."
+        );
+      } catch (error) {
+        // Keep the fallback options visible. Meter verification
+        // remains available only if the validation function works.
+        $("providerMessage").textContent =
+          "Live provider catalogue could not load. The displayed options are a fallback list and may not all be supported by Billam.";
+
+        setStatus(
+          "bad",
+          "Catalogue unavailable",
+          error?.message ||
+          "Could not load the live provider list. The fallback list is displayed."
+        );
+      }
     }
 
     async function validateMeter() {
       clearTimeout(timer);
 
       const currentRequest = ++requestId;
-      clearVerifiedCustomer();
+
+      clearVerification();
       updateDetails();
 
-      if (!provider.value) {
-        setStatus("", "Waiting", "Choose an electricity provider.");
-        return;
-      }
-
-      if (!/^[0-9]{6,30}$/.test(meterInput.value.trim())) {
-        setStatus("", "Waiting", "Enter a valid meter number.");
+      if (!validInputs()) {
+        setStatus(
+          "",
+          "Complete details",
+          "Choose a provider, enter a valid meter number and phone number, and enter an amount from ₦100 to ₦50,000."
+        );
         return;
       }
 
       if (!db) {
-        setStatus("bad", "Unavailable",
-          "Supabase did not load. Refresh the page and try again.");
+        setStatus(
+          "bad",
+          "Unavailable",
+          "Supabase did not load. Refresh the page and try again."
+        );
         return;
       }
 
@@ -579,13 +842,19 @@
       if (currentRequest !== requestId) return;
 
       if (sessionError || !sessionData?.session) {
-        setStatus("bad", "Sign in required",
-          "Please sign in to validate your meter.");
+        setStatus(
+          "bad",
+          "Sign in required",
+          "Please sign in before verifying your meter."
+        );
         return;
       }
 
-      setStatus("loading", "Checking",
-        "Checking the meter through Billam. No payment is being made.");
+      setStatus(
+        "loading",
+        "Checking",
+        "Contacting the Billam validation function. No payment is being made."
+      );
 
       try {
         const { data, error } = await db.functions.invoke(
@@ -605,76 +874,177 @@
           throw new Error(
             data?.error ||
             error.message ||
-            "Meter validation request failed."
+            "The meter verification request failed."
           );
         }
 
-        if (!data || data.success !== true || !data.customer) {
+        if (!data || data.success !== true) {
           throw new Error(
             data?.error ||
-            "Billam could not verify this meter."
+            data?.message ||
+            "Billam did not verify this meter."
           );
         }
 
-        const customer = data.customer;
-        const customerName =
-          typeof customer.customer_name === "string"
-            ? customer.customer_name.trim()
-            : "";
+        // Support either { customer: {...} } or a flat response.
+        const customer =
+          data.customer && typeof data.customer === "object"
+            ? data.customer
+            : data;
+
+        const customerName = String(
+          customer.customer_name ||
+          customer.name ||
+          data.customer_name ||
+          ""
+        ).trim();
+
+        const customerAddress = String(
+          customer.customer_address ||
+          customer.address ||
+          data.customer_address ||
+          data.address ||
+          ""
+        ).trim();
 
         if (!customerName) {
           throw new Error(
-            "Billam did not return a registered customer name."
+            "Billam returned a response without a customer name. Check the validation function's response format."
           );
         }
 
-        verifiedCustomer = customer;
-        lastVerifiedSignature = signature();
+        verifiedCustomer = {
+          name: customerName,
+          address: customerAddress,
+          provider: provider.value,
+          meter: meterInput.value.trim(),
+          meterType: getMeterType(),
+          phone: phoneInput.value.trim(),
+          amount: Number(amountInput.value)
+        };
+
+        verifiedSignature = signature();
 
         $("detailName").textContent = customerName;
         $("detailAddress").textContent =
-          customer.customer_address || "Not provided";
+          customerAddress || "Not provided";
 
         updateDetails();
 
-        setStatus("good", "Verified",
-          "Meter details were verified by Billam. No purchase or wallet debit was made.");
+        $("reviewButton").disabled = false;
+
+        setStatus(
+          "good",
+          "Verified",
+          "Customer details were returned by Billam. Review the details before continuing. No payment or wallet debit was made."
+        );
       } catch (error) {
         if (currentRequest !== requestId) return;
 
-        clearVerifiedCustomer();
-        setStatus("bad", "Not verified",
+        clearVerification();
+
+        setStatus(
+          "bad",
+          "Not verified",
           error?.message ||
-          "Could not validate this meter. Check the details and try again.");
+          "Could not verify this meter. Check the details and try again."
+        );
       }
     }
 
     function scheduleValidation() {
       clearTimeout(timer);
       requestId++;
-      clearVerifiedCustomer();
+
+      clearVerification();
       updateDetails();
 
-      if (!provider.value ||
-          !/^[0-9]{6,30}$/.test(meterInput.value.trim())) {
-        setStatus("", "Waiting",
-          "Choose a provider and enter a valid meter number.");
+      if (!provider.value) {
+        setStatus("", "Waiting", "Choose an electricity provider.");
+        return;
+      }
+
+      if (!/^[0-9]{6,30}$/.test(meterInput.value.trim())) {
+        setStatus("", "Waiting", "Enter a valid meter number.");
+        return;
+      }
+
+      if (!/^0[0-9]{10}$/.test(phoneInput.value.trim())) {
+        setStatus(
+          "",
+          "Waiting",
+          "Enter your 11-digit contact phone number."
+        );
+        return;
+      }
+
+      const amount = Number(amountInput.value);
+
+      if (
+        amountInput.value.trim() === "" ||
+        !Number.isSafeInteger(amount) ||
+        amount < 100 ||
+        amount > 50000
+      ) {
+        setStatus(
+          "",
+          "Waiting",
+          "Enter a whole amount from ₦100 to ₦50,000."
+        );
         return;
       }
 
       timer = setTimeout(validateMeter, 700);
     }
 
+    function showReview() {
+      if (
+        !verifiedCustomer ||
+        verifiedSignature !== signature() ||
+        !validInputs()
+      ) {
+        clearVerification();
+
+        setStatus(
+          "",
+          "Verify again",
+          "Your details changed or are incomplete. Verify the current details again."
+        );
+
+        return;
+      }
+
+      const c = verifiedCustomer;
+
+      $("reviewProvider").textContent =
+        provider.options[provider.selectedIndex].textContent;
+
+      $("reviewName").textContent = c.name;
+      $("reviewMeter").textContent = c.meter;
+      $("reviewType").textContent = c.meterType;
+      $("reviewPhone").textContent = c.phone;
+      $("reviewAddress").textContent = c.address || "Not provided";
+      $("reviewAmount").textContent = naira(c.amount);
+
+      $("reviewResult").classList.add("visible");
+
+      $("reviewResult").scrollIntoView({
+        behavior: "smooth",
+        block: "nearest"
+      });
+    }
+
     provider.addEventListener("change", scheduleValidation);
     meterInput.addEventListener("input", scheduleValidation);
+    phoneInput.addEventListener("input", scheduleValidation);
+    amountInput.addEventListener("input", scheduleValidation);
 
     document.querySelectorAll('input[name="meterType"]')
       .forEach(input => {
         input.addEventListener("change", scheduleValidation);
       });
 
-    phoneInput.addEventListener("input", updateDetails);
-    amountInput.addEventListener("input", updateDetails);
+    $("reviewButton").addEventListener("click", showReview);
 
     $("electricityForm").addEventListener("submit", event => {
       event.preventDefault();
@@ -692,9 +1062,19 @@
           }
         }
       );
+
+      loadProviders();
     } else {
-      setStatus("bad", "Unavailable",
-        "Could not load Supabase. Check your connection and refresh.");
+      renderProviders(fallbackProviders);
+
+      $("providerMessage").textContent =
+        "Supabase failed to load. Refresh the page and check your connection.";
+
+      setStatus(
+        "bad",
+        "Unavailable",
+        "Could not load Supabase. Meter verification is unavailable."
+      );
     }
 
     updateDetails();
