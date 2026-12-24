@@ -35,17 +35,31 @@
     .container {
       max-width: 560px;
       margin: 0 auto;
-    }
-
-    a {
-      color: var(--purple);
-      text-decoration: none;
+      padding-top: 45px;
     }
 
     .back {
-      display: inline-block;
-      margin-bottom: 22px;
-      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--silver);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 11px;
+      font-size: 13px;
+      white-space: nowrap;
+      position: absolute;
+      top: 20px;
+      right: 14px;
+      margin-bottom: 0;
+      transition: border-color 0.2s, background 0.2s;
+      text-decoration: none;
+    }
+
+    .back:hover {
+      border-color: var(--purple);
+      background: var(--panel2);
     }
 
     .brand {
@@ -83,6 +97,10 @@
       margin-bottom: 17px;
     }
 
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
     label {
       display: block;
       font-size: 13px;
@@ -90,7 +108,8 @@
       margin-bottom: 8px;
     }
 
-    input, select {
+    input,
+    select {
       width: 100%;
       padding: 14px;
       border-radius: 11px;
@@ -101,7 +120,8 @@
       outline: none;
     }
 
-    input:focus, select:focus {
+    input:focus,
+    select:focus {
       border-color: var(--purple);
     }
 
@@ -204,22 +224,32 @@
       margin-top: 22px;
     }
 
-    [hidden] {
-      display: none !important;
+    @media (max-width: 360px) {
+      .back {
+        top: 14px;
+        right: 10px;
+        padding: 8px 10px;
+        font-size: 12px;
+      }
+
+      .container {
+        padding-top: 42px;
+      }
     }
   </style>
 </head>
 
 <body>
-  <main class="container">
-    <a class="back" href="dashboard.html">← Dashboard</a>
+  <a class="back" href="dashboard.html">← Dashboard</a>
 
+  <main class="container">
     <div class="brand">TELE<span>HUB</span></div>
 
     <h1>Electricity Payment</h1>
+
     <p class="subtitle">
-      Enter your meter details. Tele-Hub will automatically request customer
-      validation from Billam when the required details are entered.
+      Enter your meter details. Customer information will be checked
+      automatically through Billam when the required details are entered.
     </p>
 
     <section class="panel">
@@ -264,7 +294,7 @@
           maxlength="30"
         >
         <p class="hint">
-          Check that the provider and meter number are correct.
+          Make sure your provider and meter number are correct.
         </p>
       </div>
 
@@ -314,7 +344,9 @@
 
         <div class="detail-row">
           <div class="detail-label">Customer Address</div>
-          <div id="customerAddress" class="detail-value">Not provided</div>
+          <div id="customerAddress" class="detail-value">
+            Not provided
+          </div>
         </div>
 
         <div class="detail-row">
@@ -334,13 +366,19 @@
       </div>
     </section>
 
-    <button id="payButton" class="pay-button" type="button" disabled>
+    <button
+      id="payButton"
+      class="pay-button"
+      type="button"
+      disabled
+    >
       Pay Now
     </button>
 
     <p class="footer">
-      Customer validation does not make a payment. Payments remain disabled
-      until a secure payment and electricity purchase flow is implemented.
+      Customer verification does not complete a purchase.
+      Payments remain disabled until the secure payment and electricity
+      purchase process is implemented.
     </p>
   </main>
 
@@ -387,7 +425,6 @@
 
     function clearCustomerDetails() {
       customerDetails.classList.remove("visible");
-
       customerName.textContent = "—";
       customerAddress.textContent = "Not provided";
       verifiedMeter.textContent = "—";
@@ -396,8 +433,8 @@
     }
 
     function getProviderName(value) {
-      const option = discoInput.querySelector(
-        'option[value="' + value + '"]'
+      const option = Array.from(discoInput.options).find(
+        item => item.value === value
       );
 
       return option ? option.textContent : value;
@@ -410,17 +447,11 @@
     }
 
     function getErrorMessage(error, responseData) {
-      if (
-        responseData &&
-        typeof responseData.error === "string"
-      ) {
+      if (responseData && typeof responseData.error === "string") {
         return responseData.error;
       }
 
-      if (
-        responseData &&
-        typeof responseData.message === "string"
-      ) {
+      if (responseData && typeof responseData.message === "string") {
         return responseData.message;
       }
 
@@ -428,27 +459,28 @@
         return error.message;
       }
 
-      return "Customer validation failed. Please check your details and try again.";
+      return "Customer validation failed. Check your meter details and try again.";
     }
 
     async function readFunctionError(error) {
       try {
         if (error && error.context) {
+          if (typeof error.context.clone === "function") {
+            const body = await error.context.clone().text();
+
+            try {
+              return JSON.parse(body);
+            } catch (_) {
+              return { message: body };
+            }
+          }
+
           if (typeof error.context.json === "function") {
             return await error.context.json();
           }
-
-          if (typeof error.context.text === "function") {
-            const text = await error.context.text();
-            try {
-              return JSON.parse(text);
-            } catch (_) {
-              return { message: text };
-            }
-          }
         }
       } catch (_) {
-        // Use the standard error message below.
+        // Fall back to the standard error message.
       }
 
       return null;
@@ -473,7 +505,10 @@
       }
 
       if (!/^[0-9]+$/.test(meterNumber)) {
-        setStatus("Enter a valid meter number using digits only.", "error");
+        setStatus(
+          "Enter a valid meter number using digits only.",
+          "error"
+        );
         return;
       }
 
@@ -519,10 +554,7 @@
 
             if (currentRequest !== validationRequest) return;
 
-            setStatus(
-              getErrorMessage(error, details),
-              "error"
-            );
+            setStatus(getErrorMessage(error, details), "error");
             return;
           }
 
@@ -532,10 +564,7 @@
             !data.customer ||
             !data.customer.customer_name
           ) {
-            setStatus(
-              getErrorMessage(null, data),
-              "error"
-            );
+            setStatus(getErrorMessage(null, data), "error");
             return;
           }
 
@@ -552,7 +581,9 @@
             getProviderName(data.customer.disco || disco);
 
           verifiedMeterType.textContent =
-            getMeterTypeName(data.customer.meter_type || meterType);
+            getMeterTypeName(
+              data.customer.meter_type || meterType
+            );
 
           customerDetails.classList.add("visible");
 
@@ -560,6 +591,7 @@
             "Customer details successfully verified by Billam.",
             "success"
           );
+
         } catch (error) {
           if (currentRequest !== validationRequest) return;
 
@@ -578,14 +610,13 @@
     meterNumberInput.addEventListener("input", validateCustomer);
 
     payButton.addEventListener("click", function () {
-      // Payment is intentionally not connected or enabled yet.
       setStatus(
         "Payment is not available yet. No payment or electricity purchase was made.",
         "error"
       );
     });
 
-    // Pay Now remains disabled until a secure payment flow is implemented.
+    // Payments remain disabled until the secure purchase flow is implemented.
     payButton.disabled = true;
   </script>
 </body>
