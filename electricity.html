@@ -17,6 +17,7 @@
       --muted: #a69caf;
       --border: #382747;
       --danger: #ff8d9b;
+      --success: #88e2b0;
     }
 
     * { box-sizing: border-box; }
@@ -71,6 +72,11 @@
       margin: 0 0 8px;
     }
 
+    h2 {
+      font-size: 17px;
+      margin: 0 0 17px;
+    }
+
     .muted {
       color: var(--muted);
       font-size: 14px;
@@ -84,11 +90,6 @@
       border-radius: 17px;
       padding: 19px;
       margin-bottom: 17px;
-    }
-
-    h2 {
-      font-size: 17px;
-      margin: 0 0 17px;
     }
 
     .field { margin-bottom: 17px; }
@@ -115,6 +116,38 @@
 
     input:focus, select:focus {
       border-color: var(--purple);
+    }
+
+    .customer-box {
+      border: 1px solid var(--border);
+      background: var(--panel2);
+      border-radius: 12px;
+      padding: 15px;
+      margin-top: 15px;
+    }
+
+    .customer-box h3 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      color: var(--purple);
+    }
+
+    .customer-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .customer-row:last-child { border-bottom: 0; }
+
+    .customer-row span { color: var(--muted); }
+
+    .customer-row strong {
+      text-align: right;
+      overflow-wrap: anywhere;
     }
 
     .summary-row {
@@ -168,10 +201,16 @@
 
     .status {
       font-size: 13px;
-      color: var(--danger);
+      color: var(--muted);
       margin-top: 10px;
-      line-height: 1.5;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
     }
+
+    .status.error { color: var(--danger); }
+    .status.success { color: var(--success); }
+
+    [hidden] { display: none !important; }
 
     footer {
       text-align: center;
@@ -192,8 +231,8 @@
     <section class="intro">
       <h1>Electricity Payment</h1>
       <p class="muted">
-        Enter your electricity provider, meter details, phone number
-        and amount, then review your payment summary.
+        Enter your electricity and meter details. Tele-Hub will
+        automatically try to retrieve the customer information.
       </p>
     </section>
 
@@ -203,7 +242,7 @@
 
         <div class="field">
           <label for="provider">Electricity Provider</label>
-          <select id="provider" name="provider" required>
+          <select id="provider" required>
             <option value="">Select your provider</option>
             <option value="IKEJA">Ikeja Electric</option>
             <option value="EKO">Eko Electric</option>
@@ -222,7 +261,7 @@
 
         <div class="field">
           <label for="meterType">Meter Type</label>
-          <select id="meterType" name="meterType" required>
+          <select id="meterType" required>
             <option value="">Select meter type</option>
             <option value="PREPAID">Prepaid</option>
             <option value="POSTPAID">Postpaid</option>
@@ -233,7 +272,6 @@
           <label for="meterNumber">Meter Number</label>
           <input
             id="meterNumber"
-            name="meterNumber"
             type="text"
             inputmode="numeric"
             autocomplete="off"
@@ -247,7 +285,6 @@
           <label for="phone">Phone Number</label>
           <input
             id="phone"
-            name="phone"
             type="tel"
             inputmode="numeric"
             autocomplete="tel-national"
@@ -261,7 +298,6 @@
           <label for="amount">Payment Amount (₦)</label>
           <input
             id="amount"
-            name="amount"
             type="number"
             inputmode="numeric"
             min="50"
@@ -270,9 +306,39 @@
             placeholder="Enter amount"
             required
           >
-          <p class="notice">
-            Enter a whole amount between ₦50 and ₦50,000.
-          </p>
+        </div>
+
+        <p id="verificationStatus" class="status" role="status" aria-live="polite">
+          Enter the provider, meter type and meter number to check the meter.
+        </p>
+
+        <div id="customerBox" class="customer-box" hidden>
+          <h3>Verified Customer Details</h3>
+
+          <div class="customer-row">
+            <span>Customer Name</span>
+            <strong id="customerName">—</strong>
+          </div>
+
+          <div class="customer-row">
+            <span>Address</span>
+            <strong id="customerAddress">Not provided</strong>
+          </div>
+
+          <div class="customer-row">
+            <span>Meter Number</span>
+            <strong id="verifiedMeter">—</strong>
+          </div>
+
+          <div class="customer-row">
+            <span>Provider</span>
+            <strong id="verifiedProvider">—</strong>
+          </div>
+
+          <div class="customer-row">
+            <span>Meter Type</span>
+            <strong id="verifiedMeterType">—</strong>
+          </div>
         </div>
       </section>
 
@@ -300,6 +366,11 @@
         </div>
 
         <div class="summary-row">
+          <span>Customer Name</span>
+          <strong id="summaryCustomer">Not verified</strong>
+        </div>
+
+        <div class="summary-row">
           <span>Phone Number</span>
           <strong id="summaryPhone">Not entered</strong>
         </div>
@@ -314,14 +385,9 @@
         </button>
 
         <p class="notice">
-          Payments are not available yet. This summary is for review only.
-          No money will be deducted and no electricity payment will be made.
-          Meter verification and provider processing are not connected to
-          this button.
-        </p>
-
-        <p class="status" id="status" role="status" aria-live="polite">
-          Payment is currently unavailable.
+          Payment is not enabled yet. Meter verification does not make
+          a payment. No money will be deducted and no electricity
+          token or payment receipt will be issued by this page.
         </p>
       </section>
     </form>
@@ -329,26 +395,54 @@
 
   <footer>© <span id="year"></span> Tele-Hub</footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script>
-    const form = document.getElementById("electricityForm");
+    const SUPABASE_URL = "https://klgsiayrnvsdssyzghaw.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY =
+      "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
 
-    const providerInput = document.getElementById("provider");
-    const meterTypeInput = document.getElementById("meterType");
-    const meterInput = document.getElementById("meterNumber");
-    const phoneInput = document.getElementById("phone");
-    const amountInput = document.getElementById("amount");
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY
+    );
 
-    const summaryProvider = document.getElementById("summaryProvider");
-    const summaryMeterType = document.getElementById("summaryMeterType");
-    const summaryMeter = document.getElementById("summaryMeter");
-    const summaryPhone = document.getElementById("summaryPhone");
-    const summaryTotal = document.getElementById("summaryTotal");
-    const status = document.getElementById("status");
+    const $ = id => document.getElementById(id);
+
+    const providerInput = $("provider");
+    const meterTypeInput = $("meterType");
+    const meterInput = $("meterNumber");
+    const phoneInput = $("phone");
+    const amountInput = $("amount");
+
+    const verificationStatus = $("verificationStatus");
+    const customerBox = $("customerBox");
+
+    let debounceTimer;
+    let requestNumber = 0;
+    let verifiedCustomer = null;
 
     const naira = value =>
       "₦" + Number(value).toLocaleString("en-NG", {
         maximumFractionDigits: 0
       });
+
+    function setVerificationStatus(message, type = "") {
+      verificationStatus.textContent = message;
+      verificationStatus.className = "status" + (type ? " " + type : "");
+    }
+
+    function clearVerifiedCustomer() {
+      verifiedCustomer = null;
+      customerBox.hidden = true;
+
+      $("customerName").textContent = "—";
+      $("customerAddress").textContent = "Not provided";
+      $("verifiedMeter").textContent = "—";
+      $("verifiedProvider").textContent = "—";
+      $("verifiedMeterType").textContent = "—";
+      $("summaryCustomer").textContent = "Not verified";
+    }
 
     function updateSummary() {
       const providerOption =
@@ -370,10 +464,10 @@
       const amountText = amountInput.value.trim();
       const amount = Number(amountText);
 
-      summaryProvider.textContent = provider;
-      summaryMeterType.textContent = meterType;
-      summaryMeter.textContent = meter || "Not entered";
-      summaryPhone.textContent = phone || "Not entered";
+      $("summaryProvider").textContent = provider;
+      $("summaryMeterType").textContent = meterType;
+      $("summaryMeter").textContent = meter || "Not entered";
+      $("summaryPhone").textContent = phone || "Not entered";
 
       const validAmount =
         amountText !== "" &&
@@ -381,25 +475,154 @@
         amount >= 50 &&
         amount <= 50000;
 
-      summaryTotal.textContent = validAmount ? naira(amount) : "₦0";
-
-      if (phone && !/^0\d{10}$/.test(phone)) {
-        status.textContent =
-          "Check the phone number. Enter an 11-digit Nigerian number beginning with 0.";
-      } else if (amountText && !validAmount) {
-        status.textContent =
-          "Enter a whole amount between ₦50 and ₦50,000.";
-      } else {
-        status.textContent = "Payment is currently unavailable.";
-      }
+      $("summaryTotal").textContent =
+        validAmount ? naira(amount) : "₦0";
     }
 
-    form.addEventListener("input", updateSummary);
-    form.addEventListener("change", updateSummary);
-    form.addEventListener("submit", event => event.preventDefault());
+    async function verifyMeterAutomatically() {
+      const thisRequest = ++requestNumber;
 
-    document.getElementById("year").textContent =
-      new Date().getFullYear();
+      clearTimeout(debounceTimer);
+      clearVerifiedCustomer();
+
+      const disco = providerInput.value;
+      const meterType = meterTypeInput.value;
+      const meterNumber = meterInput.value.trim();
+
+      if (!disco || !meterType || !meterNumber) {
+        setVerificationStatus(
+          "Select your provider and meter type, then enter your meter number."
+        );
+        return;
+      }
+
+      if (!/^[0-9]{6,30}$/.test(meterNumber)) {
+        setVerificationStatus(
+          "Enter a meter number containing 6 to 30 digits.",
+          "error"
+        );
+        return;
+      }
+
+      setVerificationStatus("Checking meter details with Billam…");
+
+      debounceTimer = setTimeout(async () => {
+        try {
+          const { data: sessionData, error: sessionError } =
+            await supabaseClient.auth.getSession();
+
+          if (thisRequest !== requestNumber) return;
+
+          if (sessionError || !sessionData.session) {
+            setVerificationStatus(
+              "Please sign in to Tele-Hub before verifying your meter.",
+              "error"
+            );
+            return;
+          }
+
+          const { data, error } =
+            await supabaseClient.functions.invoke(
+              "billam-electricity-validate",
+              {
+                body: {
+                  disco: disco,
+                  meter_type: meterType,
+                  meter_number: meterNumber
+                }
+              }
+            );
+
+          if (thisRequest !== requestNumber) return;
+
+          if (error) {
+            let detail = error.message || "Request failed.";
+
+            if (error.context && typeof error.context.json === "function") {
+              try {
+                const responseBody = await error.context.json();
+                if (responseBody && responseBody.error) {
+                  detail = responseBody.error;
+                }
+              } catch (_) {}
+            }
+
+            throw new Error(detail);
+          }
+
+          if (!data || data.success !== true || !data.customer) {
+            throw new Error(
+              data && data.error
+                ? data.error
+                : "Billam could not verify this meter."
+            );
+          }
+
+          const customer = data.customer;
+
+          if (!customer.customer_name) {
+            throw new Error(
+              "Billam did not return a customer name for this meter."
+            );
+          }
+
+          verifiedCustomer = {
+            name: String(customer.customer_name),
+            address: customer.customer_address
+              ? String(customer.customer_address)
+              : "Not provided",
+            meter: String(customer.meter_number || meterNumber),
+            disco: disco,
+            meterType: meterType
+          };
+
+          $("customerName").textContent = verifiedCustomer.name;
+          $("customerAddress").textContent = verifiedCustomer.address;
+          $("verifiedMeter").textContent = verifiedCustomer.meter;
+          $("verifiedProvider").textContent = providerInput.options[
+            providerInput.selectedIndex
+          ].text;
+          $("verifiedMeterType").textContent =
+            meterType === "PREPAID" ? "Prepaid" : "Postpaid";
+
+          $("summaryCustomer").textContent = verifiedCustomer.name;
+          customerBox.hidden = false;
+
+          setVerificationStatus(
+            "Meter verified successfully. No payment has been made.",
+            "success"
+          );
+        } catch (error) {
+          if (thisRequest !== requestNumber) return;
+
+          clearVerifiedCustomer();
+
+          setVerificationStatus(
+            error.message ||
+              "Meter verification failed. Check your details and try again.",
+            "error"
+          );
+        }
+      }, 650);
+    }
+
+    function handleMeterDetailsChange() {
+      updateSummary();
+      verifyMeterAutomatically();
+    }
+
+    providerInput.addEventListener("change", handleMeterDetailsChange);
+    meterTypeInput.addEventListener("change", handleMeterDetailsChange);
+    meterInput.addEventListener("input", handleMeterDetailsChange);
+
+    phoneInput.addEventListener("input", updateSummary);
+    amountInput.addEventListener("input", updateSummary);
+
+    $("electricityForm").addEventListener("submit", event => {
+      event.preventDefault();
+    });
+
+    $("year").textContent = new Date().getFullYear();
 
     updateSummary();
   </script>
