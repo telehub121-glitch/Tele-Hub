@@ -3,1083 +3,701 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>Buy Airtime | Tele-Hub</title>
-
-  <meta
-    name="description"
-    content="Buy airtime with Tele-Hub. Select your Nigerian network and amount."
-  >
   <meta name="theme-color" content="#0b0811">
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
+  <title>Buy Airtime | Tele-Hub</title>
   <style>
     :root {
       --bg: #0b0811;
       --panel: #17111f;
       --panel2: #100c17;
       --purple: #bd83ff;
-      --purple-dark: #8f49df;
       --silver: #e4e0eb;
-      --muted: #a69caf;
-      --border: #30243c;
-      --green: #62e6a5;
-      --red: #ff7e91;
-      --yellow: #ffd479;
+      --muted: #a49bad;
+      --border: #35263f;
+      --danger: #ff929e;
+      --success: #92efbd;
     }
-
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      min-height: 100vh;
-      padding: 20px 14px 40px;
+      background: var(--bg);
       color: var(--silver);
-      background:
-        radial-gradient(
-          circle at top right,
-          rgba(143, 73, 223, 0.14),
-          transparent 34%
-        ),
-        var(--bg);
-      font-family: Arial, Helvetica, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
     }
-
-    button,
-    input,
-    select {
-      font: inherit;
-    }
-
-    button {
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 650px;
-      margin: 0 auto;
-    }
-
-    .topbar {
+    header {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 26px;
     }
-
-    .brand {
-      font-size: 21px;
+    .logo {
+      font-size: 22px;
       font-weight: 900;
-      letter-spacing: 1.4px;
+      letter-spacing: 1px;
     }
-
-    .brand span {
+    .logo span { color: var(--purple); }
+    a {
       color: var(--purple);
-    }
-
-    .back {
-      color: var(--silver);
       text-decoration: none;
-      font-size: 14px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      border-radius: 10px;
-      padding: 10px 12px;
     }
-
-    .back:hover {
-      border-color: var(--purple);
-    }
-
-    .heading {
-      margin-bottom: 22px;
-    }
-
-    .eyebrow {
-      color: var(--purple);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      margin-bottom: 9px;
-    }
-
-    h1 {
-      font-size: clamp(28px, 7vw, 38px);
-      margin: 0 0 10px;
-      letter-spacing: -0.8px;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      line-height: 1.6;
-      font-size: 14px;
-      margin: 0;
-    }
-
-    .card {
-      border: 1px solid var(--border);
-      background: linear-gradient(
-        145deg,
-        rgba(23, 17, 31, 0.98),
-        rgba(16, 12, 23, 0.98)
-      );
-      border-radius: 18px;
-      padding: 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.16);
-    }
-
-    .section-title {
-      font-size: 15px;
-      font-weight: 800;
-      margin: 0 0 16px;
-    }
-
-    .field {
-      margin-bottom: 20px;
-    }
-
-    .field:last-child {
-      margin-bottom: 0;
-    }
-
-    label,
-    .field-label {
-      display: block;
-      color: var(--silver);
+    .back {
       font-size: 13px;
       font-weight: 700;
-      margin-bottom: 9px;
     }
-
-    .input {
-      width: 100%;
-      min-height: 48px;
+    main {
+      width: min(100% - 28px, 540px);
+      margin: 28px auto;
+    }
+    .card {
+      background: var(--panel);
       border: 1px solid var(--border);
-      background: #0d0913;
-      color: var(--silver);
-      border-radius: 11px;
-      padding: 13px 14px;
-      outline: none;
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 35px #00000020;
     }
-
-    .input:focus {
-      border-color: var(--purple);
-      box-shadow: 0 0 0 3px rgba(189, 131, 255, 0.1);
+    h1 {
+      font-size: 25px;
+      margin: 0 0 8px;
     }
-
-    .input::placeholder {
-      color: #776d83;
+    h2 {
+      font-size: 16px;
+      margin: 0 0 14px;
     }
-
-    .hint {
+    p {
       color: var(--muted);
-      font-size: 12px;
-      line-height: 1.5;
-      margin-top: 8px;
+      font-size: 13px;
+      line-height: 1.65;
     }
-
+    .notice {
+      padding: 13px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel2);
+      font-size: 12px;
+      line-height: 1.6;
+      margin: 16px 0;
+    }
+    .notice strong { color: var(--purple); }
     .networks {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
+      margin: 12px 0 20px;
     }
-
-    .network-option {
+    .network {
       position: relative;
     }
-
-    .network-option input {
+    .network input {
       position: absolute;
       opacity: 0;
       pointer-events: none;
     }
-
-    .network-option span {
-      min-height: 54px;
-      padding: 13px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #0d0913;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .network label {
+      display: block;
+      padding: 15px 10px;
       text-align: center;
-      font-size: 14px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
       font-weight: 800;
       cursor: pointer;
-      transition: 0.15s ease;
     }
-
-    .network-option input:checked + span {
-      color: var(--purple);
+    .network input:checked + label {
       border-color: var(--purple);
-      background: rgba(189, 131, 255, 0.09);
+      background: #281638;
+      color: var(--purple);
     }
-
-    .network-option input:focus-visible + span {
+    .network input:focus-visible + label {
       outline: 2px solid var(--purple);
       outline-offset: 3px;
     }
-
-    .quick-amounts {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 9px;
-      margin-top: 11px;
+    .field { margin-bottom: 17px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
     }
-
-    .quick-amount {
-      min-height: 41px;
-      padding: 9px 5px;
+    input[type="tel"],
+    input[type="number"] {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      border-radius: 9px;
-      color: var(--silver);
-      background: #0d0913;
-      cursor: pointer;
+      background: var(--panel2);
+      color: white;
+      font: inherit;
+      outline: none;
     }
-
-    .quick-amount:hover,
-    .quick-amount.active {
-      border-color: var(--purple);
-      color: var(--purple);
+    input:focus { border-color: var(--purple); }
+    .hint {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 6px;
     }
-
     .summary {
-      background: #0d0913;
       border: 1px solid var(--border);
+      background: var(--panel2);
       border-radius: 13px;
       padding: 15px;
+      margin: 18px 0;
     }
-
     .summary-row {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 15px;
-      padding: 9px 0;
+      gap: 12px;
+      margin: 9px 0;
       font-size: 13px;
     }
-
-    .summary-row span:first-child {
-      color: var(--muted);
-    }
-
-    .summary-row span:last-child {
+    .summary-row span:first-child { color: var(--muted); }
+    .summary-row strong {
       text-align: right;
       overflow-wrap: anywhere;
     }
-
-    .summary-total {
-      border-top: 1px solid var(--border);
-      margin-top: 7px;
-      padding-top: 15px;
-      font-size: 16px;
-      font-weight: 800;
-    }
-
-    .summary-total span:last-child {
-      color: var(--purple);
-    }
-
-    .notice {
-      padding: 13px 14px;
-      border: 1px solid rgba(255, 212, 121, 0.3);
-      background: rgba(255, 212, 121, 0.06);
-      border-radius: 11px;
-      color: var(--yellow);
-      font-size: 12px;
-      line-height: 1.65;
-      margin-bottom: 16px;
-    }
-
-    .message {
-      display: none;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      padding: 14px;
-      border-radius: 11px;
-      font-size: 13px;
-      line-height: 1.65;
-      margin-bottom: 15px;
-    }
-
-    .message.show {
-      display: block;
-    }
-
-    .message.info {
-      color: var(--silver);
-      background: rgba(189, 131, 255, 0.08);
-      border: 1px solid rgba(189, 131, 255, 0.25);
-    }
-
-    .message.success {
-      color: var(--green);
-      background: rgba(98, 230, 165, 0.07);
-      border: 1px solid rgba(98, 230, 165, 0.28);
-    }
-
-    .message.error {
-      color: var(--red);
-      background: rgba(255, 126, 145, 0.07);
-      border: 1px solid rgba(255, 126, 145, 0.28);
-    }
-
-    .primary-button {
+    button {
       width: 100%;
-      min-height: 52px;
       border: 0;
       border-radius: 12px;
-      color: #170c22;
-      background: linear-gradient(
-        100deg,
-        var(--purple),
-        #d4b0ff
-      );
+      padding: 15px;
+      background: var(--purple);
+      color: #170d20;
+      font-size: 14px;
       font-weight: 900;
       cursor: pointer;
-      transition: opacity 0.15s ease;
     }
-
-    .primary-button:disabled {
+    button:disabled {
+      opacity: .5;
       cursor: not-allowed;
-      opacity: 0.45;
     }
-
-    .secondary-link {
+    .secondary {
       display: block;
       text-align: center;
-      margin-top: 18px;
-      color: var(--purple);
-      text-decoration: none;
+      border: 1px solid var(--border);
+      padding: 13px;
+      border-radius: 12px;
+      margin-top: 10px;
       font-size: 13px;
       font-weight: 700;
     }
-
-    .footer-note {
+    #message {
+      display: none;
+      padding: 13px;
+      border-radius: 12px;
+      margin-top: 15px;
+      font-size: 12px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+    #message.show { display: block; }
+    #message.error {
+      color: var(--danger);
+      border: 1px solid #773641;
+      background: #29141a;
+    }
+    #message.success {
+      color: var(--success);
+      border: 1px solid #28583f;
+      background: #10251b;
+    }
+    #message.info {
+      color: var(--silver);
+      border: 1px solid var(--border);
+      background: var(--panel2);
+    }
+    footer {
+      text-align: center;
+      padding: 18px;
       color: var(--muted);
       font-size: 11px;
-      text-align: center;
-      line-height: 1.7;
-      margin: 20px 5px 0;
-    }
-
-    .small-status {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 10px;
-      line-height: 1.5;
-    }
-
-    @media (max-width: 380px) {
-      .card {
-        padding: 15px;
-      }
-
-      .quick-amounts {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .brand {
-        font-size: 18px;
-      }
     }
   </style>
 </head>
-
 <body>
-  <main class="container">
-
-    <header class="topbar">
-      <div class="brand">TELE<span>HUB</span></div>
-      <a class="back" href="dashboard.html">← Dashboard</a>
-    </header>
-
-    <section class="heading">
-      <div class="eyebrow">Stay connected</div>
+  <header>
+    <div class="logo">TELE<span>HUB</span></div>
+    <a class="back" href="dashboard.html">← Dashboard</a>
+  </header>
+  <main>
+    <section class="card">
       <h1>Buy Airtime</h1>
-      <p class="subtitle">
-        Select your network, enter the phone number and choose an amount.
+      <p>Choose your network, enter the phone number and airtime amount.</p>
+      <div class="notice">
+        <strong>Safety mode active</strong><br>
+        This page checks the Billam catalogue and submits a guarded
+        request. The server currently blocks live purchases, so no
+        airtime order or wallet deduction should occur.
+      </div>
+      <h2>1. Select network</h2>
+      <div class="networks">
+        <div class="network">
+          <input type="radio" id="mtn" name="network" value="MTN" checked>
+          <label for="mtn">MTN</label>
+        </div>
+        <div class="network">
+          <input type="radio" id="airtel" name="network" value="AIRTEL">
+          <label for="airtel">Airtel</label>
+        </div>
+        <div class="network">
+          <input type="radio" id="glo" name="network" value="GLO">
+          <label for="glo">Glo</label>
+        </div>
+        <div class="network">
+          <input type="radio" id="nine" name="network" value="9MOBILE">
+          <label for="nine">9mobile</label>
+        </div>
+      </div>
+      <h2>2. Enter details</h2>
+      <form id="airtimeForm">
+        <div class="field">
+          <label for="phone">Recipient phone number</label>
+          <input
+            type="tel"
+            id="phone"
+            name="phone"
+            inputmode="numeric"
+            autocomplete="tel-national"
+            placeholder="08031234567"
+            maxlength="11"
+            required
+          >
+          <div class="hint">Enter an 11-digit Nigerian phone number.</div>
+        </div>
+        <div class="field">
+          <label for="amount">Airtime amount (₦)</label>
+          <input
+            type="number"
+            id="amount"
+            name="amount"
+            inputmode="numeric"
+            min="50"
+            max="50000"
+            step="50"
+            placeholder="1000"
+            required
+          >
+          <div class="hint">₦50–₦50,000, in multiples of ₦50.</div>
+        </div>
+        <div class="summary">
+          <div class="summary-row">
+            <span>Network</span>
+            <strong id="summaryNetwork">MTN</strong>
+          </div>
+          <div class="summary-row">
+            <span>Phone</span>
+            <strong id="summaryPhone">Not entered</strong>
+          </div>
+          <div class="summary-row">
+            <span>Airtime value</span>
+            <strong id="summaryAmount">₦0</strong>
+          </div>
+          <div class="summary-row">
+            <span>Provider</span>
+            <strong>Billam</strong>
+          </div>
+        </div>
+        <button id="submitButton" type="submit">
+          Check Airtime Availability
+        </button>
+        <div id="message" role="status" aria-live="polite"></div>
+      </form>
+      <a class="secondary" href="orders.html">View My Orders</a>
+    </section>
+    <section class="card">
+      <h2>Before you continue</h2>
+      <p>
+        If a request has an uncertain outcome, do not try to create a
+        replacement order. This page retains the original request key
+        until the server confirms that it is safe to clear it.
+      </p>
+      <p>
+        Do not share your password, Supabase service-role key, or Billam
+        API key with anyone.
       </p>
     </section>
-
-    <div id="pageMessage" class="message" role="status" aria-live="polite"></div>
-
-    <section class="card">
-      <h2 class="section-title">1. Choose network</h2>
-
-      <div class="networks" role="radiogroup" aria-label="Mobile network">
-        <label class="network-option">
-          <input type="radio" name="network" value="mtn" checked>
-          <span>MTN</span>
-        </label>
-
-        <label class="network-option">
-          <input type="radio" name="network" value="airtel">
-          <span>Airtel</span>
-        </label>
-
-        <label class="network-option">
-          <input type="radio" name="network" value="glo">
-          <span>Glo</span>
-        </label>
-
-        <label class="network-option">
-          <input type="radio" name="network" value="9mobile">
-          <span>9mobile / T2</span>
-        </label>
-      </div>
-
-      <div id="catalogStatus" class="small-status" aria-live="polite">
-        Checking network catalogue…
-      </div>
-    </section>
-
-    <section class="card">
-      <h2 class="section-title">2. Enter recipient details</h2>
-
-      <div class="field">
-        <label for="phone">Recipient phone number</label>
-        <input
-          class="input"
-          id="phone"
-          name="phone"
-          type="tel"
-          inputmode="numeric"
-          autocomplete="tel-national"
-          maxlength="11"
-          pattern="0[789][01][0-9]{8}"
-          placeholder="08012345678"
-          aria-describedby="phoneHint"
-          required
-        >
-        <div class="hint" id="phoneHint">
-          Enter the Nigerian number starting with 0, using 11 digits.
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="amount">Airtime amount (₦)</label>
-        <input
-          class="input"
-          id="amount"
-          name="amount"
-          type="number"
-          inputmode="numeric"
-          min="50"
-          max="50000"
-          step="50"
-          placeholder="Enter amount"
-          required
-        >
-
-        <div class="quick-amounts">
-          <button class="quick-amount" type="button" data-amount="100">₦100</button>
-          <button class="quick-amount" type="button" data-amount="200">₦200</button>
-          <button class="quick-amount" type="button" data-amount="500">₦500</button>
-          <button class="quick-amount" type="button" data-amount="1000">₦1,000</button>
-          <button class="quick-amount" type="button" data-amount="2000">₦2,000</button>
-          <button class="quick-amount" type="button" data-amount="5000">₦5,000</button>
-        </div>
-
-        <div class="hint">
-          Amount must be a whole number from ₦50 to ₦50,000, in increments of ₦50.
-        </div>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2 class="section-title">3. Review details</h2>
-
-      <div class="summary">
-        <div class="summary-row">
-          <span>Network</span>
-          <span id="summaryNetwork">MTN</span>
-        </div>
-
-        <div class="summary-row">
-          <span>Recipient</span>
-          <span id="summaryPhone">Not entered</span>
-        </div>
-
-        <div class="summary-row">
-          <span>Payment method</span>
-          <span>Tele-Hub wallet</span>
-        </div>
-
-        <div class="summary-row summary-total">
-          <span>Airtime amount</span>
-          <span id="summaryAmount">₦0</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="notice">
-        <strong>Testing mode:</strong> Live purchases are currently disabled.
-        Submitting this form checks the backend safety gate. It must not be
-        treated as a successful airtime purchase.
-      </div>
-
-      <div id="purchaseMessage" class="message" role="status" aria-live="polite"></div>
-
-      <button
-        id="purchaseButton"
-        class="primary-button"
-        type="button"
-        disabled
-      >
-        Checking setup…
-      </button>
-
-      <div class="small-status" id="buttonHint">
-        Waiting for the page setup to finish.
-      </div>
-
-      <a class="secondary-link" href="orders.html">
-        View my orders →
-      </a>
-    </section>
-
-    <p class="footer-note">
-      Tele-Hub · Secure service testing<br>
-      Never submit a payment twice when a transaction status is uncertain.
-    </p>
-
   </main>
-
+  <footer>TELEHUB · Airtime services</footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     "use strict";
-
-    /*
-      TELE-HUB AIRTIME PAGE
-
-      Public Supabase URL and publishable key.
-      Never put a Supabase service-role key or Billam secret in this file.
-
-      Live airtime purchases must remain disabled in the backend until the
-      complete purchase, reconciliation and refund flow has been reviewed.
-    */
-
     const SUPABASE_URL =
       "https://klgsiayrnvsdssyzghaw.supabase.co";
-
-    const SUPABASE_PUBLISHABLE_KEY =
+    // This is the public publishable key, not a service-role secret.
+    const SUPABASE_ANON_KEY =
       "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
-
     const CATALOG_FUNCTION = "billam-airtime-catalog";
     const PURCHASE_FUNCTION = "billam-wallet-airtime-purchase";
-
-    const supabaseClient = window.supabase.createClient(
+    const PENDING_KEY = "telehub_airtime_pending_request_v1";
+    const supabase = window.supabase.createClient(
       SUPABASE_URL,
-      SUPABASE_PUBLISHABLE_KEY
+      SUPABASE_ANON_KEY,
+      {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      }
     );
-
+    const form = document.getElementById("airtimeForm");
     const phoneInput = document.getElementById("phone");
     const amountInput = document.getElementById("amount");
-    const purchaseButton = document.getElementById("purchaseButton");
-
-    const pageMessage = document.getElementById("pageMessage");
-    const purchaseMessage = document.getElementById("purchaseMessage");
-    const catalogStatus = document.getElementById("catalogStatus");
-    const buttonHint = document.getElementById("buttonHint");
-
-    const summaryNetwork = document.getElementById("summaryNetwork");
-    const summaryPhone = document.getElementById("summaryPhone");
-    const summaryAmount = document.getElementById("summaryAmount");
-
-    const NETWORK_NAMES = {
-      mtn: "MTN",
-      airtel: "Airtel",
-      glo: "Glo",
-      "9mobile": "9mobile / T2"
-    };
-
-    let authenticated = false;
-    let catalogVerifiedFor = null;
-    let catalogLoading = false;
-    let requestInProgress = false;
-    let sessionCheckComplete = false;
-
+    const submitButton = document.getElementById("submitButton");
+    const messageBox = document.getElementById("message");
+    let busy = false;
     function selectedNetwork() {
       const selected = document.querySelector(
         'input[name="network"]:checked'
       );
-
-      return selected ? selected.value : null;
+      return selected ? selected.value : "";
     }
-
-    function formatNaira(amount) {
-      return "₦" + Number(amount || 0).toLocaleString("en-NG");
+    function cleanPhone(value) {
+      return String(value || "").replace(/\D/g, "");
     }
-
-    function isValidPhone(phone) {
-      return /^0[789][01][0-9]{8}$/.test(phone);
+    function validPhone(value) {
+      return /^0[789][01]\d{8}$/.test(value);
     }
-
-    function isValidAmount(value) {
-      const amount = Number(value);
-
-      return (
-        Number.isSafeInteger(amount) &&
-        amount >= 50 &&
-        amount <= 50000 &&
-        amount % 50 === 0
-      );
+    function validAmount(value) {
+      return Number.isInteger(value) &&
+        value >= 50 &&
+        value <= 50000 &&
+        value % 50 === 0;
     }
-
-    function showMessage(element, message, type) {
-      element.textContent = message;
-      element.className = "message show " + type;
+    function currentIntent() {
+      return {
+        network: selectedNetwork(),
+        phone: cleanPhone(phoneInput.value),
+        amount: Number(amountInput.value)
+      };
     }
-
-    function clearMessage(element) {
-      element.textContent = "";
-      element.className = "message";
+    function intentFingerprint(intent) {
+      return [
+        intent.network,
+        intent.phone,
+        String(intent.amount)
+      ].join("|");
     }
-
-    function updateSummary() {
-      const network = selectedNetwork();
-      const phone = phoneInput.value.trim();
-      const amount = amountInput.value;
-
-      summaryNetwork.textContent =
-        NETWORK_NAMES[network] || "Not selected";
-
-      summaryPhone.textContent = phone || "Not entered";
-
-      summaryAmount.textContent = isValidAmount(amount)
-        ? formatNaira(Number(amount))
-        : "₦0";
-
-      document.querySelectorAll(".quick-amount").forEach((button) => {
-        button.classList.toggle(
-          "active",
-          amount !== "" && Number(amount) === Number(button.dataset.amount)
-        );
-      });
-
-      updateButtonState();
+    function formatNaira(value) {
+      return new Intl.NumberFormat("en-NG", {
+        style: "currency",
+        currency: "NGN",
+        maximumFractionDigits: 0
+      }).format(value);
     }
-
-    function updateButtonState() {
-      const network = selectedNetwork();
-      const phone = phoneInput.value.trim();
-      const amount = amountInput.value;
-
-      const formValid =
-        authenticated &&
-        sessionCheckComplete &&
-        Boolean(network) &&
-        isValidPhone(phone) &&
-        isValidAmount(amount);
-
-      const networkReady =
-        catalogVerifiedFor === network &&
-        !catalogLoading;
-
-      const canSubmit =
-        formValid &&
-        networkReady &&
-        !requestInProgress;
-
-      purchaseButton.disabled = !canSubmit;
-
-      if (requestInProgress) {
-        purchaseButton.textContent = "Checking server…";
-        buttonHint.textContent =
-          "Wait for the server response. Do not submit another request.";
-      } else if (!sessionCheckComplete) {
-        purchaseButton.textContent = "Checking login…";
-        buttonHint.textContent = "Checking your login session.";
-      } else if (!authenticated) {
-        purchaseButton.textContent = "Login Required";
-        buttonHint.textContent =
-          "Please log in before testing the airtime service.";
-      } else if (!isValidPhone(phone)) {
-        purchaseButton.textContent = "Enter Valid Phone Number";
-        buttonHint.textContent =
-          "Enter a valid 11-digit Nigerian phone number.";
-      } else if (!isValidAmount(amount)) {
-        purchaseButton.textContent = "Enter Valid Amount";
-        buttonHint.textContent =
-          "Use ₦50–₦50,000 in increments of ₦50.";
-      } else if (catalogLoading) {
-        purchaseButton.textContent = "Checking Network…";
-        buttonHint.textContent =
-          "Waiting for the network catalogue check.";
-      } else if (!networkReady) {
-        purchaseButton.textContent = "Verify Network First";
-        buttonHint.textContent =
-          "The selected network catalogue must be verified first.";
-      } else {
-        purchaseButton.textContent = "Test Safety Gate (No Purchase)";
-        buttonHint.textContent =
-          "Live airtime purchases are disabled on the server.";
-      }
+    function showMessage(text, type = "info") {
+      messageBox.textContent = text;
+      messageBox.className = "show " + type;
     }
-
-    async function checkSession() {
-      sessionCheckComplete = false;
-      updateButtonState();
-
+    function clearMessage() {
+      messageBox.textContent = "";
+      messageBox.className = "";
+    }
+    function readPending() {
       try {
-        const { data, error } = await supabaseClient.auth.getSession();
-
-        if (error) {
-          throw error;
+        const raw = localStorage.getItem(PENDING_KEY);
+        if (!raw) return null;
+        const value = JSON.parse(raw);
+        if (
+          !value ||
+          typeof value.key !== "string" ||
+          typeof value.intent !== "string"
+        ) {
+          return null;
         }
-
-        authenticated = Boolean(data && data.session);
-
-        if (!authenticated) {
-          showMessage(
-            pageMessage,
-            "You are not logged in. Please log in before testing airtime.",
-            "error"
-          );
-        } else {
-          clearMessage(pageMessage);
-        }
-      } catch (error) {
-        authenticated = false;
-
-        showMessage(
-          pageMessage,
-          "Could not verify your login session. Please refresh the page and sign in again.",
-          "error"
-        );
-      } finally {
-        sessionCheckComplete = true;
-        updateButtonState();
-      }
-    }
-
-    async function loadCatalog(network) {
-      if (!network) {
-        return;
-      }
-
-      catalogVerifiedFor = null;
-      catalogLoading = true;
-      catalogStatus.textContent = "Checking " +
-        NETWORK_NAMES[network] + " catalogue…";
-
-      clearMessage(purchaseMessage);
-      updateButtonState();
-
-      try {
-        const { data, error } =
-          await supabaseClient.functions.invoke(
-            CATALOG_FUNCTION,
-            {
-              body: {
-                network: network
-              }
-            }
-          );
-
-        if (error) {
-          let details = "";
-
-          if (error.context && typeof error.context.json === "function") {
-            try {
-              const body = await error.context.json();
-
-              details =
-                body.message ||
-                body.error ||
-                body.details ||
-                "";
-            } catch (_) {
-              // Keep the general error if the response is not readable JSON.
-            }
-          }
-
-          throw new Error(
-            details || error.message || "Catalogue request failed."
-          );
-        }
-
-        if (!data || data.success !== true) {
-          throw new Error(
-            data && (data.message || data.error)
-              ? (data.message || data.error)
-              : "The server did not confirm catalogue verification."
-          );
-        }
-
-        catalogVerifiedFor = network;
-
-        catalogStatus.textContent =
-          NETWORK_NAMES[network] +
-          " catalogue verified. Live purchases are still disabled.";
-
-      } catch (error) {
-        catalogVerifiedFor = null;
-
-        catalogStatus.textContent =
-          "Catalogue verification failed. Check the Supabase function logs.";
-
-        showMessage(
-          pageMessage,
-          "Could not verify the selected network catalogue.\n\n" +
-          (error.message || "Unknown error") +
-          "\n\nNo purchase should be assumed successful.",
-          "error"
-        );
-      } finally {
-        catalogLoading = false;
-        updateButtonState();
-      }
-    }
-
-    function getErrorBody(error) {
-      if (!error) {
+        return value;
+      } catch {
         return null;
       }
-
-      return error.context &&
-        typeof error.context.json === "function"
-        ? error.context.json()
-        : Promise.resolve(null);
     }
-
-    async function testPurchaseSafetyGate() {
-      if (requestInProgress) {
-        return;
+    function savePending(intent) {
+      const existing = readPending();
+      const fingerprint = intentFingerprint(intent);
+      if (existing) {
+        if (existing.intent !== fingerprint) {
+          throw new Error(
+            "A previous airtime request may still be unresolved. " +
+            "Keep the original network, phone number and amount, " +
+            "then check the order before trying different details."
+          );
+        }
+        return existing.key;
       }
-
-      const network = selectedNetwork();
-      const phone = phoneInput.value.trim();
+      const key = "th-airtime-" + crypto.randomUUID();
+      localStorage.setItem(
+        PENDING_KEY,
+        JSON.stringify({
+          key,
+          intent: fingerprint,
+          createdAt: new Date().toISOString()
+        })
+      );
+      return key;
+    }
+    function clearPending() {
+      try {
+        localStorage.removeItem(PENDING_KEY);
+      } catch {
+        // If storage cannot be cleared, retain the safety lock.
+      }
+    }
+    function refreshSummary() {
+      document.getElementById("summaryNetwork").textContent =
+        selectedNetwork() || "Not selected";
+      document.getElementById("summaryPhone").textContent =
+        cleanPhone(phoneInput.value) || "Not entered";
       const amount = Number(amountInput.value);
-
-      if (!authenticated) {
+      document.getElementById("summaryAmount").textContent =
+        validAmount(amount) ? formatNaira(amount) : "₦0";
+      updatePendingWarning();
+    }
+    function updatePendingWarning() {
+      const pending = readPending();
+      if (!pending || busy) return;
+      const intent = currentIntent();
+      const matches =
+        pending.intent === intentFingerprint(intent);
+      if (!matches) {
+        submitButton.disabled = true;
         showMessage(
-          purchaseMessage,
-          "Please log in before testing the airtime service.",
+          "A previous request may be unresolved. Restore the same " +
+          "network, phone number and amount before continuing. " +
+          "Do not create a replacement request.",
           "error"
         );
-        return;
-      }
-
-      if (!isValidPhone(phone)) {
+      } else {
+        submitButton.disabled = false;
         showMessage(
-          purchaseMessage,
+          "A previous request key is saved for these exact details. " +
+          "It will be reused; a new key will not be generated.",
+          "info"
+        );
+      }
+    }
+    async function getSession() {
+      const { data, error } = await supabase.auth.getSession();
+      if (error) throw new Error("Could not check your login session.");
+      if (!data.session) {
+        throw new Error(
+          "Please sign in to Tele-Hub before checking airtime."
+        );
+      }
+      return data.session;
+    }
+    async function callFunction(name, body, accessToken) {
+      const response = await fetch(
+        SUPABASE_URL + "/functions/v1/" + name,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": "Bearer " + accessToken
+          },
+          body: JSON.stringify(body)
+        }
+      );
+      let data;
+      try {
+        data = await response.json();
+      } catch {
+        throw new Error(
+          "The server returned an unreadable response. " +
+          "Do not create a replacement purchase."
+        );
+      }
+      return {
+        ok: response.ok,
+        status: response.status,
+        data
+      };
+    }
+    async function checkCatalogue(network, accessToken) {
+      const result = await callFunction(
+        CATALOG_FUNCTION,
+        {},
+        accessToken
+      );
+      if (!result.ok || result.data.success !== true) {
+        throw new Error(
+          result.data.error ||
+          "Billam's airtime catalogue could not be verified."
+        );
+      }
+      const networks = Array.isArray(result.data.networks)
+        ? result.data.networks
+        : [];
+      const item = networks.find(entry => {
+        const name = String(
+          entry.network || entry.name || ""
+        ).trim().toUpperCase();
+        return name === network;
+      });
+      if (!item) {
+        throw new Error(
+          "This network is not currently available in Billam's catalogue."
+        );
+      }
+      return item;
+    }
+    form.addEventListener("input", refreshSummary);
+    form.addEventListener("change", refreshSummary);
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (busy) return;
+      clearMessage();
+      const intent = currentIntent();
+      if (!validPhone(intent.phone)) {
+        showMessage(
           "Enter a valid 11-digit Nigerian phone number.",
           "error"
         );
         return;
       }
-
-      if (!isValidAmount(amount)) {
+      if (!validAmount(intent.amount)) {
         showMessage(
-          purchaseMessage,
-          "Enter a whole amount between ₦50 and ₦50,000, in increments of ₦50.",
+          "Enter an amount from ₦50 to ₦50,000 in multiples of ₦50.",
           "error"
         );
         return;
       }
-
-      if (catalogVerifiedFor !== network) {
+      const pending = readPending();
+      if (
+        pending &&
+        pending.intent !== intentFingerprint(intent)
+      ) {
         showMessage(
-          purchaseMessage,
-          "Verify the selected network catalogue before continuing.",
+          "A previous request may still be unresolved. Restore its " +
+          "original details; do not submit a different request.",
           "error"
         );
         return;
       }
-
-      requestInProgress = true;
-      clearMessage(purchaseMessage);
-      updateButtonState();
-
-      showMessage(
-        purchaseMessage,
-        "Sending the safety-gate test to Supabase. This is not a completed airtime purchase.",
-        "info"
-      );
-
+      busy = true;
+      submitButton.disabled = true;
+      submitButton.textContent = "Checking Billam…";
       try {
-        /*
-          The backend must reject this request while live purchases are
-          disabled. The frontend does not deduct wallet funds.
-        */
-
-        const idempotencyKey =
-          "th-airtime-" + crypto.randomUUID();
-
-        const { data, error } =
-          await supabaseClient.functions.invoke(
-            PURCHASE_FUNCTION,
-            {
-              body: {
-                network: network,
-                phone: phone,
-                amount: amount,
-                idempotency_key: idempotencyKey
-              }
-            }
-          );
-
-        if (error) {
-          let body = null;
-
-          try {
-            body = await getErrorBody(error);
-          } catch (_) {
-            body = null;
-          }
-
-          const serverMessage =
-            body && (
-              body.message ||
-              body.error ||
-              body.details
-            )
-              ? (
-                  body.message ||
-                  body.error ||
-                  body.details
-                )
-              : (error.message || "No readable server message.");
-
-          const serverCode =
-            body && body.code
-              ? String(body.code)
-              : "";
-
-          /*
-            FIX:
-            The backend may return HTTP 423 with a message explaining that
-            purchases are disabled, without including PURCHASES_DISABLED
-            in the message text. Check both the code and the message.
-          */
-
-          if (
-            /PURCHASES_DISABLED/i.test(serverCode) ||
-            /PURCHASES_DISABLED|purchases? (are )?disabled|not enabled|live purchases remain disabled|no order was created/i
-              .test(String(serverMessage))
-          ) {
-            showMessage(
-              purchaseMessage,
-              "Safety check passed: the server blocked the live purchase.\n\n" +
-              "Billam's catalogue and network were verified. " +
-              "The server reports that no order was created and " +
-              "no Tele-Hub wallet funds were deducted.\n\n" +
-              "Live purchases remain disabled.",
-              "success"
-            );
-
-            return;
-          }
-
-          showMessage(
-            purchaseMessage,
-            "The server did not confirm the request.\n\n" +
-            serverMessage +
-            "\n\nCheck Supabase function logs before further testing. " +
-            "Do not assume a purchase succeeded.",
-            "error"
-          );
-
-          return;
-        }
-
-        /*
-          A normal HTTP response is not automatically proof of a purchase.
-          The backend is expected to reject live purchases while disabled.
-        */
-
+        const session = await getSession();
+        showMessage(
+          "Checking Billam's airtime catalogue. No purchase has been made.",
+          "info"
+        );
+        const catalogue = await checkCatalogue(
+          intent.network,
+          session.access_token
+        );
+        const min = Number(catalogue.min_amount ?? 50);
+        const max = Number(catalogue.max_amount ?? 50000);
         if (
-          data &&
-          (
-            data.code === "PURCHASES_DISABLED" ||
-            data.purchases_enabled === false
-          )
+          !Number.isFinite(min) ||
+          !Number.isFinite(max) ||
+          intent.amount < min ||
+          intent.amount > max
         ) {
+          throw new Error(
+            "The amount is outside Billam's current limits for this network."
+          );
+        }
+        // Reuse an existing key for the same unresolved request.
+        // Never generate a replacement key while the outcome is uncertain.
+        const idempotencyKey = savePending(intent);
+        showMessage(
+          "Catalogue verified. Checking the server safety gate…",
+          "info"
+        );
+        const result = await callFunction(
+          PURCHASE_FUNCTION,
+          {
+            network: intent.network,
+            phone: intent.phone,
+            amount: intent.amount,
+            idempotency_key: idempotencyKey
+          },
+          session.access_token
+        );
+        const data = result.data || {};
+        // This is the expected current response while live purchases
+        // are disabled. The server explicitly confirms no order was made.
+        if (
+          data.code === "PURCHASES_DISABLED" &&
+          data.purchases_enabled === false
+        ) {
+          clearPending();
           showMessage(
-            purchaseMessage,
-            "Safety check passed: live purchases are disabled.\n\n" +
-            "No successful airtime purchase is being reported. " +
-            "Confirm the server response before taking any further action.",
+            "Safety check passed. Billam's catalogue and network were " +
+            "verified, but live purchases are disabled. No airtime order " +
+            "was created and no Tele-Hub wallet funds were deducted.",
             "success"
           );
-
           return;
         }
-
+        // If the server confirms a terminal result, the saved request
+        // can be cleared. Uncertain or processing results stay locked.
+        if (
+          data.status === "successful" ||
+          data.status === "failed" ||
+          data.status === "cancelled" ||
+          data.status === "refunded"
+        ) {
+          clearPending();
+        }
+        if (
+          data.status === "processing" ||
+          data.code === "ORDER_PENDING_REVIEW" ||
+          data.code === "ORDER_PENDING_RECONCILIATION" ||
+          data.code === "ORDER_PENDING_REVIEW" ||
+          data.code === "ORDER_PENDING_RECONCILIATION"
+        ) {
+          showMessage(
+            "This request may already exist and needs reconciliation. " +
+            "Do not submit another purchase. Keep the same details and " +
+            "contact Tele-Hub support or an administrator to check the order.",
+            "error"
+          );
+          return;
+        }
+        if (data.duplicate === true) {
+          showMessage(
+            "This request already exists. No second provider purchase " +
+            "was submitted. Check the existing order before trying again.",
+            "info"
+          );
+          return;
+        }
+        if (!result.ok || data.success !== true) {
+          showMessage(
+            data.message ||
+            data.error ||
+            "The server did not confirm a completed airtime request. " +
+            "Do not try a new request until the outcome is checked.",
+            "error"
+          );
+          return;
+        }
         showMessage(
-          purchaseMessage,
-          "The server returned a response, but this page cannot treat it as proof of a completed purchase.\n\n" +
-          "Do not retry blindly. Check the Supabase function logs and order status before taking further action.",
-          "error"
+          "The server returned a response, but this page does not " +
+          "treat it as proof of delivery. Check your order history.",
+          "info"
         );
-
       } catch (error) {
+        // Keep any saved idempotency key if the outcome could be uncertain.
         showMessage(
-          purchaseMessage,
-          "The request could not be safely confirmed.\n\n" +
-          (error.message || "Unknown error") +
-          "\n\nDo not assume a purchase succeeded. Check Supabase function logs before further testing.",
+          error && error.message
+            ? error.message
+            : "The request could not be confirmed. Do not create a replacement purchase.",
           "error"
         );
       } finally {
-        requestInProgress = false;
-        updateButtonState();
+        busy = false;
+        submitButton.textContent = "Check Airtime Availability";
+        submitButton.disabled = false;
+        updatePendingWarning();
       }
-    }
-
-    document
-      .querySelectorAll('input[name="network"]')
-      .forEach((radio) => {
-        radio.addEventListener("change", () => {
-          updateSummary();
-          loadCatalog(selectedNetwork());
-        });
-      });
-
-    phoneInput.addEventListener("input", () => {
-      phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, 11);
-      updateSummary();
     });
-
-    amountInput.addEventListener("input", updateSummary);
-
-    document.querySelectorAll(".quick-amount").forEach((button) => {
-      button.addEventListener("click", () => {
-        amountInput.value = button.dataset.amount;
-        updateSummary();
-      });
-    });
-
-    purchaseButton.addEventListener(
-      "click",
-      testPurchaseSafetyGate
-    );
-
-    async function initializePage() {
-      updateSummary();
-      await checkSession();
-
-      if (authenticated) {
-        await loadCatalog(selectedNetwork());
-      } else {
-        catalogStatus.textContent =
-          "Log in to verify the network catalogue.";
-      }
-
-      updateSummary();
-    }
-
-    initializePage();
+    refreshSummary();
   </script>
 </body>
 </html>
