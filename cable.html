@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0811">
-
   <title>Cable TV | Tele-Hub</title>
 
   <style>
@@ -66,10 +65,6 @@
       border-radius: 10px;
       background: var(--panel);
       white-space: nowrap;
-    }
-
-    .back-link:hover {
-      border-color: var(--purple);
     }
 
     h1 {
@@ -154,7 +149,6 @@
       border: 1px solid var(--border);
       color: var(--text);
       cursor: pointer;
-      transition: border-color 0.15s;
     }
 
     .plan-card:hover {
@@ -194,22 +188,20 @@
       font-size: 13px;
       line-height: 1.6;
       text-align: center;
+      grid-column: 1 / -1;
     }
 
-    /* CUSTOMER VALIDATION */
+    /* Customer validation: below packages */
     .customer-box {
       background: var(--panel2);
       border: 1px solid var(--border);
       border-radius: 13px;
       padding: 15px;
-      margin-top: 17px;
+      margin-top: 19px;
       margin-bottom: 17px;
     }
 
     .customer-heading {
-      display: flex;
-      align-items: center;
-      gap: 9px;
       font-size: 17px;
       font-weight: 800;
       margin: 0 0 12px;
@@ -311,10 +303,6 @@
       font-size: 13px;
     }
 
-    .footer-links a:hover {
-      text-decoration: underline;
-    }
-
     @media (min-width: 520px) {
       .plans-grid {
         grid-template-columns: 1fr 1fr;
@@ -338,15 +326,14 @@
     <h1>Cable TV Subscription</h1>
 
     <p class="subtitle">
-      Choose your TV provider and package. Enter your decoder number
-      to validate your subscription details.
+      Select your TV provider and package. Enter your decoder or
+      smartcard number to validate your customer details.
     </p>
 
     <section class="panel">
 
       <div class="field">
         <label for="provider">TV Provider</label>
-
         <select id="provider">
           <option value="">Select TV provider</option>
           <option value="DSTV">DStv</option>
@@ -360,13 +347,12 @@
 
       <div class="field">
         <label for="decoder">Decoder / Smartcard Number</label>
-
         <input
           id="decoder"
           type="text"
           inputmode="numeric"
           autocomplete="off"
-          placeholder="Enter your decoder or smartcard number"
+          placeholder="Enter decoder or smartcard number"
           maxlength="20"
         >
       </div>
@@ -382,19 +368,17 @@
 
         <div id="plansGrid" class="plans-grid">
           <div class="empty-state">
-            Select a TV provider to load available packages.
+            Select a TV provider to load packages.
           </div>
         </div>
       </section>
 
-      <!-- CUSTOMER VALIDATION IS UNDER PACKAGES -->
-
+      <!-- CUSTOMER VALIDATION IS UNDER THE PACKAGES -->
       <section class="customer-box" id="customer">
         <h2 class="customer-heading">Customer Validation</h2>
 
-        <div id="validationStatus" class="status">
+        <div id="validationStatus" class="status" aria-live="polite">
           Select a provider and enter your decoder number.
-          Customer details will appear here after successful validation.
         </div>
 
         <div
@@ -404,8 +388,7 @@
         ></div>
       </section>
 
-      <!-- PAY BUTTON IS DIRECTLY UNDER CUSTOMER VALIDATION -->
-
+      <!-- PAY BUTTON REMAINS DISABLED -->
       <button
         id="payButton"
         class="pay-button"
@@ -417,12 +400,11 @@
       </button>
 
       <p class="notice">
-        Validation checks only. Purchases and wallet deductions are
-        disabled until the payment flow is fully configured and reviewed.
+        Validation only. Purchases and wallet deductions remain disabled
+        until the payment flow is fully configured and reviewed.
       </p>
 
       <div id="result" role="status" aria-live="polite"></div>
-
     </section>
 
     <nav class="footer-links">
@@ -455,43 +437,55 @@
     const result = document.getElementById("result");
 
     let selectedPlan = null;
-    let loadedPlans = [];
     let validationTimer = null;
     let validationRequestNumber = 0;
     let plansRequestNumber = 0;
     let verifiedCustomer = null;
 
-    const blockedKeys = new Set([
+    const hiddenFields = new Set([
+      "account_number",
+      "accountnumber",
+      "can_verify",
+      "canverify",
+      "verify",
+      "verification",
+      "verification_status",
       "success",
-      "status",
-      "message",
-      "error",
       "action",
       "purchases_enabled",
       "provider_status",
       "provider_message",
-      "validation_fields"
+      "validation_fields",
+      "raw_response",
+      "api_key",
+      "authorization",
+      "token",
+      "password",
+      "secret"
     ]);
 
-    function escapeHTML(value) {
-      return String(value ?? "").replace(/[&<>"']/g, character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-      })[character]);
+    function normalizeKey(key) {
+      return String(key)
+        .replace(/([a-z])([A-Z])/g, "$1_$2")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "");
     }
 
     function setStatus(message, type = "") {
-      validationStatus.className = "status" + (type ? " " + type : "");
+      validationStatus.className =
+        "status" + (type ? " " + type : "");
+
       validationStatus.textContent = message;
     }
 
-    function clearValidation(message = "Select a provider and enter your decoder number.") {
+    function clearValidation(message) {
       verifiedCustomer = null;
       customerDetails.replaceChildren();
-      setStatus(message);
+
+      setStatus(
+        message || "Select a provider and enter your decoder number."
+      );
     }
 
     function formatLabel(key) {
@@ -504,10 +498,6 @@
     }
 
     function formatAmount(value) {
-      if (value === null || value === undefined || value === "") {
-        return "";
-      }
-
       const number = Number(value);
 
       if (!Number.isFinite(number)) {
@@ -524,101 +514,67 @@
       return /amount|price|balance|charge|cost|fee/i.test(key);
     }
 
-    function isSensitiveOrInternalKey(key) {
-      return /token|password|secret|api.?key|authorization|raw.?response/i.test(key);
+    function addDisplayField(fields, seen, key, value) {
+      const normalized = normalizeKey(key);
+
+      if (!normalized || hiddenFields.has(normalized)) return;
+
+      if (/account_number|can_verify|verification|api_key|token|password|secret/i.test(normalized)) {
+        return;
+      }
+
+      if (value === null || value === undefined) return;
+      if (typeof value === "object") return;
+
+      const cleanValue = String(value).trim();
+
+      if (!cleanValue) return;
+      if (seen.has(normalized)) return;
+
+      seen.add(normalized);
+
+      fields.push({
+        key: normalized,
+        label: formatLabel(key),
+        value: isAmountKey(normalized)
+          ? formatAmount(value)
+          : cleanValue
+      });
     }
 
-    function normalizeKey(key) {
-      return String(key)
-        .replace(/([a-z])([A-Z])/g, "$1_$2")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "_")
-        .replace(/^_+|_+$/g, "");
-    }
-
-    /*
-      Extract customer information from common Billam response shapes.
-      This displays fields actually returned by the API rather than
-      inventing customer details.
-    */
     function extractCustomerFields(data) {
       const fields = [];
       const seen = new Set();
 
-      const preferredKeys = [
-        "customer_name",
-        "customername",
-        "name",
-        "customer",
-        "customer_address",
-        "address",
-        "decoder",
-        "smartcard",
-        "smartcard_number",
-        "decoder_number",
-        "customer_number",
-        "current_package",
-        "currentpackage",
-        "due_date",
-        "duedate",
-        "renewal_amount",
-        "renewalamount",
-        "amount_due",
-        "phone",
-        "phone_number",
-        "status"
-      ];
-
-      function addField(key, value) {
-        if (value === null || value === undefined) return;
-        if (typeof value === "object") return;
-
-        const cleanValue = String(value).trim();
-
-        if (!cleanValue) return;
-        if (blockedKeys.has(String(key).toLowerCase())) return;
-        if (isSensitiveOrInternalKey(key)) return;
-
-        const normalized = normalizeKey(key);
-
-        if (!normalized || seen.has(normalized)) return;
-
-        seen.add(normalized);
-
-        fields.push({
-          key: normalized,
-          label: formatLabel(key),
-          value: isAmountKey(key) ? formatAmount(value) : cleanValue
-        });
-      }
-
       function walk(object, depth = 0) {
-        if (!object || typeof object !== "object" || depth > 4) return;
-
-        if (Array.isArray(object)) {
+        if (
+          !object ||
+          typeof object !== "object" ||
+          Array.isArray(object) ||
+          depth > 4
+        ) {
           return;
         }
 
-        for (const key of preferredKeys) {
-          if (Object.prototype.hasOwnProperty.call(object, key)) {
-            const value = object[key];
-
-            if (value !== null && typeof value !== "object") {
-              addField(key, value);
-            }
-          }
-        }
-
         for (const [key, value] of Object.entries(object)) {
-          if (blockedKeys.has(key.toLowerCase())) continue;
-          if (isSensitiveOrInternalKey(key)) continue;
+          const normalized = normalizeKey(key);
+
+          if (hiddenFields.has(normalized)) continue;
+
+          if (
+            /account_number|can_verify|verification|api_key|token|password|secret/i.test(normalized)
+          ) {
+            continue;
+          }
 
           if (value && typeof value === "object") {
-            if (Array.isArray(value)) continue;
-            walk(value, depth + 1);
-          } else {
-            addField(key, value);
+            if (!Array.isArray(value)) {
+              walk(value, depth + 1);
+            }
+            continue;
           }
+
+          addDisplayField(fields, seen, key, value);
         }
       }
 
@@ -632,9 +588,21 @@
 
       const fields = extractCustomerFields(data);
 
-      if (!fields.length) {
+      /*
+       * Show the selected package separately from the customer's
+       * existing subscription details returned by Billam.
+       */
+      if (selectedPlan) {
+        fields.unshift({
+          key: "selected_package",
+          label: "Selected Package",
+          value: getPlanName(selectedPlan)
+        });
+      }
+
+      if (fields.length === 0) {
         setStatus(
-          "Billam validated the request, but no displayable customer details were returned. Check the validation response.",
+          "Validation succeeded, but Billam returned no customer details to display.",
           "error"
         );
         return false;
@@ -687,9 +655,10 @@
         plan?.variation_name ??
         plan?.variation ??
         plan?.package_name ??
+        plan?.plan_name ??
         plan?.description ??
         plan?.variation_code ??
-        "TV Subscription"
+        "TV package"
       );
     }
 
@@ -724,26 +693,28 @@
       plansGrid.replaceChildren();
 
       if (!plans.length) {
-        plansGrid.innerHTML =
-          '<div class="empty-state">No packages were returned for this provider. Try another provider or check the Billam catalogue function.</div>';
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent =
+          "No packages were returned for this provider.";
+        plansGrid.appendChild(empty);
         return;
       }
 
       for (const plan of plans) {
-        const name = getPlanName(plan);
-        const price = getPlanPrice(plan);
-        const code = getPlanCode(plan);
-
         const card = document.createElement("button");
         card.type = "button";
         card.className = "plan-card";
 
         const nameElement = document.createElement("span");
         nameElement.className = "plan-name";
-        nameElement.textContent = name;
+        nameElement.textContent = getPlanName(plan);
 
         const priceElement = document.createElement("span");
         priceElement.className = "plan-price";
+
+        const price = getPlanPrice(plan);
+
         priceElement.textContent =
           price === null ? "Price unavailable" : formatAmount(price);
 
@@ -762,21 +733,22 @@
 
           card.classList.add("selected");
           noteElement.textContent = "Selected";
-
           result.textContent = "";
 
           /*
-            Package selection does not initiate a purchase.
-            Validate customer details if not already validated.
-          */
-          if (isValidDecoder() && !verifiedCustomer) {
+           * If validation already succeeded, update Customer
+           * Validation immediately with the newly selected package.
+           */
+          if (verifiedCustomer) {
+            renderCustomerFields(verifiedCustomer.details);
+            setStatus(
+              "Customer details successfully validated by Billam.",
+              "success"
+            );
+          } else if (isValidDecoder()) {
             validateCustomer();
           }
         });
-
-        if (code === null || price === null) {
-          card.title = "Some package information is unavailable.";
-        }
 
         plansGrid.appendChild(card);
       }
@@ -787,13 +759,15 @@
       const requestNumber = ++plansRequestNumber;
 
       selectedPlan = null;
-      loadedPlans = [];
       result.textContent = "";
-      clearValidation("Enter your decoder number to validate your customer details.");
+
+      clearValidation(
+        "Enter your decoder number to validate customer details."
+      );
 
       if (!provider) {
         plansGrid.innerHTML =
-          '<div class="empty-state">Select a TV provider to load available packages.</div>';
+          '<div class="empty-state">Select a TV provider to load packages.</div>';
         return;
       }
 
@@ -801,49 +775,58 @@
         '<div class="empty-state">Loading packages...</div>';
 
       try {
-        const { data, error } = await supabaseClient.functions.invoke(
-          "billam-cable-catalog",
-          {
-            body: {
-              action: "plans",
-              provider
+        const { data, error } =
+          await supabaseClient.functions.invoke(
+            "billam-cable-catalog",
+            {
+              body: {
+                action: "plans",
+                provider
+              }
             }
-          }
-        );
+          );
 
         if (requestNumber !== plansRequestNumber) return;
 
         if (error) {
-          throw new Error(error.message || "Could not load packages.");
+          throw new Error(
+            error.message || "Could not load packages."
+          );
         }
 
         if (!data || data.success === false) {
-          throw new Error(data?.error || data?.message || "Billam could not return the packages.");
+          throw new Error(
+            data?.error || data?.message ||
+            "Billam could not return packages."
+          );
         }
 
-        loadedPlans = getPlanList(data);
-        displayPlans(loadedPlans);
+        const plans = getPlanList(data);
+        displayPlans(plans);
 
       } catch (error) {
         if (requestNumber !== plansRequestNumber) return;
 
-        plansGrid.innerHTML =
-          '<div class="empty-state">Could not load packages. ' +
-          escapeHTML(error.message || "Please try again.") +
-          '</div>';
+        plansGrid.replaceChildren();
+
+        const message = document.createElement("div");
+        message.className = "empty-state";
+        message.textContent =
+          "Could not load packages. " +
+          (error.message || "Please try again.");
+
+        plansGrid.appendChild(message);
       }
     }
 
     function isValidDecoder() {
-      const decoder = decoderInput.value.trim();
-
-      return /^\d{6,20}$/.test(decoder);
+      return /^[0-9]{6,20}$/.test(decoderInput.value.trim());
     }
 
     function scheduleValidation() {
       clearTimeout(validationTimer);
-
       validationRequestNumber++;
+
       verifiedCustomer = null;
       customerDetails.replaceChildren();
 
@@ -860,8 +843,10 @@
         return;
       }
 
-      if (!/^\d{6,20}$/.test(decoder)) {
-        setStatus("Enter a valid decoder number containing 6–20 digits.");
+      if (!/^[0-9]{6,20}$/.test(decoder)) {
+        setStatus(
+          "Enter a valid decoder number containing 6–20 digits."
+        );
         return;
       }
 
@@ -876,34 +861,32 @@
       const provider = providerSelect.value;
       const decoder = decoderInput.value.trim();
 
-      if (!provider || !/^\d{6,20}$/.test(decoder)) {
+      if (!provider || !/^[0-9]{6,20}$/.test(decoder)) {
         return;
       }
 
-      const currentRequest = ++validationRequestNumber;
+      const requestNumber = ++validationRequestNumber;
 
       verifiedCustomer = null;
       customerDetails.replaceChildren();
+
       setStatus("Validating customer with Billam...", "loading");
 
       try {
-        const { data, error } = await supabaseClient.functions.invoke(
-          "billam-cable-catalog",
-          {
-            body: {
-              action: "validate",
-              provider,
-              decoder
+        const { data, error } =
+          await supabaseClient.functions.invoke(
+            "billam-cable-catalog",
+            {
+              body: {
+                action: "validate",
+                provider,
+                decoder
+              }
             }
-          }
-        );
+          );
 
-        if (currentRequest !== validationRequestNumber) return;
+        if (requestNumber !== validationRequestNumber) return;
 
-        /*
-          Ignore responses if the user changed the provider or decoder
-          while the validation request was in progress.
-        */
         if (
           provider !== providerSelect.value ||
           decoder !== decoderInput.value.trim()
@@ -912,7 +895,9 @@
         }
 
         if (error) {
-          throw new Error(error.message || "The validation request failed.");
+          throw new Error(
+            error.message || "The validation request failed."
+          );
         }
 
         if (!data || data.success !== true) {
@@ -920,7 +905,7 @@
             data?.error ||
             data?.provider_message ||
             data?.message ||
-            "Billam could not verify this decoder. Check the number and provider."
+            "Billam could not verify this decoder."
           );
         }
 
@@ -930,6 +915,12 @@
           data.data ||
           data;
 
+        verifiedCustomer = {
+          provider,
+          decoder,
+          details
+        };
+
         const rendered = renderCustomerFields(details);
 
         if (!rendered) {
@@ -937,26 +928,20 @@
           return;
         }
 
-        verifiedCustomer = {
-          provider,
-          decoder,
-          details
-        };
-
         setStatus(
           "Customer details successfully validated by Billam.",
           "success"
         );
 
       } catch (error) {
-        if (currentRequest !== validationRequestNumber) return;
+        if (requestNumber !== validationRequestNumber) return;
 
         verifiedCustomer = null;
         customerDetails.replaceChildren();
 
         setStatus(
           error.message ||
-          "Customer validation failed. Please check your details and try again.",
+          "Customer validation failed. Check your details and try again.",
           "error"
         );
       }
@@ -968,19 +953,17 @@
 
       decoderInput.value = "";
       selectedPlan = null;
-      loadedPlans = [];
+      verifiedCustomer = null;
 
       loadPlans();
     });
 
-    decoderInput.addEventListener("input", () => {
-      scheduleValidation();
-    });
+    decoderInput.addEventListener("input", scheduleValidation);
 
     /*
-      Payment intentionally remains disabled.
-      No purchase endpoint or wallet deduction is called here.
-    */
+     * Purchases remain disabled. This page does not call a purchase
+     * function or deduct money from a wallet.
+     */
     payButton.disabled = true;
     payButton.setAttribute("aria-disabled", "true");
 
