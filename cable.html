@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10091f">
+  <meta name="description" content="Check Cable TV subscription packages on Tele-Hub.">
   <title>Cable TV | Tele-Hub</title>
 
   <style>
@@ -160,10 +161,7 @@
       background: #100a1b;
     }
 
-    .details h2 {
-      color: var(--light);
-      font-size: 21px;
-    }
+    .details h2 { color: var(--light); font-size: 21px; }
 
     .detail-grid {
       display: grid;
@@ -249,7 +247,7 @@
 <main class="container">
 
   <header class="topbar">
-    <div class="brand">Tele<span>Hub</span></div>
+    <div class="brand">TELE<span>HUB</span></div>
     <a class="back" href="dashboard.html">← Dashboard</a>
   </header>
 
@@ -257,39 +255,41 @@
   <h1>Cable TV Subscription</h1>
 
   <p class="subtitle">
-    Validate your smartcard, choose a subscription package and review
-    the provider's price before proceeding.
+    Check your decoder, browse available packages and review
+    the price returned by Billam.
   </p>
 
   <div class="notice">
     <strong>Payment safety:</strong>
-    Real wallet purchases are disabled on this page until the provider
-    integration has been verified. Checking a smartcard or viewing a
-    package does not activate a subscription.
+    This page is in testing mode. Decoder checks and package browsing
+    do not activate a subscription. Real purchases and wallet deductions
+    remain disabled.
   </div>
 
   <section class="panel">
 
     <label for="provider">Cable provider</label>
     <select id="provider">
-      <option value="dstv">DStv</option>
-      <option value="gotv">GOtv</option>
-      <option value="startimes">StarTimes</option>
-      <option value="showmax">Showmax</option>
+      <option value="DSTV">DStv</option>
+      <option value="GOTV">GOtv</option>
+      <option value="STARTIMES">StarTimes</option>
+      <option value="IROKOTV">IROKOTV</option>
+      <option value="AATV">AATV</option>
+      <option value="ACTV">ACTV</option>
     </select>
 
-    <label for="smartcard">Smartcard / IUC number</label>
+    <label for="smartcard">Smartcard / decoder number</label>
     <input
       id="smartcard"
       type="text"
       inputmode="numeric"
       autocomplete="off"
-      placeholder="Enter smartcard / IUC number"
-      maxlength="30"
+      placeholder="Enter smartcard / decoder number"
+      maxlength="20"
       required
     >
 
-    <label for="customerPhone">Customer phone number</label>
+    <label for="customerPhone">Customer phone number (optional)</label>
     <input
       id="customerPhone"
       type="tel"
@@ -297,19 +297,19 @@
       autocomplete="tel"
       placeholder="08012345678"
       maxlength="11"
-      required
     >
 
     <p class="hint">
-      Enter at least 6 characters in the smartcard field.
-      Validation will start automatically, or when you tap outside the field.
+      Enter your decoder number and wait for the validation result.
+      Validation only works if Billam supports the selected provider
+      and returns a successful response.
     </p>
 
     <div id="message" class="status" role="status" aria-live="polite"></div>
 
     <label for="bouquet">Available subscription packages</label>
     <select id="bouquet" disabled>
-      <option value="">Enter your smartcard number first</option>
+      <option value="">Validate your decoder first</option>
     </select>
 
     <label for="amount">Provider price (₦)</label>
@@ -321,11 +321,11 @@
       <div class="detail-grid">
         <div class="detail-card">
           <span class="detail-label">Customer Name</span>
-          <span id="customerName" class="detail-value missing">—</span>
+          <span id="customerName" class="detail-value missing">Not supplied</span>
         </div>
 
         <div class="detail-card">
-          <span class="detail-label">Smartcard / IUC</span>
+          <span class="detail-label">Smartcard / Decoder</span>
           <span id="confirmedCard" class="detail-value">—</span>
         </div>
 
@@ -367,16 +367,16 @@
     </section>
 
     <button id="walletPurchaseButton" type="button" disabled>
-      Payment Disabled — Verification Pending
+      Real Payments Disabled
     </button>
 
     <button id="testButton" class="secondary" type="button" disabled>
-      Submit Test Order
+      Test Orders Disabled
     </button>
 
     <p class="hint">
-      Test orders are intended for checking the order workflow. They do not
-      activate a subscription. Real wallet payment remains disabled here.
+      No real subscription or database test order will be submitted
+      from this page. A complete order workflow must be verified first.
     </p>
 
   </section>
@@ -396,17 +396,11 @@
 <script>
 "use strict";
 
-/* Only the public Supabase publishable key belongs in browser code. */
 const SUPABASE_URL =
   "https://klgsiayrnvsdssyzghaw.supabase.co";
 
 const SUPABASE_PUBLISHABLE_KEY =
   "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
-
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
-);
 
 const $ = id => document.getElementById(id);
 
@@ -421,12 +415,31 @@ const message = $("message");
 const orderMessage = $("orderMessage");
 const detailsPanel = $("selectedPlanDetails");
 
+let db = null;
 let validatedCustomer = null;
 let loadedPlans = [];
 let validationReference = null;
 let requestNumber = 0;
 let isBusy = false;
 let debounceTimer = null;
+
+function getClient() {
+  if (db) return db;
+
+  if (!window.supabase ||
+      typeof window.supabase.createClient !== "function") {
+    throw new Error(
+      "Supabase could not load. Check your internet connection and reload the page."
+    );
+  }
+
+  db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+
+  return db;
+}
 
 function hasValue(value) {
   return value !== null &&
@@ -461,7 +474,7 @@ function formatNaira(value) {
   }).format(number);
 }
 
-/* Search nested provider responses for a matching field. */
+/* Find a named field in a nested provider response. */
 function findField(source, aliases) {
   const wanted = aliases.map(normaliseKey);
   const queue = [source];
@@ -479,7 +492,6 @@ function findField(source, aliases) {
           queue.push(parsed);
         }
       } catch (_) {}
-
       continue;
     }
 
@@ -515,13 +527,13 @@ function findField(source, aliases) {
 
 function setDetail(id, value, formatter = null) {
   const element = $(id);
+  const available = hasValue(value);
 
-  const output = hasValue(value)
+  element.textContent = available
     ? (formatter ? formatter(value) : String(value))
     : "Not supplied by provider";
 
-  element.textContent = output;
-  element.classList.toggle("missing", !hasValue(value));
+  element.classList.toggle("missing", !available);
 }
 
 function clearCustomerDetails() {
@@ -540,17 +552,12 @@ function clearPlans() {
   loadedPlans = [];
 
   bouquet.innerHTML =
-    '<option value="">Validate your number first</option>';
+    '<option value="">Validate your decoder first</option>';
 
   bouquet.disabled = true;
   amount.value = "";
-
   testButton.disabled = true;
-
-  /* This button must remain disabled until verification is complete. */
   walletPurchaseButton.disabled = true;
-  walletPurchaseButton.textContent =
-    "Payment Disabled — Verification Pending";
 
   detailsPanel.style.display = "none";
 
@@ -571,11 +578,12 @@ function resetValidation() {
 }
 
 async function getSignedInUser() {
-  const { data, error } = await db.auth.getUser();
+  const client = getClient();
+  const { data, error } = await client.auth.getUser();
 
   if (error || !data?.user) {
     throw new Error(
-      "Please sign in to Tele-Hub before continuing."
+      "Please sign in to Tele-Hub before checking your decoder."
     );
   }
 
@@ -583,68 +591,50 @@ async function getSignedInUser() {
 }
 
 /*
- * Calls the existing cable catalogue Edge Function.
- * Provider secret keys must stay on the server.
- *
- * Normalises supported response shapes so that plans are
- * available whether the server returns data.plans or
- * data.data.plans.
+ * Calls the existing Billam catalogue Edge Function.
+ * This function only supports catalogue and validation actions.
+ * It does not purchase a subscription.
  */
 async function invokeCatalog(action, extra = {}) {
-  const { data: outer, error } = await db.functions.invoke(
-    "naijagateway-cable-catalog",
-    {
-      body: {
-        action,
-        service_id: provider.value,
-        ...extra
-      }
-    }
+  const client = getClient();
+
+  const payload = {
+    action,
+    provider: provider.value,
+    ...extra
+  };
+
+  const { data, error } = await client.functions.invoke(
+    "billam-cable-catalog",
+    { body: payload }
   );
 
   if (error) {
     throw new Error(
-      error.message || "Could not contact the cable service."
+      error.message || "Could not contact Billam."
     );
   }
 
-  if (!outer || outer.success !== true) {
+  if (!data || data.success !== true) {
     throw new Error(
-      outer?.error || "The server returned an unsuccessful response."
-    );
-  }
-
-  const providerResponse = outer.data;
-
-  if (!providerResponse || providerResponse.success !== true) {
-    const providerMessage =
-      providerResponse?.message ||
-      providerResponse?.error;
-
-    throw new Error(
-      Array.isArray(providerMessage)
-        ? providerMessage.join(" ")
-        : providerMessage ||
-          "The provider could not process the request."
+      data?.error || "Billam returned an unsuccessful response."
     );
   }
 
   if (action === "plans") {
-    const plans =
-      providerResponse.data?.data?.plans ??
-      providerResponse.data?.plans ??
-      providerResponse.plans;
+    const plans = Array.isArray(data.plans)
+      ? data.plans
+      : Array.isArray(data.data?.plans)
+        ? data.data.plans
+        : [];
 
     return {
-      ...providerResponse,
-      data: {
-        ...(providerResponse.data || {}),
-        plans: Array.isArray(plans) ? plans : []
-      }
+      ...data,
+      data: { plans }
     };
   }
 
-  return providerResponse;
+  return data;
 }
 
 function displayCustomer(responseData, cardNumber) {
@@ -664,6 +654,9 @@ function displayCustomer(responseData, cardNumber) {
     "smartcardNumber",
     "smart_card_number",
     "smart_card",
+    "decoder",
+    "decoder_number",
+    "decoderNumber",
     "billersCode",
     "billers_code",
     "customer_number",
@@ -726,14 +719,22 @@ async function validateCard() {
   clearPlans();
   clearMessage(orderMessage);
 
-  if (cardNumber.length < 6) {
-    clearMessage(message);
+  if (!/^[0-9]{6,20}$/.test(cardNumber)) {
+    if (cardNumber.length > 0) {
+      showMessage(
+        message,
+        "Enter a decoder number containing 6 to 20 digits.",
+        "error"
+      );
+    } else {
+      clearMessage(message);
+    }
     return;
   }
 
   showMessage(
     message,
-    "Checking your smartcard details…",
+    "Checking your decoder details with Billam…",
     "info"
   );
 
@@ -741,7 +742,7 @@ async function validateCard() {
     await getSignedInUser();
 
     const response = await invokeCatalog("validate", {
-      billersCode: cardNumber
+      decoder: cardNumber
     });
 
     if (
@@ -752,23 +753,29 @@ async function validateCard() {
       return;
     }
 
-    if (!response || typeof response !== "object") {
-      throw new Error(
-        "The provider returned no customer information."
-      );
+    /*
+     * The Edge Function only returns success:true when Billam
+     * reports a successful validation. Do not infer success
+     * merely because a customer name exists.
+     */
+    if (response.success !== true) {
+      throw new Error("Billam did not confirm this decoder.");
     }
 
     validatedCustomer = response;
-    validationReference = response.reference || null;
+    validationReference =
+      response.reference ??
+      response.data?.reference ??
+      null;
 
     const name = displayCustomer(response, cardNumber);
 
     showMessage(
       message,
       hasValue(name)
-        ? "Smartcard validated. Loading available packages…"
-        : "The provider did not return a recognised customer name. Check the smartcard details before continuing.",
-      hasValue(name) ? "success" : "info"
+        ? "Billam returned a successful decoder validation. Loading packages…"
+        : "Billam reported validation success but did not return a recognised customer name. Confirm the details before continuing.",
+      "success"
     );
 
     await loadPlans(
@@ -788,7 +795,7 @@ async function validateCard() {
 
     showMessage(
       message,
-      error.message || "Validation failed.",
+      error.message || "Decoder validation failed.",
       "error"
     );
   }
@@ -817,7 +824,7 @@ async function loadPlans(
 
       showMessage(
         message,
-        "The provider returned no packages for this service. Check the provider catalogue configuration.",
+        "Billam returned no packages for this provider. The provider may be unsupported or its catalogue may be empty.",
         "error"
       );
       return;
@@ -826,9 +833,8 @@ async function loadPlans(
     loadedPlans = plans.filter(plan =>
       plan &&
       hasValue(plan.variation_code) &&
-      hasValue(plan.variation_amount) &&
       Number.isFinite(Number(plan.variation_amount)) &&
-      Number(plan.variation_amount) >= 0
+      Number(plan.variation_amount) > 0
     );
 
     if (!loadedPlans.length) {
@@ -865,7 +871,7 @@ async function loadPlans(
 
     showMessage(
       message,
-      "Smartcard check completed. Choose a package to review its provider price.",
+      "Packages loaded from Billam. Select a package to review its price. No subscription has been purchased.",
       "success"
     );
 
@@ -920,142 +926,23 @@ function updateSelectedBouquet() {
     detailsPanel.style.display = "block";
   }
 
-  const ready = Boolean(
-    validatedCustomer && selected && !isBusy
-  );
-
-  testButton.disabled = !ready;
-
-  /* Never enable real wallet payment on this page. */
-  walletPurchaseButton.disabled = true;
-  walletPurchaseButton.textContent =
-    "Payment Disabled — Verification Pending";
-}
-
-/*
- * Test order only.
- *
- * This does not call the provider subscription endpoint
- * and must not debit the wallet.
- */
-async function submitTestOrder() {
-  if (isBusy) return;
-
-  const selected = getSelectedPlan();
-
-  if (!validatedCustomer || !selected) {
-    showMessage(
-      orderMessage,
-      "Validate your smartcard and choose a package first.",
-      "error"
-    );
-    return;
-  }
-
-  const phone = customerPhone.value.trim();
-
-  if (phone && !/^0\d{10}$/.test(phone)) {
-    showMessage(
-      orderMessage,
-      "Enter a valid 11-digit Nigerian phone number or leave the field blank.",
-      "error"
-    );
-    customerPhone.focus();
-    return;
-  }
-
-  isBusy = true;
+  /*
+   * These controls intentionally remain disabled.
+   * Do not enable them from frontend code.
+   */
   testButton.disabled = true;
   walletPurchaseButton.disabled = true;
-  testButton.textContent = "Saving Test Order…";
-
-  try {
-    const user = await getSignedInUser();
-
-    const customerName = findField(validatedCustomer, [
-      "customer_name",
-      "customerName",
-      "customer_full_name",
-      "customerFullName",
-      "full_name",
-      "fullName",
-      "name"
-    ]);
-
-    /*
-     * This insert requires the existing orders table to have
-     * compatible columns and Row Level Security policies.
-     * A failed insert will be shown to the customer.
-     */
-    const { data, error } = await db
-      .from("orders")
-      .insert({
-        user_id: user.id,
-        service_type: "cable",
-        service_name:
-          provider.options[provider.selectedIndex].text +
-          " — " +
-          (selected.name || selected.variation_code),
-        customer_details: {
-          provider: provider.value,
-          smartcard: smartcard.value.trim(),
-          customer_phone: phone,
-          customer_name: customerName,
-          package: selected.name || selected.variation_code,
-          variation_code: selected.variation_code,
-          provider_amount: Number(selected.variation_amount),
-          validation_reference: validationReference,
-          integration_status: "pending_test",
-          test_mode: true
-        },
-        amount: Number(selected.variation_amount),
-        status: "pending"
-      })
-      .select("id")
-      .single();
-
-    if (error) throw new Error(error.message);
-
-    showMessage(
-      orderMessage,
-      "Test order saved. Order ID: " +
-        data.id +
-        ". Status: PENDING. No money was charged and no subscription was activated.",
-      "success"
-    );
-
-  } catch (error) {
-    showMessage(
-      orderMessage,
-      "The test order could not be saved: " +
-        (error.message || "Unknown error."),
-      "error"
-    );
-
-  } finally {
-    isBusy = false;
-    testButton.textContent = "Submit Test Order";
-    updateSelectedBouquet();
-  }
 }
 
-/*
- * Deliberately disabled.
- *
- * Do not enable wallet purchases by editing this page alone.
- * First verify the provider integration and the server-side
- * purchase lock, authentication, price checks, idempotency,
- * and failure/refund handling.
- */
-async function payFromWallet() {
+function showPurchaseSafetyMessage() {
   showMessage(
     orderMessage,
-    "Real cable subscriptions are disabled until the provider integration has been verified. No wallet payment was submitted.",
+    "Real Cable TV purchases are disabled. No wallet payment or subscription request was submitted.",
     "info"
   );
 }
 
-/* Automatic smartcard validation with a short debounce. */
+/* Debounced decoder validation. */
 smartcard.addEventListener("input", () => {
   clearTimeout(debounceTimer);
   resetValidation();
@@ -1084,7 +971,6 @@ smartcard.addEventListener("blur", () => {
   }
 });
 
-/* A new provider requires a fresh validation and catalogue. */
 provider.addEventListener("change", () => {
   clearTimeout(debounceTimer);
   resetValidation();
@@ -1096,13 +982,31 @@ provider.addEventListener("change", () => {
 });
 
 bouquet.addEventListener("change", updateSelectedBouquet);
-testButton.addEventListener("click", submitTestOrder);
-walletPurchaseButton.addEventListener("click", payFromWallet);
 
-/* Start with live payment explicitly locked. */
+walletPurchaseButton.addEventListener(
+  "click",
+  showPurchaseSafetyMessage
+);
+
+testButton.addEventListener(
+  "click",
+  showPurchaseSafetyMessage
+);
+
+/* Safe initial state. */
 walletPurchaseButton.disabled = true;
-walletPurchaseButton.textContent =
-  "Payment Disabled — Verification Pending";
+testButton.disabled = true;
+
+walletPurchaseButton.textContent = "Real Payments Disabled";
+testButton.textContent = "Test Orders Disabled";
+
+if (!window.supabase) {
+  showMessage(
+    message,
+    "Waiting for the Supabase library. Check your connection if this message remains.",
+    "info"
+  );
+}
 
 </script>
 
