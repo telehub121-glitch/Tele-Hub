@@ -1,623 +1,182 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0811">
-  <title>Electricity | Tele-Hub</title>
-
-  <style>
-    :root {
-      --bg: #0b0811;
-      --panel: #17111f;
-      --panel2: #100c17;
-      --purple: #bd83ff;
-      --silver: #e4e0eb;
-      --muted: #a79caf;
-      --border: #342640;
-      --green: #63e6a2;
-      --red: #ff8585;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      padding: 20px 14px 40px;
-      background: var(--bg);
-      color: var(--silver);
-      font-family: Arial, Helvetica, sans-serif;
-    }
-
-    .container {
-      max-width: 560px;
-      margin: 0 auto;
-      padding-top: 45px;
-    }
-
-    .back {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--silver);
-      background: var(--panel);
-      border: 1px solid var(--border);
-      padding: 10px 14px;
-      border-radius: 11px;
-      font-size: 13px;
-      white-space: nowrap;
-      position: absolute;
-      top: 20px;
-      right: 14px;
-      margin-bottom: 0;
-      transition: border-color 0.2s, background 0.2s;
-      text-decoration: none;
-    }
-
-    .back:hover {
-      border-color: var(--purple);
-      background: var(--panel2);
-    }
-
-    .brand {
-      font-size: 24px;
-      font-weight: 900;
-      letter-spacing: 1px;
-      margin-bottom: 8px;
-    }
-
-    .brand span {
-      color: var(--purple);
-    }
-
-    h1 {
-      font-size: 26px;
-      margin: 18px 0 8px;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      line-height: 1.6;
-      font-size: 14px;
-      margin-bottom: 22px;
-    }
-
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-
-    .field {
-      margin-bottom: 17px;
-    }
-
-    .field:last-child {
-      margin-bottom: 0;
-    }
-
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    input,
-    select {
-      width: 100%;
-      padding: 14px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--panel2);
-      color: var(--silver);
-      font-size: 15px;
-      outline: none;
-    }
-
-    input:focus,
-    select:focus {
-      border-color: var(--purple);
-    }
-
-    select option {
-      background: var(--panel);
-      color: var(--silver);
-    }
-
-    .hint {
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.5;
-      margin-top: 7px;
-    }
-
-    .section-title {
-      font-size: 16px;
-      font-weight: 800;
-      margin: 0 0 16px;
-    }
-
-    .validation-status {
-      background: var(--panel2);
-      border: 1px solid var(--border);
-      padding: 13px;
-      border-radius: 11px;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.6;
-      margin-bottom: 14px;
-      overflow-wrap: anywhere;
-    }
-
-    .validation-status.success {
-      border-color: #286c4b;
-      color: var(--green);
-    }
-
-    .validation-status.error {
-      border-color: #743838;
-      color: var(--red);
-    }
-
-    .customer-details {
-      display: none;
-      border: 1px solid #286c4b;
-      background: #101b16;
-      border-radius: 12px;
-      padding: 15px;
-      margin-top: 12px;
-    }
-
-    .customer-details.visible {
-      display: block;
-    }
-
-    .detail-row {
-      margin-bottom: 13px;
-      overflow-wrap: anywhere;
-    }
-
-    .detail-row:last-child {
-      margin-bottom: 0;
-    }
-
-    .detail-label {
-      color: var(--muted);
-      font-size: 12px;
-      margin-bottom: 5px;
-    }
-
-    .detail-value {
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .pay-button {
-      width: 100%;
-      padding: 16px;
-      border: none;
-      border-radius: 12px;
-      background: var(--purple);
-      color: #170c22;
-      font-size: 16px;
-      font-weight: 900;
-      cursor: pointer;
-      margin-top: 4px;
-    }
-
-    .pay-button:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .footer {
-      color: var(--muted);
-      text-align: center;
-      font-size: 12px;
-      line-height: 1.6;
-      margin-top: 22px;
-    }
-
-    @media (max-width: 360px) {
-      .back {
-        top: 14px;
-        right: 10px;
-        padding: 8px 10px;
-        font-size: 12px;
-      }
-
-      .container {
-        padding-top: 42px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0811">
+<title>Electricity | Tele-Hub</title>
+<style>
+:root{--bg:#0b0811;--panel:#17111f;--panel2:#100c17;--purple:#bd83ff;--border:#382747;--text:#f6f1fc;--muted:#b5a9c3;--silver:#e4e0eb}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+main{max-width:650px;margin:auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 28px}
+.brand{font-size:22px;font-weight:800;margin:0}
+.brand span,.eyebrow{color:var(--purple)}
+.back{color:var(--silver);text-decoration:none;background:var(--panel);border:1px solid var(--border);padding:9px 13px;border-radius:11px;font-size:13px;white-space:nowrap}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:2px}
+h1{margin:8px 0;font-size:30px}
+.muted,.hint{color:var(--muted);line-height:1.6;font-size:13px}
+.panel,.notice{margin:18px 0;padding:18px;border:1px solid var(--border);border-radius:18px;background:var(--panel)}
+.notice{background:var(--panel2);line-height:1.6;font-size:13px}
+.field-label{display:block;margin:20px 0 10px;font-size:14px;font-weight:700}
+input,select{width:100%;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--panel2);color:var(--text);font-size:16px}
+select option{background:var(--panel2)}
+.action-button{width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;background:var(--purple);color:#170d22;font-weight:800;font-size:15px;opacity:.55;cursor:not-allowed}
+#customer,#result{display:none;margin-top:16px;padding:14px;border:1px solid var(--border);border-radius:12px;overflow-wrap:anywhere;line-height:1.6;font-size:13px}
+a{color:var(--purple)}
+@media(max-width:380px){.brand{font-size:20px}.back{padding:9px;font-size:12px}.panel{padding:13px}}
+</style>
 </head>
-
 <body>
-  <a class="back" href="dashboard.html">← Dashboard</a>
-
-  <main class="container">
-    <div class="brand">TELE<span>HUB</span></div>
-
-    <h1>Electricity Payment</h1>
-
-    <p class="subtitle">
-      Enter your meter details. Customer information will be checked
-      automatically through Billam when the required details are entered.
-    </p>
-
-    <section class="panel">
-      <h2 class="section-title">Meter Details</h2>
-
-      <div class="field">
-        <label for="disco">Electricity Provider</label>
-        <select id="disco">
-          <option value="">Select electricity provider</option>
-          <option value="IKEJA">Ikeja Electric</option>
-          <option value="EKO">Eko Electric</option>
-          <option value="ABUJA">Abuja Electric</option>
-          <option value="IBADAN">Ibadan Electric</option>
-          <option value="ENUGU">Enugu Electric</option>
-          <option value="BENIN">Benin Electric</option>
-          <option value="JOS">Jos Electric</option>
-          <option value="KADUNA">Kaduna Electric</option>
-          <option value="KANO">Kano Electric</option>
-          <option value="PH">Port Harcourt Electric</option>
-          <option value="YOLA">Yola Electric</option>
-          <option value="ABA">Aba Electric</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label for="meterType">Meter Type</label>
-        <select id="meterType">
-          <option value="">Select meter type</option>
-          <option value="prepaid">Prepaid</option>
-          <option value="postpaid">Postpaid</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label for="meterNumber">Meter Number</label>
-        <input
-          id="meterNumber"
-          type="text"
-          inputmode="numeric"
-          autocomplete="off"
-          placeholder="Enter your meter number"
-          maxlength="30"
-        >
-        <p class="hint">
-          Make sure your provider and meter number are correct.
-        </p>
-      </div>
-
-      <div class="field">
-        <label for="phone">Phone Number</label>
-        <input
-          id="phone"
-          type="tel"
-          inputmode="numeric"
-          autocomplete="tel"
-          placeholder="Enter phone number"
-          maxlength="15"
-        >
-      </div>
-
-      <div class="field">
-        <label for="amount">Amount (₦)</label>
-        <input
-          id="amount"
-          type="number"
-          inputmode="numeric"
-          min="50"
-          step="1"
-          placeholder="Enter amount"
-        >
-      </div>
-    </section>
-
-    <section class="panel">
-      <h2 class="section-title">Customer Verification</h2>
-
-      <div
-        id="validationStatus"
-        class="validation-status"
-        role="status"
-        aria-live="polite"
-      >
-        Select your provider and meter type, then enter your meter number.
-        Validation will start automatically.
-      </div>
-
-      <div id="customerDetails" class="customer-details">
-        <div class="detail-row">
-          <div class="detail-label">Customer Name</div>
-          <div id="customerName" class="detail-value">—</div>
-        </div>
-
-        <div class="detail-row">
-          <div class="detail-label">Customer Address</div>
-          <div id="customerAddress" class="detail-value">
-            Not provided
-          </div>
-        </div>
-
-        <div class="detail-row">
-          <div class="detail-label">Meter Number</div>
-          <div id="verifiedMeter" class="detail-value">—</div>
-        </div>
-
-        <div class="detail-row">
-          <div class="detail-label">Electricity Provider</div>
-          <div id="verifiedDisco" class="detail-value">—</div>
-        </div>
-
-        <div class="detail-row">
-          <div class="detail-label">Meter Type</div>
-          <div id="verifiedMeterType" class="detail-value">—</div>
-        </div>
-      </div>
-    </section>
-
-    <button
-      id="payButton"
-      class="pay-button"
-      type="button"
-      disabled
-    >
-      Pay Now
-    </button>
-
-    <p class="footer">
-      Customer verification does not complete a purchase.
-      Payments remain disabled until the secure payment and electricity
-      purchase process is implemented.
-    </p>
-  </main>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <script>
-    const SUPABASE_URL =
-      "https://klgsiayrnvsdssyzghaw.supabase.co";
-
-    const SUPABASE_PUBLISHABLE_KEY =
-      "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
-
-    const supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_PUBLISHABLE_KEY
-    );
-
-    const discoInput = document.getElementById("disco");
-    const meterTypeInput = document.getElementById("meterType");
-    const meterNumberInput = document.getElementById("meterNumber");
-
-    const statusBox = document.getElementById("validationStatus");
-    const customerDetails = document.getElementById("customerDetails");
-
-    const customerName = document.getElementById("customerName");
-    const customerAddress = document.getElementById("customerAddress");
-    const verifiedMeter = document.getElementById("verifiedMeter");
-    const verifiedDisco = document.getElementById("verifiedDisco");
-    const verifiedMeterType = document.getElementById("verifiedMeterType");
-
-    const payButton = document.getElementById("payButton");
-
-    let validationTimer;
-    let validationRequest = 0;
-
-    function setStatus(message, type = "") {
-      statusBox.textContent = message;
-      statusBox.className = "validation-status";
-
-      if (type) {
-        statusBox.classList.add(type);
-      }
-    }
-
-    function clearCustomerDetails() {
-      customerDetails.classList.remove("visible");
-      customerName.textContent = "—";
-      customerAddress.textContent = "Not provided";
-      verifiedMeter.textContent = "—";
-      verifiedDisco.textContent = "—";
-      verifiedMeterType.textContent = "—";
-    }
-
-    function getProviderName(value) {
-      const option = Array.from(discoInput.options).find(
-        item => item.value === value
-      );
-
-      return option ? option.textContent : value;
-    }
-
-    function getMeterTypeName(value) {
-      if (value === "prepaid") return "Prepaid";
-      if (value === "postpaid") return "Postpaid";
-      return value;
-    }
-
-    function getErrorMessage(error, responseData) {
-      if (responseData && typeof responseData.error === "string") {
-        return responseData.error;
-      }
-
-      if (responseData && typeof responseData.message === "string") {
-        return responseData.message;
-      }
-
-      if (error && error.message) {
-        return error.message;
-      }
-
-      return "Customer validation failed. Check your meter details and try again.";
-    }
-
-    async function readFunctionError(error) {
-      try {
-        if (error && error.context) {
-          if (typeof error.context.clone === "function") {
-            const body = await error.context.clone().text();
-
-            try {
-              return JSON.parse(body);
-            } catch (_) {
-              return { message: body };
-            }
-          }
-
-          if (typeof error.context.json === "function") {
-            return await error.context.json();
-          }
-        }
-      } catch (_) {
-        // Fall back to the standard error message.
-      }
-
-      return null;
-    }
-
-    async function validateCustomer() {
-      clearTimeout(validationTimer);
-
-      const currentRequest = ++validationRequest;
-
-      const disco = discoInput.value;
-      const meterType = meterTypeInput.value;
-      const meterNumber = meterNumberInput.value.trim();
-
-      clearCustomerDetails();
-
-      if (!disco || !meterType || !meterNumber) {
-        setStatus(
-          "Select your provider and meter type, then enter your meter number."
-        );
-        return;
-      }
-
-      if (!/^[0-9]+$/.test(meterNumber)) {
-        setStatus(
-          "Enter a valid meter number using digits only.",
-          "error"
-        );
-        return;
-      }
-
-      setStatus("Checking customer details with Billam…");
-
-      validationTimer = setTimeout(async () => {
-        try {
-          const {
-            data: sessionData,
-            error: sessionError
-          } = await supabaseClient.auth.getSession();
-
-          if (currentRequest !== validationRequest) return;
-
-          if (sessionError) {
-            throw new Error(sessionError.message);
-          }
-
-          if (!sessionData.session) {
-            setStatus(
-              "Please sign in to your Tele-Hub account before validating your meter.",
-              "error"
-            );
-            return;
-          }
-
-          const { data, error } =
-            await supabaseClient.functions.invoke(
-              "billam-electricity-validate",
-              {
-                body: {
-                  disco: disco,
-                  meter_type: meterType,
-                  meter_number: meterNumber
-                }
-              }
-            );
-
-          if (currentRequest !== validationRequest) return;
-
-          if (error) {
-            const details = await readFunctionError(error);
-
-            if (currentRequest !== validationRequest) return;
-
-            setStatus(getErrorMessage(error, details), "error");
-            return;
-          }
-
-          if (
-            !data ||
-            data.success !== true ||
-            !data.customer ||
-            !data.customer.customer_name
-          ) {
-            setStatus(getErrorMessage(null, data), "error");
-            return;
-          }
-
-          customerName.textContent =
-            data.customer.customer_name;
-
-          customerAddress.textContent =
-            data.customer.customer_address || "Not provided by provider";
-
-          verifiedMeter.textContent =
-            data.customer.meter_number || meterNumber;
-
-          verifiedDisco.textContent =
-            getProviderName(data.customer.disco || disco);
-
-          verifiedMeterType.textContent =
-            getMeterTypeName(
-              data.customer.meter_type || meterType
-            );
-
-          customerDetails.classList.add("visible");
-
-          setStatus(
-            "Customer details successfully verified by Billam.",
-            "success"
-          );
-
-        } catch (error) {
-          if (currentRequest !== validationRequest) return;
-
-          setStatus(
-            error && error.message
-              ? error.message
-              : "Unable to validate the meter. Please try again.",
-            "error"
-          );
-        }
-      }, 650);
-    }
-
-    discoInput.addEventListener("change", validateCustomer);
-    meterTypeInput.addEventListener("change", validateCustomer);
-    meterNumberInput.addEventListener("input", validateCustomer);
-
-    payButton.addEventListener("click", function () {
-      setStatus(
-        "Payment is not available yet. No payment or electricity purchase was made.",
-        "error"
-      );
-    });
-
-    // Payments remain disabled until the secure purchase flow is implemented.
-    payButton.disabled = true;
-  </script>
+<main>
+<header class="topbar">
+ <div class="brand">TELE<span>HUB</span></div>
+ <a class="back" href="dashboard.html">← Dashboard</a>
+</header>
+<div class="eyebrow">POWER YOUR HOME</div>
+<h1>Electricity</h1>
+<p class="muted">Choose your electricity provider, meter type and meter number.</p>
+
+<div class="notice">
+<strong>Electricity meter validation</strong><br>
+Tele-Hub checks the meter details through Billam. Payments and wallet deductions remain disabled until the payment and order flow is verified.
+</div>
+
+<section class="panel">
+<label class="field-label" for="disco">1. Electricity provider</label>
+<select id="disco">
+<option value="">Choose provider</option>
+<option value="IKEJA">Ikeja Electric</option>
+<option value="EKO">Eko Electric</option>
+<option value="ABUJA">Abuja Electric</option>
+<option value="IBADAN">Ibadan Electric</option>
+<option value="ENUGU">Enugu Electric</option>
+<option value="BENIN">Benin Electric</option>
+<option value="JOS">Jos Electric</option>
+<option value="KADUNA">Kaduna Electric</option>
+<option value="KANO">Kano Electric</option>
+<option value="PH">Port Harcourt Electric</option>
+<option value="YOLA">Yola Electric</option>
+<option value="ABA">Aba Electric</option>
+</select>
+
+<label class="field-label" for="meterType">2. Meter type</label>
+<select id="meterType">
+<option value="">Choose meter type</option>
+<option value="PREPAID">Prepaid</option>
+<option value="POSTPAID">Postpaid</option>
+</select>
+
+<label class="field-label" for="meter">3. Meter number</label>
+<input id="meter" inputmode="numeric" autocomplete="off" maxlength="30" placeholder="Enter meter number">
+<p class="hint" id="validationHint" aria-live="polite">Customer validation starts automatically when all meter details are entered.</p>
+
+<div id="customer" role="status" aria-live="polite"></div>
+
+<label class="field-label" for="phone">4. Phone number</label>
+<input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="08012345678">
+<p class="hint" id="phoneHint">Enter an 11-digit Nigerian phone number.</p>
+
+<label class="field-label" for="amount">5. Amount (₦)</label>
+<input id="amount" type="number" inputmode="numeric" min="50" max="50000" step="50" placeholder="e.g. 2000">
+<p class="hint" id="amountHint">Enter an amount from ₦50 to ₦50,000.</p>
+
+<button class="action-button" type="button" disabled>Pay Now — Temporarily Disabled</button>
+<div id="result" role="status" aria-live="polite"></div>
+</section>
+<p class="muted"><a href="orders.html">View My Orders</a></p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+const db=window.supabase.createClient(
+ "https://klgsiayrnvsdssyzghaw.supabase.co",
+ "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np"
+);
+const disco=document.getElementById("disco");
+const meterType=document.getElementById("meterType");
+const meter=document.getElementById("meter");
+const phone=document.getElementById("phone");
+const amount=document.getElementById("amount");
+const validationHint=document.getElementById("validationHint");
+const phoneHint=document.getElementById("phoneHint");
+const amountHint=document.getElementById("amountHint");
+const customer=document.getElementById("customer");
+const result=document.getElementById("result");
+let timer=null,requestNumber=0,verifiedMeter=null;
+
+function showResult(msg){
+ result.textContent=msg;
+ result.style.display="block";
+}
+async function sessionReady(){
+ const {data,error}=await db.auth.getSession();
+ if(error)throw error;
+ if(!data.session){
+  location.href="login.html?next="+encodeURIComponent("electricity.html");
+  return false;
+ }
+ return true;
+}
+async function validateMeter(){
+ const id=++requestNumber;
+ verifiedMeter=null;
+ customer.style.display="none";
+ const provider=disco.value;
+ const type=meterType.value;
+ const number=meter.value.trim();
+ if(!provider||!type||!/^[0-9]{6,30}$/.test(number)){
+  validationHint.textContent="Choose a provider and meter type, then enter a meter number of 6–30 digits.";
+  return;
+ }
+ validationHint.textContent="Checking meter details with Billam…";
+ try{
+  if(!await sessionReady())return;
+  const {data,error}=await db.functions.invoke("billam-electricity-validate",{
+   body:{disco:provider,meter_type:type,meter_number:number}
+  });
+  if(id!==requestNumber)return;
+  if(error)throw error;
+  if(!data||data.success!==true||!data.customer){
+   validationHint.textContent=data?.error||"Billam could not verify this meter.";
+   return;
+  }
+  verifiedMeter=data.customer;
+  validationHint.textContent="Meter successfully verified by Billam.";
+  const details=[
+   "Customer name: "+(data.customer.customer_name||"Not provided"),
+   "Address: "+(data.customer.customer_address||"Not provided"),
+   "Meter number: "+(data.customer.meter_number||number),
+   "Provider: "+(data.customer.disco||provider),
+   "Meter type: "+(data.customer.meter_type||type)
+  ];
+  customer.textContent=details.join("\n");
+  customer.style.whiteSpace="pre-line";
+  customer.style.display="block";
+ }catch(e){
+  if(id!==requestNumber)return;
+  validationHint.textContent=e?.message||"Meter validation failed. Please try again.";
+ }
+}
+function validateInputs(){
+ const p=phone.value.trim();
+ const a=Number(amount.value);
+ phoneHint.textContent=p===""?"Enter an 11-digit Nigerian phone number.":
+  /^0[789][01]\d{8}$/.test(p)?"Phone number format looks valid.":"Enter a valid 11-digit Nigerian phone number.";
+ amountHint.textContent=amount.value===""?"Enter an amount from ₦50 to ₦50,000.":
+  Number.isInteger(a)&&a>=50&&a<=50000?"Amount format looks valid.":"Enter a whole amount between ₦50 and ₦50,000.";
+}
+function scheduleValidation(){
+ clearTimeout(timer);
+ timer=setTimeout(validateMeter,650);
+}
+[disco,meterType].forEach(el=>el.addEventListener("change",scheduleValidation));
+meter.addEventListener("input",scheduleValidation);
+[phone,amount].forEach(el=>el.addEventListener("input",validateInputs));
+validateInputs();
+</script>
+<script src="auth-guard.js"></script>
 </body>
 </html>
