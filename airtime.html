@@ -183,31 +183,21 @@
       color: var(--light);
       font-size: 20px;
     }
-    .submit, .secondary {
-      width: 100%;
-      min-height: 52px;
-      margin-top: 12px;
-      padding: 14px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-    }
     .submit {
+      width: 100%;
       min-height: 54px;
       margin-top: 18px;
+      padding: 14px;
       border: 0;
+      border-radius: 12px;
       background: linear-gradient(120deg, #8b42f5, #b58aff);
       color: #180d25;
       font-size: 15px;
-    }
-    .secondary {
-      border: 1px solid var(--purple);
-      background: var(--panel2);
-      color: var(--light);
+      font-weight: 800;
+      cursor: pointer;
     }
     button:disabled {
-      opacity: .5;
+      opacity: .55;
       cursor: not-allowed;
     }
     #result {
@@ -265,9 +255,12 @@
     an airtime amount.
   </p>
   <div class="notice">
-    <strong>Real airtime purchases are disabled.</strong>
-    Catalogue and invalid-input tests are available. Test orders do not
-    purchase airtime or deduct wallet funds.
+    <strong id="catalogueHeading">Connecting to airtime service…</strong>
+    <div id="catalogueStatus" aria-live="polite">
+      Tele-Hub is checking the Billam catalogue automatically.
+    </div>
+    Real airtime purchases are not enabled yet. No wallet funds
+    will be deducted on this page.
   </div>
   <section class="panel">
     <form id="airtimeForm">
@@ -290,17 +283,6 @@
           9mobile / T2
         </label>
       </div>
-      <button class="secondary" id="testBillamButton" type="button">
-        Test Billam Catalogue
-      </button>
-      <button class="secondary"
-        id="testPurchaseFunctionButton" type="button">
-        Test Purchase Function — No Purchase
-      </button>
-      <p class="hint">
-        The purchase-function test deliberately sends amount 0.
-        Do not change it to a valid amount for testing.
-      </p>
       <label class="field-label" for="phone">
         Recipient phone number
       </label>
@@ -315,8 +297,7 @@
         required
       >
       <p class="hint">
-        Enter an 11-digit Nigerian mobile number matching the
-        supported numbering pattern.
+        Enter an 11-digit Nigerian mobile number.
       </p>
       <label class="field-label" for="amount">
         Airtime amount (₦)
@@ -359,23 +340,16 @@
         </div>
         <div class="summary-row">
           <span>Purchase status</span>
-          <strong>Test mode only</strong>
+          <strong id="purchaseStatus">Not available yet</strong>
         </div>
       </div>
-      <button class="submit" id="submitButton" type="submit">
-        Submit Test Order
-      </button>
-      <button
-        class="secondary"
-        id="paymentButton"
-        type="button"
-        disabled
-      >
-        Real Airtime Purchase — Disabled
+      <button class="submit" id="submitButton" type="submit" disabled>
+        Airtime Purchases Coming Soon
       </button>
       <p class="hint">
-        Test orders remain pending. No provider purchase or wallet
-        deduction is performed by this page.
+        The purchase button will be enabled after the Billam purchase
+        integration, wallet debit safeguards, order processing and
+        refund handling have been verified.
       </p>
     </form>
     <div id="result" role="status" aria-live="polite"></div>
@@ -400,27 +374,16 @@ const form = document.getElementById("airtimeForm");
 const phoneInput = document.getElementById("phone");
 const amountInput = document.getElementById("amount");
 const submitButton = document.getElementById("submitButton");
-const paymentButton = document.getElementById("paymentButton");
-const testBillamButton =
-  document.getElementById("testBillamButton");
-const testPurchaseFunctionButton =
-  document.getElementById("testPurchaseFunctionButton");
 const result = document.getElementById("result");
-let submitting = false;
-let testingBillam = false;
-let testingPurchaseFunction = false;
+const catalogueHeading = document.getElementById("catalogueHeading");
+const catalogueStatus = document.getElementById("catalogueStatus");
 const networkNames = {
   mtn: "MTN",
   airtel: "Airtel",
   glo: "Glo",
   "9mobile": "9mobile / T2"
 };
-const billamNetworkNames = {
-  mtn: "MTN",
-  airtel: "AIRTEL",
-  glo: "GLO",
-  "9mobile": "9MOBILE"
-};
+let catalogueLoading = false;
 function networkValue() {
   return document.querySelector(
     'input[name="network"]:checked'
@@ -480,325 +443,80 @@ amountInput.addEventListener("input", () => {
 function validatePhone(phone) {
   return /^0[789][01]\d{8}$/.test(phone);
 }
-function validateOrder() {
-  const network = networkValue();
-  const phone = phoneInput.value.trim();
-  const amount = Number(amountInput.value);
-  if (!network) {
-    throw new Error("Please choose an airtime network.");
-  }
-  if (!validatePhone(phone)) {
-    throw new Error(
-      "Enter a supported 11-digit Nigerian mobile number."
-    );
-  }
-  if (
-    !Number.isInteger(amount) ||
-    amount < 50 ||
-    amount > 50000 ||
-    amount % 50 !== 0
-  ) {
-    throw new Error(
-      "Enter an amount from ₦50 to ₦50,000 in increments of ₦50."
-    );
-  }
-  return { network, phone, amount };
-}
-async function getSignedInUser() {
-  const { data, error } = await db.auth.getUser();
-  if (error || !data?.user) {
-    throw new Error(
-      "Please sign in to Tele-Hub before continuing."
-    );
-  }
-  return data.user;
-}
-async function readFunctionError(error) {
-  const output = {
-    message: error?.message || "The function request failed.",
-    status: "",
-    code: "",
-    serverMessage: "",
-    raw: ""
-  };
-  try {
-    const context = error?.context;
-    if (context && typeof context.clone === "function") {
-      const response = context.clone();
-      output.status = response.status
-        ? String(response.status)
-        : "";
-      output.raw = await response.text();
-      if (output.raw) {
-        try {
-          const body = JSON.parse(output.raw);
-          output.code = body.code || body.error_code || "";
-          output.serverMessage =
-            body.error || body.message || body.msg || "";
-        } catch (_) {}
-      }
-    } else if (context && typeof context === "object") {
-      output.code = context.code || "";
-      output.serverMessage = context.error || context.message || "";
-      output.raw = JSON.stringify(context);
-    }
-  } catch (_) {}
-  return output;
-}
 /*
- * Catalogue request only.
- * No airtime purchase is made.
+ * Automatically check the Billam catalogue when the page loads.
+ * This does not submit a purchase or deduct wallet funds.
  */
-testBillamButton.addEventListener("click", async () => {
-  if (testingBillam) return;
-  testingBillam = true;
-  testBillamButton.disabled = true;
-  testBillamButton.textContent = "Testing Catalogue...";
-  showMessage(
-    "Checking sign-in and Billam catalogue. No purchase will be made.",
-    "info"
-  );
+async function loadAirtimeCatalogue() {
+  if (catalogueLoading) return;
+  catalogueLoading = true;
+  catalogueHeading.textContent = "Checking airtime availability…";
+  catalogueStatus.textContent =
+    "Contacting the Billam catalogue. Please wait.";
   try {
-    await getSignedInUser();
+    const { data: authData, error: authError } =
+      await db.auth.getUser();
+    if (authError || !authData?.user) {
+      throw new Error(
+        "Please sign in to Tele-Hub to check airtime availability."
+      );
+    }
     const { data, error } = await db.functions.invoke(
       "billam-airtime-catalog",
       { body: {} }
     );
     if (error) {
-      const details = await readFunctionError(error);
-      throw new Error([
-        details.message,
-        details.status ? "HTTP status: " + details.status : "",
-        details.serverMessage,
-        details.code ? "Code: " + details.code : ""
-      ].filter(Boolean).join("\n"));
-    }
-    if (
-      !data ||
-      typeof data !== "object" ||
-      data.success !== true
-    ) {
       throw new Error(
-        data?.error || "The catalogue did not return success."
+        error.message || "The airtime catalogue request failed."
       );
     }
-    let networks = [];
-    if (Array.isArray(data.networks)) {
-      networks = data.networks;
-    } else if (Array.isArray(data.data?.networks)) {
-      networks = data.data.networks;
-    } else if (Array.isArray(data.catalogue)) {
-      networks = data.catalogue;
-    } else if (Array.isArray(data.catalog)) {
-      networks = data.catalog;
-    } else if (Array.isArray(data.data)) {
-      networks = data.data;
-    }
-    if (networks.length === 0) {
-      showMessage(
-        "The catalogue function responded successfully, but no " +
-        "network list was found in its response.\n\n" +
-        "No purchase was requested.",
-        "info"
+    if (!data || typeof data !== "object" || data.success !== true) {
+      throw new Error(
+        data?.error ||
+        data?.message ||
+        "The catalogue did not confirm success."
       );
-      return;
     }
-    const names = networks.map(network => {
-      if (typeof network === "string") return network;
-      if (network && typeof network === "object") {
-        return network.name ||
-          network.network_name ||
-          network.network ||
-          network.code ||
-          network.id ||
-          "Network returned";
-      }
-      return "Network returned";
-    });
+    catalogueHeading.textContent = "Catalogue connection successful";
+    catalogueStatus.textContent =
+      "Billam returned a successful catalogue response. " +
+      "Real airtime purchases are still disabled until the " +
+      "purchase and refund flow is verified.";
     showMessage(
-      "BILLAM CATALOGUE RESPONSE RECEIVED\n\n" +
-      "Networks returned: " + names.length + "\n\n" +
-      names.join("\n") +
-      "\n\nCatalogue test only. No airtime was purchased and no wallet funds were deducted.",
+      "Airtime catalogue checked automatically.\n\n" +
+      "Billam responded successfully. No airtime was purchased " +
+      "and no wallet funds were deducted.",
       "success"
     );
   } catch (error) {
+    catalogueHeading.textContent = "Airtime availability not confirmed";
+    catalogueStatus.textContent =
+      "The automatic catalogue check could not be confirmed. " +
+      "You can still view this page, but purchases are unavailable.";
     showMessage(
-      "BILLAM CATALOGUE TEST FAILED\n\n" +
-      (error.message || "An unexpected error occurred.") +
+      "Automatic catalogue check failed.\n\n" +
+      (error.message || "Please try again later.") +
       "\n\nNo airtime purchase was requested.",
       "error"
     );
   } finally {
-    testingBillam = false;
-    testBillamButton.disabled = false;
-    testBillamButton.textContent = "Test Billam Catalogue";
-  }
-});
-/*
- * INVALID-AMOUNT TEST.
- * Amount 0 is intentional. Do not replace it with a valid amount.
- */
-testPurchaseFunctionButton.addEventListener("click", async () => {
-  if (testingPurchaseFunction) return;
-  testingPurchaseFunction = true;
-  testPurchaseFunctionButton.disabled = true;
-  testPurchaseFunctionButton.textContent = "Testing Function...";
-  try {
-    await getSignedInUser();
-    const network = networkValue();
-    const phone = phoneInput.value.trim();
-    if (!network) {
-      throw new Error("Select a network first.");
-    }
-    if (!validatePhone(phone)) {
-      throw new Error(
-        "Enter a supported 11-digit Nigerian mobile number first."
-      );
-    }
-    showMessage(
-      "Sending an intentionally invalid amount of 0 to the " +
-      "purchase function. This must not purchase airtime.",
-      "info"
-    );
-    const { data, error } = await db.functions.invoke(
-      "billam-wallet-airtime-purchase",
-      {
-        body: {
-          network: billamNetworkNames[network],
-          phone: phone,
-          amount: 0
-        }
-      }
-    );
-    if (error) {
-      const details = await readFunctionError(error);
-      showMessage(
-        "PURCHASE FUNCTION TEST RESULT\n\n" +
-        "Supabase message: " + details.message + "\n" +
-        (details.status
-          ? "HTTP status: " + details.status + "\n"
-          : "") +
-        (details.code ? "Server code: " + details.code + "\n" : "") +
-        (details.serverMessage
-          ? "Server message: " + details.serverMessage + "\n"
-          : "") +
-        (details.raw ? "Raw server response: " + details.raw + "\n" : "") +
-        "\nAn HTTP 400 response may mean the invalid amount was " +
-        "rejected as expected. This does not prove live purchases " +
-        "are ready.\n\nNo valid purchase was requested.",
-        "info"
-      );
-      return;
-    }
-    if (!data || typeof data !== "object") {
-      showMessage(
-        "The function returned an unexpected response. No valid " +
-        "purchase was requested.",
-        "info"
-      );
-      return;
-    }
-    showMessage(
-      "PURCHASE FUNCTION RESPONDED\n\n" +
-      "Code: " + (data.code || "Not provided") + "\n" +
-      "Message: " + (
-        data.message || data.error || "No message provided"
-      ) +
-      "\n\nNo valid purchase was requested. Real purchases remain disabled.",
-      "info"
-    );
-  } catch (error) {
-    showMessage(
-      "PURCHASE FUNCTION TEST COULD NOT COMPLETE\n\n" +
-      (error.message || "An unexpected error occurred.") +
-      "\n\nNo valid purchase was requested.",
-      "error"
-    );
-  } finally {
-    testingPurchaseFunction = false;
-    testPurchaseFunctionButton.disabled = false;
-    testPurchaseFunctionButton.textContent =
-      "Test Purchase Function — No Purchase";
-  }
-});
-/*
- * Save a test order.
- * Does not call Billam's purchase API or debit a wallet.
- */
-async function submitTestOrder(event) {
-  event.preventDefault();
-  if (submitting) return;
-  result.style.display = "none";
-  let order;
-  try {
-    order = validateOrder();
-  } catch (error) {
-    showMessage(error.message, "error");
-    return;
-  }
-  submitting = true;
-  submitButton.disabled = true;
-  submitButton.textContent = "Saving Test Order...";
-  paymentButton.disabled = true;
-  try {
-    const user = await getSignedInUser();
-    const { data, error } = await db
-      .from("orders")
-      .insert({
-        user_id: user.id,
-        service_type: "airtime",
-        service_name:
-          networkNames[order.network] + " Airtime",
-        customer_details: {
-          network: order.network,
-          phone: order.phone,
-          test_mode: true,
-          integration_status: "pending_test",
-          purchase_note: "No provider purchase was made."
-        },
-        amount: order.amount,
-        status: "pending",
-        provider_reference: null
-      })
-      .select("id")
-      .single();
-    if (error) {
-      throw new Error(error.message);
-    }
-    showMessage(
-      "TEST ORDER SAVED\n\n" +
-      "Order ID: " + data.id + "\n" +
-      "Network: " + networkNames[order.network] + "\n" +
-      "Phone: " + order.phone + "\n" +
-      "Amount: " + formatNaira(order.amount) + "\n" +
-      "Status: PENDING TEST ORDER\n\n" +
-      "No airtime was sent and no wallet funds were deducted.",
-      "success"
-    );
-  } catch (error) {
-    showMessage(
-      "TEST ORDER COULD NOT BE SAVED\n\n" +
-      (error.message || "Please try again."),
-      "error"
-    );
-  } finally {
-    submitting = false;
-    submitButton.disabled = false;
-    submitButton.textContent = "Submit Test Order";
-    paymentButton.disabled = true;
+    catalogueLoading = false;
   }
 }
-paymentButton.addEventListener("click", () => {
+/*
+ * Do not create a fake pending order or call a purchase endpoint here.
+ * Live purchases must be implemented and verified on the server first.
+ */
+form.addEventListener("submit", event => {
+  event.preventDefault();
   showMessage(
-    "Real airtime purchases remain disabled until provider " +
-    "integration, wallet controls, order handling and reconciliation " +
-    "have been verified. No wallet payment was submitted.",
+    "Real airtime purchases are not enabled yet. " +
+    "No order was created and no wallet funds were deducted.",
     "info"
   );
 });
-form.addEventListener("submit", submitTestOrder);
 updateSummary();
+loadAirtimeCatalogue();
 </script>
 <script src="auth-guard.js"></script>
 </body>
