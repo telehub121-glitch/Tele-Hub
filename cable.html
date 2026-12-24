@@ -1,1015 +1,234 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10091f">
-  <meta name="description" content="Check Cable TV subscription packages on Tele-Hub.">
-  <title>Cable TV | Tele-Hub</title>
-
-  <style>
-    :root {
-      --bg: #0b0713;
-      --panel: #171025;
-      --purple: #9b5cff;
-      --light: #c6a4ff;
-      --silver: #d9d6e3;
-      --muted: #aaa2bd;
-      --border: #38284d;
-      --success: #70e0ac;
-      --danger: #ff8585;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      padding: 24px 15px 40px;
-      background: var(--bg);
-      color: #f7f3ff;
-      font-family: Arial, Helvetica, sans-serif;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 700px;
-      margin: auto;
-    }
-
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 28px;
-    }
-
-    .brand {
-      font-size: 29px;
-      font-weight: 800;
-    }
-
-    .brand span { color: var(--light); }
-
-    .back {
-      display: inline-block;
-      padding: 11px 14px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--panel);
-      color: var(--silver);
-      text-decoration: none;
-      font-size: 13px;
-      white-space: nowrap;
-    }
-
-    .back:hover {
-      border-color: var(--purple);
-      color: var(--light);
-    }
-
-    .eyebrow {
-      color: var(--light);
-      font-weight: bold;
-      letter-spacing: 3px;
-      font-size: 12px;
-    }
-
-    h1 {
-      font-size: clamp(30px, 7vw, 42px);
-      margin: 12px 0;
-    }
-
-    .subtitle, .hint {
-      color: var(--muted);
-      line-height: 1.7;
-    }
-
-    .panel, .notice {
-      padding: 20px;
-      margin-bottom: 20px;
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      background: var(--panel);
-    }
-
-    .notice {
-      background: #100b19;
-      line-height: 1.8;
-    }
-
-    label {
-      display: block;
-      margin: 20px 0 9px;
-      color: var(--silver);
-      font-weight: bold;
-    }
-
-    input, select {
-      width: 100%;
-      min-height: 52px;
-      padding: 13px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #0e0918;
-      color: white;
-      font-size: 16px;
-    }
-
-    input[readonly] { color: var(--silver); }
-
-    input:focus, select:focus {
-      outline: 2px solid var(--purple);
-      outline-offset: 2px;
-    }
-
-    .hint { font-size: 13px; }
-
-    .status {
-      display: none;
-      padding: 14px;
-      margin: 15px 0;
-      border-radius: 12px;
-      line-height: 1.7;
-      overflow-wrap: anywhere;
-    }
-
-    .status.info {
-      display: block;
-      background: #211635;
-    }
-
-    .status.success {
-      display: block;
-      background: #102a21;
-      color: var(--success);
-    }
-
-    .status.error {
-      display: block;
-      background: #30171d;
-      color: var(--danger);
-    }
-
-    .details {
-      display: none;
-      margin-top: 22px;
-      padding: 17px;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      background: #100a1b;
-    }
-
-    .details h2 { color: var(--light); font-size: 21px; }
-
-    .detail-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 11px;
-    }
-
-    .detail-card {
-      min-width: 0;
-      padding: 14px;
-      border: 1px solid #30213f;
-      border-radius: 12px;
-      background: #171023;
-    }
-
-    .detail-card.full { grid-column: 1 / -1; }
-
-    .detail-label {
-      display: block;
-      margin-bottom: 9px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .detail-value {
-      display: block;
-      font-weight: bold;
-      line-height: 1.6;
-      overflow-wrap: anywhere;
-      word-break: break-word;
-    }
-
-    .detail-value.missing {
-      color: var(--muted);
-      font-weight: normal;
-    }
-
-    button {
-      width: 100%;
-      min-height: 54px;
-      padding: 15px;
-      margin-top: 14px;
-      border: 0;
-      border-radius: 13px;
-      background: linear-gradient(120deg, #8b42f5, #b58aff);
-      color: #180d25;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    button.secondary {
-      border: 1px solid var(--purple);
-      background: #100b19;
-      color: var(--light);
-    }
-
-    button:disabled {
-      opacity: .5;
-      cursor: not-allowed;
-    }
-
-    footer {
-      margin-top: 30px;
-      text-align: center;
-      color: #82788f;
-      font-size: 12px;
-    }
-
-    a { color: var(--light); }
-
-    @media (max-width: 430px) {
-      .detail-grid { grid-template-columns: 1fr; }
-      .detail-card.full { grid-column: auto; }
-      .panel { padding: 16px; }
-      .brand { font-size: 25px; }
-      .back { padding: 10px; font-size: 12px; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0811">
+<title>Cable TV | Tele-Hub</title>
+<style>
+:root{--bg:#0b0811;--panel:#17111f;--panel2:#100c17;--purple:#bd83ff;--border:#382747;--text:#f6f1fc;--muted:#b5a9c3;--silver:#e4e0eb}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+main{max-width:650px;margin:auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 28px}
+.brand{font-size:22px;font-weight:800;margin:0}
+.brand span,.eyebrow{color:var(--purple)}
+.back{color:var(--silver);text-decoration:none;background:var(--panel);border:1px solid var(--border);padding:9px 13px;border-radius:11px;font-size:13px;white-space:nowrap}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:2px}
+h1{margin:8px 0;font-size:30px}
+.muted,.hint{color:var(--muted);line-height:1.6;font-size:13px}
+.panel,.notice{margin:18px 0;padding:18px;border:1px solid var(--border);border-radius:18px;background:var(--panel)}
+.notice{background:var(--panel2);line-height:1.6;font-size:13px}
+.field-label{display:block;margin:20px 0 10px;font-size:14px;font-weight:700}
+input,select{width:100%;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--panel2);color:var(--text);font-size:16px}
+select option{background:var(--panel2)}
+.plans-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.plan-card{min-width:0;padding:15px 10px;border:1px solid var(--border);border-radius:14px;background:var(--panel2);color:var(--text);text-align:left;overflow-wrap:anywhere;line-height:1.5}
+.plan-card.selected{border-color:var(--purple);background:#281938;box-shadow:0 0 0 1px var(--purple)}
+.plan-name{display:block;margin-bottom:7px;font-size:14px;font-weight:800}
+.plan-price{display:block;color:var(--purple);font-size:17px;font-weight:800}
+.plan-detail{display:block;margin-top:5px;color:var(--muted);font-size:12px}
+.empty-plans{grid-column:1/-1;padding:16px;border:1px dashed var(--border);border-radius:13px;color:var(--muted);font-size:13px;line-height:1.6}
+.action-button{width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;background:var(--purple);color:#170d22;font-weight:800;font-size:15px;opacity:.55;cursor:not-allowed}
+#customer,#result{display:none;margin-top:16px;padding:14px;border:1px solid var(--border);border-radius:12px;overflow-wrap:anywhere;line-height:1.6;font-size:13px}
+a{color:var(--purple)}
+@media(max-width:380px){.brand{font-size:20px}.back{padding:9px;font-size:12px}.panel{padding:13px}}
+</style>
 </head>
-
 <body>
-<main class="container">
+<main>
+<header class="topbar">
+ <div class="brand">TELE<span>HUB</span></div>
+ <a class="back" href="dashboard.html">← Dashboard</a>
+</header>
+<div class="eyebrow">HOME ENTERTAINMENT</div>
+<h1>Cable TV</h1>
+<p class="muted">Choose your TV provider, enter your decoder number and select a package.</p>
 
-  <header class="topbar">
-    <div class="brand">TELE<span>HUB</span></div>
-    <a class="back" href="dashboard.html">← Dashboard</a>
-  </header>
+<div class="notice">
+<strong>Billam TV catalogue</strong><br>
+Packages and customer validation are requested through Tele-Hub's Supabase functions. Subscription purchases remain disabled until payment and order safeguards are verified.
+</div>
 
-  <div class="eyebrow">STAY CONNECTED</div>
-  <h1>Cable TV Subscription</h1>
+<section class="panel">
+<label class="field-label" for="provider">1. Choose TV provider</label>
+<select id="provider">
+<option value="">Choose provider</option>
+<option value="DSTV">DStv</option>
+<option value="GOTV">GOtv</option>
+<option value="STARTIMES">StarTimes</option>
+<option value="IROKOTV">IROKO TV</option>
+<option value="AATV">AATV</option>
+<option value="ACTV">ACTV</option>
+</select>
 
-  <p class="subtitle">
-    Check your decoder, browse available packages and review
-    the price returned by Billam.
-  </p>
+<label class="field-label" for="decoder">2. Decoder / smartcard number</label>
+<input id="decoder" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="Enter decoder number">
+<p class="hint" id="decoderHint" aria-live="polite">Customer validation starts automatically when the details are complete.</p>
 
-  <div class="notice">
-    <strong>Payment safety:</strong>
-    This page is in testing mode. Decoder checks and package browsing
-    do not activate a subscription. Real purchases and wallet deductions
-    remain disabled.
-  </div>
+<div id="customer" role="status" aria-live="polite"></div>
 
-  <section class="panel">
+<label class="field-label">3. Available packages</label>
+<p class="hint" id="planHint" aria-live="polite">Choose a provider to load packages.</p>
+<div class="plans-grid" id="plansGrid">
+<div class="empty-plans">Select a TV provider to begin.</div>
+</div>
 
-    <label for="provider">Cable provider</label>
-    <select id="provider">
-      <option value="DSTV">DStv</option>
-      <option value="GOTV">GOtv</option>
-      <option value="STARTIMES">StarTimes</option>
-      <option value="IROKOTV">IROKOTV</option>
-      <option value="AATV">AATV</option>
-      <option value="ACTV">ACTV</option>
-    </select>
-
-    <label for="smartcard">Smartcard / decoder number</label>
-    <input
-      id="smartcard"
-      type="text"
-      inputmode="numeric"
-      autocomplete="off"
-      placeholder="Enter smartcard / decoder number"
-      maxlength="20"
-      required
-    >
-
-    <label for="customerPhone">Customer phone number (optional)</label>
-    <input
-      id="customerPhone"
-      type="tel"
-      inputmode="tel"
-      autocomplete="tel"
-      placeholder="08012345678"
-      maxlength="11"
-    >
-
-    <p class="hint">
-      Enter your decoder number and wait for the validation result.
-      Validation only works if Billam supports the selected provider
-      and returns a successful response.
-    </p>
-
-    <div id="message" class="status" role="status" aria-live="polite"></div>
-
-    <label for="bouquet">Available subscription packages</label>
-    <select id="bouquet" disabled>
-      <option value="">Validate your decoder first</option>
-    </select>
-
-    <label for="amount">Provider price (₦)</label>
-    <input id="amount" readonly placeholder="Choose a package">
-
-    <section id="selectedPlanDetails" class="details" aria-live="polite">
-      <h2>Subscription Details</h2>
-
-      <div class="detail-grid">
-        <div class="detail-card">
-          <span class="detail-label">Customer Name</span>
-          <span id="customerName" class="detail-value missing">Not supplied</span>
-        </div>
-
-        <div class="detail-card">
-          <span class="detail-label">Smartcard / Decoder</span>
-          <span id="confirmedCard" class="detail-value">—</span>
-        </div>
-
-        <div class="detail-card">
-          <span class="detail-label">Provider</span>
-          <span id="planProvider" class="detail-value">—</span>
-        </div>
-
-        <div class="detail-card">
-          <span class="detail-label">Selected Package</span>
-          <span id="planName" class="detail-value">—</span>
-        </div>
-
-        <div class="detail-card">
-          <span class="detail-label">Plan Price</span>
-          <span id="planPrice" class="detail-value">—</span>
-        </div>
-
-        <div class="detail-card">
-          <span class="detail-label">Plan Code</span>
-          <span id="planCode" class="detail-value">—</span>
-        </div>
-
-        <div class="detail-card">
-          <span class="detail-label">Current Package</span>
-          <span id="currentBouquet" class="detail-value missing">Not supplied</span>
-        </div>
-
-        <div class="detail-card">
-          <span class="detail-label">Due Date</span>
-          <span id="dueDate" class="detail-value missing">Not supplied</span>
-        </div>
-
-        <div class="detail-card full">
-          <span class="detail-label">Renewal Amount</span>
-          <span id="renewalAmount" class="detail-value missing">Not supplied</span>
-        </div>
-      </div>
-    </section>
-
-    <button id="walletPurchaseButton" type="button" disabled>
-      Real Payments Disabled
-    </button>
-
-    <button id="testButton" class="secondary" type="button" disabled>
-      Test Orders Disabled
-    </button>
-
-    <p class="hint">
-      No real subscription or database test order will be submitted
-      from this page. A complete order workflow must be verified first.
-    </p>
-
-  </section>
-
-  <section class="panel">
-    <h2>Order Status</h2>
-    <div id="orderMessage" class="status" role="status" aria-live="polite"></div>
-    <a href="orders.html">View My Orders</a>
-  </section>
-
-  <footer>Tele-Hub · Cable services</footer>
-
+<button class="action-button" type="button" disabled>Pay Now — Temporarily Disabled</button>
+<div id="result" role="status" aria-live="polite"></div>
+</section>
+<p class="muted"><a href="orders.html">View My Orders</a></p>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
 "use strict";
-
-const SUPABASE_URL =
-  "https://klgsiayrnvsdssyzghaw.supabase.co";
-
-const SUPABASE_PUBLISHABLE_KEY =
-  "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
-
-const $ = id => document.getElementById(id);
-
-const provider = $("provider");
-const smartcard = $("smartcard");
-const customerPhone = $("customerPhone");
-const bouquet = $("bouquet");
-const amount = $("amount");
-const testButton = $("testButton");
-const walletPurchaseButton = $("walletPurchaseButton");
-const message = $("message");
-const orderMessage = $("orderMessage");
-const detailsPanel = $("selectedPlanDetails");
-
-let db = null;
-let validatedCustomer = null;
-let loadedPlans = [];
-let validationReference = null;
-let requestNumber = 0;
-let isBusy = false;
-let debounceTimer = null;
-
-function getClient() {
-  if (db) return db;
-
-  if (!window.supabase ||
-      typeof window.supabase.createClient !== "function") {
-    throw new Error(
-      "Supabase could not load. Check your internet connection and reload the page."
-    );
-  }
-
-  db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY
-  );
-
-  return db;
-}
-
-function hasValue(value) {
-  return value !== null &&
-    value !== undefined &&
-    String(value).trim() !== "";
-}
-
-function normaliseKey(key) {
-  return String(key).toLowerCase().replace(/[^a-z0-9]/g, "");
-}
-
-function showMessage(element, text, type = "info") {
-  element.textContent = text;
-  element.className = "status " + type;
-}
-
-function clearMessage(element) {
-  element.textContent = "";
-  element.className = "status";
-}
-
-function formatNaira(value) {
-  if (!hasValue(value)) return "—";
-
-  const number = Number(value);
-  if (!Number.isFinite(number)) return "—";
-
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-    maximumFractionDigits: 2
-  }).format(number);
-}
-
-/* Find a named field in a nested provider response. */
-function findField(source, aliases) {
-  const wanted = aliases.map(normaliseKey);
-  const queue = [source];
-  const seen = new Set();
-
-  while (queue.length) {
-    const current = queue.shift();
-
-    if (current === null || current === undefined) continue;
-
-    if (typeof current === "string") {
-      try {
-        const parsed = JSON.parse(current);
-        if (parsed && typeof parsed === "object") {
-          queue.push(parsed);
-        }
-      } catch (_) {}
-      continue;
-    }
-
-    if (typeof current !== "object" || seen.has(current)) continue;
-    seen.add(current);
-
-    if (Array.isArray(current)) {
-      queue.push(...current);
-      continue;
-    }
-
-    for (const [key, value] of Object.entries(current)) {
-      if (
-        wanted.includes(normaliseKey(key)) &&
-        value !== null &&
-        value !== undefined &&
-        typeof value !== "object" &&
-        hasValue(value)
-      ) {
-        return value;
-      }
-    }
-
-    for (const value of Object.values(current)) {
-      if (value && typeof value === "object") {
-        queue.push(value);
-      }
-    }
-  }
-
-  return null;
-}
-
-function setDetail(id, value, formatter = null) {
-  const element = $(id);
-  const available = hasValue(value);
-
-  element.textContent = available
-    ? (formatter ? formatter(value) : String(value))
-    : "Not supplied by provider";
-
-  element.classList.toggle("missing", !available);
-}
-
-function clearCustomerDetails() {
-  [
-    "customerName",
-    "confirmedCard",
-    "currentBouquet",
-    "dueDate",
-    "renewalAmount"
-  ].forEach(id => setDetail(id, null));
-
-  detailsPanel.style.display = "none";
-}
-
-function clearPlans() {
-  loadedPlans = [];
-
-  bouquet.innerHTML =
-    '<option value="">Validate your decoder first</option>';
-
-  bouquet.disabled = true;
-  amount.value = "";
-  testButton.disabled = true;
-  walletPurchaseButton.disabled = true;
-
-  detailsPanel.style.display = "none";
-
-  $("planProvider").textContent = "—";
-  $("planName").textContent = "—";
-  $("planPrice").textContent = "—";
-  $("planCode").textContent = "—";
-}
-
-function resetValidation() {
-  requestNumber++;
-  validatedCustomer = null;
-  validationReference = null;
-
-  clearCustomerDetails();
-  clearPlans();
-  clearMessage(message);
-}
-
-async function getSignedInUser() {
-  const client = getClient();
-  const { data, error } = await client.auth.getUser();
-
-  if (error || !data?.user) {
-    throw new Error(
-      "Please sign in to Tele-Hub before checking your decoder."
-    );
-  }
-
-  return data.user;
-}
-
-/*
- * Calls the existing Billam catalogue Edge Function.
- * This function only supports catalogue and validation actions.
- * It does not purchase a subscription.
- */
-async function invokeCatalog(action, extra = {}) {
-  const client = getClient();
-
-  const payload = {
-    action,
-    provider: provider.value,
-    ...extra
-  };
-
-  const { data, error } = await client.functions.invoke(
-    "billam-cable-catalog",
-    { body: payload }
-  );
-
-  if (error) {
-    throw new Error(
-      error.message || "Could not contact Billam."
-    );
-  }
-
-  if (!data || data.success !== true) {
-    throw new Error(
-      data?.error || "Billam returned an unsuccessful response."
-    );
-  }
-
-  if (action === "plans") {
-    const plans = Array.isArray(data.plans)
-      ? data.plans
-      : Array.isArray(data.data?.plans)
-        ? data.data.plans
-        : [];
-
-    return {
-      ...data,
-      data: { plans }
-    };
-  }
-
-  return data;
-}
-
-function displayCustomer(responseData, cardNumber) {
-  const name = findField(responseData, [
-    "customer_name",
-    "customerName",
-    "customer_full_name",
-    "customerFullName",
-    "full_name",
-    "fullName",
-    "fullname",
-    "name"
-  ]);
-
-  const card = findField(responseData, [
-    "smartcard_number",
-    "smartcardNumber",
-    "smart_card_number",
-    "smart_card",
-    "decoder",
-    "decoder_number",
-    "decoderNumber",
-    "billersCode",
-    "billers_code",
-    "customer_number",
-    "customerNumber",
-    "iuc",
-    "smartcard"
-  ]) || cardNumber;
-
-  const current = findField(responseData, [
-    "current_bouquet",
-    "currentBouquet",
-    "current_package",
-    "currentPackage",
-    "current_plan",
-    "currentPlan"
-  ]);
-
-  const due = findField(responseData, [
-    "due_date",
-    "dueDate",
-    "expiry_date",
-    "expiryDate",
-    "subscription_due_date",
-    "subscriptionDueDate",
-    "next_due_date",
-    "nextDueDate",
-    "renewal_date",
-    "renewalDate"
-  ]);
-
-  const renewal = findField(responseData, [
-    "renewal_amount",
-    "renewalAmount",
-    "renewal_price",
-    "renewalPrice",
-    "subscription_amount",
-    "subscriptionAmount",
-    "amount_due",
-    "amountDue"
-  ]);
-
-  setDetail("customerName", name);
-  setDetail("confirmedCard", card);
-  setDetail("currentBouquet", current);
-  setDetail("dueDate", due);
-  setDetail("renewalAmount", renewal, formatNaira);
-
-  return name;
-}
-
-async function validateCard() {
-  const thisRequest = ++requestNumber;
-  const cardNumber = smartcard.value.trim();
-  const selectedProvider = provider.value;
-
-  validatedCustomer = null;
-  validationReference = null;
-
-  clearCustomerDetails();
-  clearPlans();
-  clearMessage(orderMessage);
-
-  if (!/^[0-9]{6,20}$/.test(cardNumber)) {
-    if (cardNumber.length > 0) {
-      showMessage(
-        message,
-        "Enter a decoder number containing 6 to 20 digits.",
-        "error"
-      );
-    } else {
-      clearMessage(message);
-    }
-    return;
-  }
-
-  showMessage(
-    message,
-    "Checking your decoder details with Billam…",
-    "info"
-  );
-
-  try {
-    await getSignedInUser();
-
-    const response = await invokeCatalog("validate", {
-      decoder: cardNumber
-    });
-
-    if (
-      thisRequest !== requestNumber ||
-      selectedProvider !== provider.value ||
-      cardNumber !== smartcard.value.trim()
-    ) {
-      return;
-    }
-
-    /*
-     * The Edge Function only returns success:true when Billam
-     * reports a successful validation. Do not infer success
-     * merely because a customer name exists.
-     */
-    if (response.success !== true) {
-      throw new Error("Billam did not confirm this decoder.");
-    }
-
-    validatedCustomer = response;
-    validationReference =
-      response.reference ??
-      response.data?.reference ??
-      null;
-
-    const name = displayCustomer(response, cardNumber);
-
-    showMessage(
-      message,
-      hasValue(name)
-        ? "Billam returned a successful decoder validation. Loading packages…"
-        : "Billam reported validation success but did not return a recognised customer name. Confirm the details before continuing.",
-      "success"
-    );
-
-    await loadPlans(
-      thisRequest,
-      selectedProvider,
-      cardNumber
-    );
-
-  } catch (error) {
-    if (thisRequest !== requestNumber) return;
-
-    validatedCustomer = null;
-    validationReference = null;
-
-    clearCustomerDetails();
-    clearPlans();
-
-    showMessage(
-      message,
-      error.message || "Decoder validation failed.",
-      "error"
-    );
-  }
-}
-
-async function loadPlans(
-  expectedRequest,
-  expectedProvider,
-  expectedCard
-) {
-  try {
-    const response = await invokeCatalog("plans");
-
-    if (
-      expectedRequest !== requestNumber ||
-      expectedProvider !== provider.value ||
-      expectedCard !== smartcard.value.trim()
-    ) {
-      return;
-    }
-
-    const plans = response.data?.plans;
-
-    if (!Array.isArray(plans) || plans.length === 0) {
-      clearPlans();
-
-      showMessage(
-        message,
-        "Billam returned no packages for this provider. The provider may be unsupported or its catalogue may be empty.",
-        "error"
-      );
-      return;
-    }
-
-    loadedPlans = plans.filter(plan =>
-      plan &&
-      hasValue(plan.variation_code) &&
-      Number.isFinite(Number(plan.variation_amount)) &&
-      Number(plan.variation_amount) > 0
-    );
-
-    if (!loadedPlans.length) {
-      clearPlans();
-
-      showMessage(
-        message,
-        "No packages with valid provider prices were returned.",
-        "error"
-      );
-      return;
-    }
-
-    bouquet.innerHTML = "";
-
-    const placeholder = document.createElement("option");
-    placeholder.value = "";
-    placeholder.textContent = "Choose a package";
-    bouquet.appendChild(placeholder);
-
-    loadedPlans.forEach(plan => {
-      const option = document.createElement("option");
-
-      option.value = String(plan.variation_code);
-      option.textContent =
-        (plan.name || plan.variation_code) +
-        " — " +
-        formatNaira(plan.variation_amount);
-
-      bouquet.appendChild(option);
-    });
-
-    bouquet.disabled = false;
-
-    showMessage(
-      message,
-      "Packages loaded from Billam. Select a package to review its price. No subscription has been purchased.",
-      "success"
-    );
-
-  } catch (error) {
-    if (expectedRequest !== requestNumber) return;
-
-    clearPlans();
-
-    showMessage(
-      message,
-      "Could not load packages: " +
-        (error.message || "Please try again."),
-      "error"
-    );
-  }
-}
-
-function getSelectedPlan() {
-  return loadedPlans.find(plan =>
-    String(plan.variation_code) === bouquet.value
-  );
-}
-
-function updateSelectedBouquet() {
-  const selected = getSelectedPlan();
-
-  amount.value = selected
-    ? formatNaira(selected.variation_amount)
-    : "";
-
-  if (!selected || !validatedCustomer) {
-    detailsPanel.style.display = "none";
-
-    $("planProvider").textContent = "—";
-    $("planName").textContent = "—";
-    $("planPrice").textContent = "—";
-    $("planCode").textContent = "—";
-
-  } else {
-    $("planProvider").textContent =
-      provider.options[provider.selectedIndex].text;
-
-    $("planName").textContent =
-      selected.name || selected.variation_code;
-
-    $("planPrice").textContent =
-      formatNaira(selected.variation_amount);
-
-    $("planCode").textContent =
-      selected.variation_code;
-
-    detailsPanel.style.display = "block";
-  }
-
-  /*
-   * These controls intentionally remain disabled.
-   * Do not enable them from frontend code.
-   */
-  testButton.disabled = true;
-  walletPurchaseButton.disabled = true;
-}
-
-function showPurchaseSafetyMessage() {
-  showMessage(
-    orderMessage,
-    "Real Cable TV purchases are disabled. No wallet payment or subscription request was submitted.",
-    "info"
-  );
-}
-
-/* Debounced decoder validation. */
-smartcard.addEventListener("input", () => {
-  clearTimeout(debounceTimer);
-  resetValidation();
-  clearMessage(orderMessage);
-
-  const cardNumber = smartcard.value.trim();
-
-  if (cardNumber.length >= 6) {
-    showMessage(
-      message,
-      "Checking will start shortly…",
-      "info"
-    );
-
-    debounceTimer = setTimeout(() => {
-      validateCard();
-    }, 700);
-  }
-});
-
-smartcard.addEventListener("blur", () => {
-  clearTimeout(debounceTimer);
-
-  if (smartcard.value.trim().length >= 6) {
-    validateCard();
-  }
-});
-
-provider.addEventListener("change", () => {
-  clearTimeout(debounceTimer);
-  resetValidation();
-  clearMessage(orderMessage);
-
-  if (smartcard.value.trim().length >= 6) {
-    validateCard();
-  }
-});
-
-bouquet.addEventListener("change", updateSelectedBouquet);
-
-walletPurchaseButton.addEventListener(
-  "click",
-  showPurchaseSafetyMessage
+const db=window.supabase.createClient(
+ "https://klgsiayrnvsdssyzghaw.supabase.co",
+ "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np"
 );
+const provider=document.getElementById("provider");
+const decoder=document.getElementById("decoder");
+const decoderHint=document.getElementById("decoderHint");
+const customer=document.getElementById("customer");
+const plansGrid=document.getElementById("plansGrid");
+const planHint=document.getElementById("planHint");
+const result=document.getElementById("result");
+let plansRequest=0,validationRequest=0,selectedPlan=null;
+let verifiedCustomer=null,timer=null;
 
-testButton.addEventListener(
-  "click",
-  showPurchaseSafetyMessage
-);
-
-/* Safe initial state. */
-walletPurchaseButton.disabled = true;
-testButton.disabled = true;
-
-walletPurchaseButton.textContent = "Real Payments Disabled";
-testButton.textContent = "Test Orders Disabled";
-
-if (!window.supabase) {
-  showMessage(
-    message,
-    "Waiting for the Supabase library. Check your connection if this message remains.",
-    "info"
-  );
+function showResult(el,msg){
+ el.textContent=msg;
+ el.style.display="block";
 }
-
+function money(v){
+ const n=Number(v);
+ return Number.isFinite(n)&&n>0?"₦"+n.toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2}):"Price unavailable";
+}
+function emptyPlans(msg){
+ plansGrid.replaceChildren();
+ const d=document.createElement("div");
+ d.className="empty-plans";
+ d.textContent=msg;
+ plansGrid.appendChild(d);
+}
+async function sessionReady(){
+ const {data,error}=await db.auth.getSession();
+ if(error)throw error;
+ if(!data.session){
+  location.href="login.html?next="+encodeURIComponent("cable.html");
+  return false;
+ }
+ return true;
+}
+async function loadPlans(){
+ const id=++plansRequest;
+ selectedPlan=null;
+ result.style.display="none";
+ const p=provider.value;
+ if(!p){
+  emptyPlans("Choose a provider first.");
+  planHint.textContent="Choose a provider to load packages.";
+  return;
+ }
+ emptyPlans("Loading packages…");
+ planHint.textContent="Requesting Billam's catalogue.";
+ try{
+  if(!await sessionReady())return;
+  const {data,error}=await db.functions.invoke("billam-cable-catalog",{
+   body:{action:"plans",provider:p}
+  });
+  if(id!==plansRequest)return;
+  if(error)throw error;
+  if(!data||data.success!==true)throw new Error(data?.error||"Could not load packages.");
+  const list=Array.isArray(data.plans)?data.plans:
+   Array.isArray(data.data?.plans)?data.data.plans:[];
+  const valid=list.filter(x=>
+   x&&String(x.variation_code||"").length>0&&Number.isFinite(Number(x.variation_amount))&&Number(x.variation_amount)>0
+  );
+  if(!valid.length){
+   emptyPlans("No packages are available for this provider right now.");
+   planHint.textContent="No valid packages returned.";
+   return;
+  }
+  plansGrid.replaceChildren();
+  valid.forEach(plan=>{
+   const card=document.createElement("button");
+   card.type="button";
+   card.className="plan-card";
+   const name=document.createElement("span");
+   name.className="plan-name";
+   name.textContent=String(plan.name||plan.package_name||plan.variation_code);
+   const price=document.createElement("span");
+   price.className="plan-price";
+   price.textContent=money(plan.variation_amount);
+   const detail=document.createElement("span");
+   detail.className="plan-detail";
+   detail.textContent="Billam catalogue package";
+   card.append(name,price,detail);
+   card.addEventListener("click",()=>{
+    selectedPlan=plan;
+    plansGrid.querySelectorAll(".plan-card").forEach(c=>c.classList.remove("selected"));
+    card.classList.add("selected");
+    showResult(result,"Package selected for review. Purchases are not enabled.");
+   });
+   plansGrid.appendChild(card);
+  });
+  planHint.textContent=valid.length+" package(s) available.";
+ }catch(e){
+  if(id!==plansRequest)return;
+  emptyPlans("Packages could not be loaded. Please try again.");
+  planHint.textContent="Catalogue unavailable.";
+  showResult(result,e?.message||"Could not load packages.");
+ }
+}
+async function validateDecoder(){
+ const id=++validationRequest;
+ verifiedCustomer=null;
+ customer.style.display="none";
+ const p=provider.value;
+ const d=decoder.value.trim();
+ if(!p||!/^[0-9]{6,20}$/.test(d)){
+  decoderHint.textContent="Enter a provider and a decoder number of 6–20 digits.";
+  return;
+ }
+ decoderHint.textContent="Checking customer details with Billam…";
+ try{
+  if(!await sessionReady())return;
+  const {data,error}=await db.functions.invoke("billam-cable-catalog",{
+   body:{action:"validate",provider:p,decoder:d}
+  });
+  if(id!==validationRequest)return;
+  if(error)throw error;
+  if(!data||data.success!==true){
+   decoderHint.textContent=data?.error||"Billam could not verify this decoder.";
+   return;
+  }
+  verifiedCustomer=data.customer||data.data?.customer||data.data||null;
+  decoderHint.textContent="Decoder validation completed by Billam.";
+  customer.textContent=verifiedCustomer
+   ? "Customer details: "+JSON.stringify(verifiedCustomer)
+   : "Billam accepted the decoder validation. No subscription was purchased.";
+  customer.style.display="block";
+ }catch(e){
+  if(id!==validationRequest)return;
+  decoderHint.textContent=e?.message||"Customer validation failed.";
+ }
+}
+provider.addEventListener("change",()=>{
+ verifiedCustomer=null;
+ customer.style.display="none";
+ decoderHint.textContent="Customer validation starts automatically when details are complete.";
+ loadPlans();
+ clearTimeout(timer);
+ timer=setTimeout(validateDecoder,250);
+});
+decoder.addEventListener("input",()=>{
+ clearTimeout(timer);
+ timer=setTimeout(validateDecoder,650);
+});
+loadPlans();
 </script>
-
 <script src="auth-guard.js"></script>
 </body>
 </html>
