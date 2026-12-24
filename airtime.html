@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10091f">
   <title>Buy Airtime | Tele-Hub</title>
+
   <style>
     :root {
       --bg: #0b0713;
@@ -18,7 +20,11 @@
       --success: #70e0ac;
       --danger: #ff8585;
     }
-    * { box-sizing: border-box; }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       padding: 24px 15px 40px;
@@ -26,11 +32,13 @@
       color: #f7f3ff;
       font-family: Arial, Helvetica, sans-serif;
     }
+
     main {
       width: 100%;
       max-width: 650px;
       margin: auto;
     }
+
     .topbar {
       display: flex;
       align-items: center;
@@ -38,11 +46,16 @@
       gap: 12px;
       margin-bottom: 28px;
     }
+
     .brand {
       font-size: 28px;
       font-weight: 800;
     }
-    .brand span { color: var(--light); }
+
+    .brand span {
+      color: var(--light);
+    }
+
     .back {
       display: inline-block;
       padding: 11px 14px;
@@ -54,34 +67,41 @@
       font-size: 13px;
       white-space: nowrap;
     }
+
     .eyebrow {
       color: var(--light);
       font-size: 12px;
       font-weight: 800;
       letter-spacing: 3px;
     }
+
     h1 {
       margin: 12px 0;
       font-size: clamp(30px, 7vw, 40px);
     }
+
     .muted {
       color: var(--muted);
       font-size: 14px;
       line-height: 1.7;
     }
-    .notice, .panel {
+
+    .notice,
+    .panel {
       padding: 20px;
       margin: 18px 0;
       border: 1px solid var(--border);
       border-radius: 18px;
       background: var(--panel);
     }
+
     .notice {
       background: var(--panel2);
       color: var(--silver);
       font-size: 13px;
       line-height: 1.8;
     }
+
     .field-label {
       display: block;
       margin: 20px 0 10px;
@@ -89,11 +109,13 @@
       font-size: 14px;
       font-weight: 700;
     }
+
     .networks {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
+
     .network {
       display: flex;
       align-items: center;
@@ -105,15 +127,18 @@
       background: var(--panel2);
       cursor: pointer;
     }
+
     .network:has(input:checked) {
       border-color: var(--purple);
       background: #21152d;
     }
+
     .network input {
       width: 18px;
       height: 18px;
       accent-color: var(--purple);
     }
+
     input[type="tel"],
     input[type="number"] {
       width: 100%;
@@ -125,21 +150,25 @@
       color: white;
       font-size: 16px;
     }
+
     input:focus {
       outline: 2px solid var(--purple);
       outline-offset: 2px;
     }
+
     .hint {
       color: var(--muted);
       font-size: 12px;
       line-height: 1.6;
     }
+
     .quick {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
       margin-top: 12px;
     }
+
     .quick button {
       min-height: 44px;
       padding: 10px 4px;
@@ -150,10 +179,12 @@
       font-weight: 700;
       cursor: pointer;
     }
+
     .quick button.active {
       border-color: var(--purple);
       background: #29183a;
     }
+
     .summary {
       margin-top: 20px;
       padding: 16px;
@@ -161,11 +192,13 @@
       border-radius: 14px;
       background: var(--panel2);
     }
+
     .summary h2 {
       margin-top: 0;
       font-size: 18px;
       color: var(--light);
     }
+
     .summary-row {
       display: flex;
       justify-content: space-between;
@@ -174,15 +207,21 @@
       margin: 15px 0;
       font-size: 14px;
     }
-    .summary-row span { color: var(--muted); }
+
+    .summary-row span {
+      color: var(--muted);
+    }
+
     .summary-row strong {
       text-align: right;
       overflow-wrap: anywhere;
     }
+
     #total {
       color: var(--light);
       font-size: 20px;
     }
+
     .submit {
       width: 100%;
       min-height: 54px;
@@ -196,10 +235,12 @@
       font-weight: 800;
       cursor: pointer;
     }
+
     button:disabled {
       opacity: .55;
       cursor: not-allowed;
     }
+
     #result {
       display: none;
       margin-top: 18px;
@@ -211,81 +252,116 @@
       overflow-wrap: anywhere;
       font-size: 13px;
     }
+
     #result.info {
       display: block;
       background: #211635;
       color: var(--silver);
     }
+
     #result.success {
       display: block;
       background: #102a21;
       color: var(--success);
     }
+
     #result.error {
       display: block;
       background: #30171d;
       color: var(--danger);
     }
+
     footer {
       margin-top: 30px;
       text-align: center;
       color: #82788f;
       font-size: 12px;
     }
-    a { color: var(--light); }
+
+    a {
+      color: var(--light);
+    }
+
     @media (max-width: 380px) {
-      body { padding: 15px 12px 30px; }
-      .panel { padding: 14px; }
-      .brand { font-size: 24px; }
-      .back { padding: 10px; font-size: 12px; }
-      .network { font-size: 13px; }
+      body {
+        padding: 15px 12px 30px;
+      }
+
+      .panel {
+        padding: 14px;
+      }
+
+      .brand {
+        font-size: 24px;
+      }
+
+      .back {
+        padding: 10px;
+        font-size: 12px;
+      }
+
+      .network {
+        font-size: 13px;
+      }
     }
   </style>
 </head>
+
 <body>
 <main>
   <header class="topbar">
     <div class="brand">Tele<span>Hub</span></div>
     <a class="back" href="dashboard.html">← Dashboard</a>
   </header>
+
   <div class="eyebrow">STAY CONNECTED</div>
   <h1>Buy Airtime</h1>
+
   <p class="muted">
     Select a network, enter the recipient's phone number and choose
     an airtime amount.
   </p>
+
   <div class="notice">
-    <strong id="catalogueHeading">Connecting to airtime service…</strong>
+    <strong id="catalogueHeading">Choose a network</strong>
     <div id="catalogueStatus" aria-live="polite">
-      Tele-Hub is checking the Billam catalogue automatically.
+      Billam availability will be checked automatically when you
+      select a network.
     </div>
     Real airtime purchases are not enabled yet. No wallet funds
-    will be deducted on this page.
+    should be deducted through this page.
   </div>
+
   <section class="panel">
     <form id="airtimeForm">
       <span class="field-label">Choose network</span>
+
       <div class="networks">
         <label class="network">
           <input type="radio" name="network" value="mtn" required>
           MTN
         </label>
+
         <label class="network">
           <input type="radio" name="network" value="airtel" required>
           Airtel
         </label>
+
         <label class="network">
           <input type="radio" name="network" value="glo" required>
           Glo
         </label>
+
         <label class="network">
           <input type="radio" name="network" value="9mobile" required>
           9mobile / T2
         </label>
       </div>
+
       <label class="field-label" for="phone">
         Recipient phone number
       </label>
+
       <input
         id="phone"
         type="tel"
@@ -296,12 +372,15 @@
         pattern="0[789][01][0-9]{8}"
         required
       >
+
       <p class="hint">
         Enter an 11-digit Nigerian mobile number.
       </p>
+
       <label class="field-label" for="amount">
         Airtime amount (₦)
       </label>
+
       <input
         id="amount"
         type="number"
@@ -312,6 +391,7 @@
         placeholder="Enter amount"
         required
       >
+
       <div class="quick" aria-label="Quick airtime amounts">
         <button type="button" data-amount="100">₦100</button>
         <button type="button" data-amount="200">₦200</button>
@@ -320,56 +400,74 @@
         <button type="button" data-amount="2000">₦2,000</button>
         <button type="button" data-amount="5000">₦5,000</button>
       </div>
+
       <div class="summary" aria-live="polite">
         <h2>Order Summary</h2>
+
         <div class="summary-row">
           <span>Network</span>
           <strong id="sumNetwork">Not selected</strong>
         </div>
+
         <div class="summary-row">
           <span>Recipient phone</span>
           <strong id="sumPhone">Not entered</strong>
         </div>
+
         <div class="summary-row">
           <span>Airtime amount</span>
           <strong id="total">₦0</strong>
         </div>
+
         <div class="summary-row">
           <span>Payment method</span>
           <strong>Tele-Hub wallet</strong>
         </div>
+
         <div class="summary-row">
           <span>Purchase status</span>
-          <strong id="purchaseStatus">Not available yet</strong>
+          <strong id="purchaseStatus">Purchases disabled</strong>
         </div>
       </div>
+
       <button class="submit" id="submitButton" type="submit" disabled>
-        Airtime Purchases Coming Soon
+        Select a Network First
       </button>
+
       <p class="hint">
-        The purchase button will be enabled after the Billam purchase
-        integration, wallet debit safeguards, order processing and
-        refund handling have been verified.
+        Availability checks do not confirm a completed purchase.
+        Real purchases remain disabled until the backend, wallet
+        reservation, provider responses and refund handling have
+        been fully verified.
       </p>
     </form>
+
     <div id="result" role="status" aria-live="polite"></div>
   </section>
+
   <p class="muted">
     <a href="orders.html">View My Orders</a>
   </p>
+
   <footer>Tele-Hub · Airtime services</footer>
 </main>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 "use strict";
+
 const SUPABASE_URL =
   "https://klgsiayrnvsdssyzghaw.supabase.co";
+
 const SUPABASE_PUBLISHABLE_KEY =
   "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
+
 const db = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_PUBLISHABLE_KEY
 );
+
 const form = document.getElementById("airtimeForm");
 const phoneInput = document.getElementById("phone");
 const amountInput = document.getElementById("amount");
@@ -377,18 +475,26 @@ const submitButton = document.getElementById("submitButton");
 const result = document.getElementById("result");
 const catalogueHeading = document.getElementById("catalogueHeading");
 const catalogueStatus = document.getElementById("catalogueStatus");
+const purchaseStatus = document.getElementById("purchaseStatus");
+
 const networkNames = {
   mtn: "MTN",
   airtel: "Airtel",
   glo: "Glo",
   "9mobile": "9mobile / T2"
 };
+
 let catalogueLoading = false;
+let catalogueReadyFor = "";
+let requestInProgress = false;
+let requestNumber = 0;
+
 function networkValue() {
   return document.querySelector(
     'input[name="network"]:checked'
   )?.value || "";
 }
+
 function formatNaira(value) {
   return new Intl.NumberFormat("en-NG", {
     style: "currency",
@@ -396,42 +502,103 @@ function formatNaira(value) {
     maximumFractionDigits: 2
   }).format(value);
 }
+
 function showMessage(message, type = "info") {
   result.style.display = "block";
   result.className = type;
   result.textContent = String(message);
 }
+
+function validatePhone(phone) {
+  return /^0[789][01]\d{8}$/.test(phone);
+}
+
+function validAmount() {
+  const raw = amountInput.value.trim();
+  const amount = Number(raw);
+
+  return raw !== "" &&
+    Number.isSafeInteger(amount) &&
+    amount >= 50 &&
+    amount <= 50000 &&
+    amount % 50 === 0;
+}
+
+function updateButton() {
+  const network = networkValue();
+
+  const valid = Boolean(
+    network &&
+    catalogueReadyFor === network &&
+    validatePhone(phoneInput.value.trim()) &&
+    validAmount() &&
+    !catalogueLoading &&
+    !requestInProgress
+  );
+
+  submitButton.disabled = !valid;
+
+  if (requestInProgress) {
+    submitButton.textContent = "Checking…";
+  } else if (catalogueLoading) {
+    submitButton.textContent = "Checking Availability…";
+  } else if (!network) {
+    submitButton.textContent = "Select a Network First";
+  } else if (catalogueReadyFor !== network) {
+    submitButton.textContent = "Checking Network…";
+  } else {
+    submitButton.textContent = "Continue (Purchase Disabled)";
+  }
+
+  purchaseStatus.textContent = "Real purchases disabled";
+}
+
 function updateSummary() {
   const network = networkValue();
   const phone = phoneInput.value.trim();
   const amount = Number(amountInput.value);
+
   document.getElementById("sumNetwork").textContent =
     networkNames[network] || "Not selected";
+
   document.getElementById("sumPhone").textContent =
     phone || "Not entered";
+
   document.getElementById("total").textContent =
     amountInput.value &&
     Number.isFinite(amount) &&
     amount > 0
       ? formatNaira(amount)
       : "₦0";
+
+  updateButton();
 }
+
 document.querySelectorAll(
   'input[name="network"]'
 ).forEach(input => {
-  input.addEventListener("change", updateSummary);
+  input.addEventListener("change", () => {
+    catalogueReadyFor = "";
+    updateSummary();
+    loadAirtimeCatalogue(input.value);
+  });
 });
+
 phoneInput.addEventListener("input", updateSummary);
 amountInput.addEventListener("input", updateSummary);
+
 document.querySelectorAll("[data-amount]").forEach(button => {
   button.addEventListener("click", () => {
     amountInput.value = button.dataset.amount;
+
     document.querySelectorAll("[data-amount]").forEach(item => {
       item.classList.toggle("active", item === button);
     });
+
     updateSummary();
   });
 });
+
 amountInput.addEventListener("input", () => {
   document.querySelectorAll("[data-amount]").forEach(button => {
     button.classList.toggle(
@@ -440,84 +607,251 @@ amountInput.addEventListener("input", () => {
     );
   });
 });
-function validatePhone(phone) {
-  return /^0[789][01]\d{8}$/.test(phone);
-}
+
 /*
- * Automatically check the Billam catalogue when the page loads.
- * This does not submit a purchase or deduct wallet funds.
+ * Automatically verify the selected network.
+ * This must be a read-only catalogue operation.
  */
-async function loadAirtimeCatalogue() {
-  if (catalogueLoading) return;
+async function loadAirtimeCatalogue(network) {
+  if (!network || catalogueLoading) return;
+
+  const thisRequest = ++requestNumber;
+
   catalogueLoading = true;
+  catalogueReadyFor = "";
+
   catalogueHeading.textContent = "Checking airtime availability…";
   catalogueStatus.textContent =
-    "Contacting the Billam catalogue. Please wait.";
+    `Checking Billam availability for ${networkNames[network]}.`;
+
+  updateButton();
+
   try {
     const { data: authData, error: authError } =
       await db.auth.getUser();
+
     if (authError || !authData?.user) {
       throw new Error(
-        "Please sign in to Tele-Hub to check airtime availability."
+        "Please sign in to Tele-Hub before checking airtime."
       );
     }
+
     const { data, error } = await db.functions.invoke(
       "billam-airtime-catalog",
-      { body: {} }
+      {
+        body: { network }
+      }
     );
+
     if (error) {
       throw new Error(
-        error.message || "The airtime catalogue request failed."
+        error.message || "The catalogue request failed."
       );
     }
+
     if (!data || typeof data !== "object" || data.success !== true) {
       throw new Error(
         data?.error ||
         data?.message ||
-        "The catalogue did not confirm success."
+        "Billam did not confirm catalogue availability."
       );
     }
-    catalogueHeading.textContent = "Catalogue connection successful";
+
+    if (thisRequest !== requestNumber) return;
+
+    catalogueReadyFor = network;
+
+    catalogueHeading.textContent =
+      `${networkNames[network]} catalogue connected`;
+
     catalogueStatus.textContent =
-      "Billam returned a successful catalogue response. " +
-      "Real airtime purchases are still disabled until the " +
-      "purchase and refund flow is verified.";
+      "Availability check succeeded. Real airtime purchases remain " +
+      "disabled while the purchase and refund flow is verified.";
+
     showMessage(
-      "Airtime catalogue checked automatically.\n\n" +
-      "Billam responded successfully. No airtime was purchased " +
-      "and no wallet funds were deducted.",
+      `${networkNames[network]} catalogue check succeeded.\n\n` +
+      "No airtime was purchased. No wallet funds were deducted.",
       "success"
     );
   } catch (error) {
-    catalogueHeading.textContent = "Airtime availability not confirmed";
+    if (thisRequest !== requestNumber) return;
+
+    catalogueReadyFor = "";
+
+    catalogueHeading.textContent =
+      "Airtime availability not confirmed";
+
     catalogueStatus.textContent =
-      "The automatic catalogue check could not be confirmed. " +
-      "You can still view this page, but purchases are unavailable.";
+      "The network catalogue could not be confirmed. Try again later.";
+
     showMessage(
-      "Automatic catalogue check failed.\n\n" +
-      (error.message || "Please try again later.") +
+      (error.message || "Catalogue check failed.") +
       "\n\nNo airtime purchase was requested.",
       "error"
     );
   } finally {
-    catalogueLoading = false;
+    if (thisRequest === requestNumber) {
+      catalogueLoading = false;
+      updateButton();
+    }
   }
 }
+
 /*
- * Do not create a fake pending order or call a purchase endpoint here.
- * Live purchases must be implemented and verified on the server first.
+ * Safe integration check.
+ *
+ * The server must keep LIVE_PURCHASES_ENABLED = false.
+ * Do not interpret a successful HTTP response as proof of a purchase.
  */
-form.addEventListener("submit", event => {
+form.addEventListener("submit", async event => {
   event.preventDefault();
+
+  if (requestInProgress) return;
+
+  const network = networkValue();
+  const phone = phoneInput.value.trim();
+  const amount = Number(amountInput.value);
+
+  if (
+    !network ||
+    catalogueReadyFor !== network ||
+    !validatePhone(phone) ||
+    !validAmount()
+  ) {
+    showMessage(
+      "Choose a verified network, enter a valid Nigerian phone " +
+      "number, and enter an amount from ₦50 to ₦50,000 in multiples " +
+      "of ₦50.",
+      "error"
+    );
+    return;
+  }
+
+  const { data: authData, error: authError } =
+    await db.auth.getUser();
+
+  if (authError || !authData?.user) {
+    showMessage(
+      "Your sign-in could not be verified. Please sign in again.",
+      "error"
+    );
+    return;
+  }
+
+  requestInProgress = true;
+  updateButton();
+
+  purchaseStatus.textContent = "Checking server safety gate";
+
   showMessage(
-    "Real airtime purchases are not enabled yet. " +
-    "No order was created and no wallet funds were deducted.",
+    "Checking whether the server blocks live purchases. " +
+    "This page must not complete a purchase.",
     "info"
   );
+
+  try {
+    const idempotencyKey =
+      "th-airtime-" + crypto.randomUUID();
+
+    const { data, error } = await db.functions.invoke(
+      "billam-wallet-airtime-purchase",
+      {
+        body: {
+          network,
+          phone,
+          amount,
+          idempotency_key: idempotencyKey
+        }
+      }
+    );
+
+    if (error) {
+      let serverMessage = error.message || "";
+
+      try {
+        if (
+          error.context &&
+          typeof error.context.json === "function"
+        ) {
+          const body = await error.context.json();
+
+          serverMessage =
+            body?.error ||
+            body?.message ||
+            serverMessage;
+        }
+      } catch (_) {
+        // Retain the original error if no JSON body is available.
+      }
+
+      if (
+        /PURCHASES_DISABLED|purchases? (are )?disabled|not enabled/i
+          .test(serverMessage)
+      ) {
+        purchaseStatus.textContent = "Purchases disabled";
+
+        showMessage(
+          "The server blocked the purchase, as intended.\n\n" +
+          "No completed airtime purchase was confirmed. " +
+          "No wallet deduction should have occurred.",
+          "info"
+        );
+      } else {
+        purchaseStatus.textContent = "Request not confirmed";
+
+        showMessage(
+          "The server did not confirm the request.\n\n" +
+          serverMessage +
+          "\n\nCheck Supabase function logs before retrying. " +
+          "Do not assume a purchase succeeded.",
+          "error"
+        );
+      }
+
+      return;
+    }
+
+    if (
+      data?.code === "PURCHASES_DISABLED" ||
+      data?.error === "PURCHASES_DISABLED"
+    ) {
+      purchaseStatus.textContent = "Purchases disabled";
+
+      showMessage(
+        "The server safely blocked the purchase. " +
+        "No airtime purchase was confirmed.",
+        "info"
+      );
+
+      return;
+    }
+
+    purchaseStatus.textContent = "Requires verification";
+
+    showMessage(
+      "The server returned a response, but this page cannot " +
+      "treat it as a completed airtime purchase.\n\n" +
+      "Real purchases remain disabled pending backend verification.",
+      "info"
+    );
+  } catch (error) {
+    purchaseStatus.textContent = "Request not confirmed";
+
+    showMessage(
+      "The request could not be confirmed.\n\n" +
+      (error.message || "Please check the connection.") +
+      "\n\nDo not assume an airtime purchase succeeded.",
+      "error"
+    );
+  } finally {
+    requestInProgress = false;
+    updateButton();
+  }
 });
+
 updateSummary();
-loadAirtimeCatalogue();
 </script>
+
 <script src="auth-guard.js"></script>
 </body>
 </html>
