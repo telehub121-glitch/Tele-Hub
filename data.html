@@ -1,8 +1,9 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0b0811">
   <title>Buy Data | Tele-Hub</title>
 
@@ -12,172 +13,197 @@
       --panel: #17111f;
       --panel2: #100c17;
       --purple: #bd83ff;
-      --border: #382747;
-      --text: #f6f1fc;
-      --muted: #b5a9c3;
-      --silver: #e4e0eb;
+      --purple-dark: #8e4fe0;
+      --text: #f4effa;
+      --muted: #a69bb5;
+      --border: #342640;
+      --error: #ff929e;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
-      padding: 16px;
-      background: var(--bg);
+      min-height: 100vh;
+      padding: 20px 15px 40px;
+      background:
+        radial-gradient(
+          circle at top right,
+          rgba(142, 79, 224, 0.13),
+          transparent 35%
+        ),
+        var(--bg);
       color: var(--text);
-      font-family: Arial, sans-serif;
+      font-family: Arial, Helvetica, sans-serif;
     }
 
-    main {
-      max-width: 650px;
-      margin: auto;
+    .container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
     }
 
-    .topbar {
+    header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin: 18px 0 28px;
+      margin-bottom: 28px;
     }
 
-    .brand {
-      font-size: 22px;
-      font-weight: 800;
-      margin: 0;
-    }
-
-    .brand span,
-    .eyebrow {
-      color: var(--purple);
-    }
-
-    .back {
-      color: var(--silver);
-      text-decoration: none;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      padding: 9px 13px;
-      border-radius: 11px;
-      font-size: 13px;
+    .logo {
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: 1px;
       white-space: nowrap;
     }
 
+    .logo span {
+      color: var(--purple);
+    }
+
+    /* Large Dashboard button matching the Airtime page */
+    .back {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+      font-size: 16px;
+      font-weight: 700;
+      border: 2px solid var(--purple-dark);
+      background: rgba(189, 131, 255, 0.12);
+      padding: 21px 27px;
+      border-radius: 25px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .back:hover {
+      border-color: var(--purple);
+      background: rgba(189, 131, 255, 0.2);
+    }
+
+    .heading {
+      margin-bottom: 22px;
+    }
+
     .eyebrow {
-      font-size: 12px;
-      font-weight: 800;
+      color: var(--purple);
+      font-size: 11px;
+      font-weight: bold;
       letter-spacing: 2px;
+      text-transform: uppercase;
     }
 
     h1 {
-      margin: 8px 0;
-      font-size: 30px;
+      margin: 9px 0;
+      font-size: clamp(27px, 6vw, 36px);
     }
 
-    .muted,
-    .hint {
+    .subtitle {
       color: var(--muted);
-      line-height: 1.6;
-      font-size: 13px;
-    }
-
-    .panel {
-      margin: 18px 0;
-      padding: 18px;
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      background: var(--panel);
-    }
-
-    .field-label {
-      display: block;
-      margin: 20px 0 10px;
       font-size: 14px;
-      font-weight: 700;
+      line-height: 1.7;
+      margin: 0;
     }
 
-    .networks,
-    .types,
+    .card {
+      background: linear-gradient(145deg, var(--panel), var(--panel2));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 21px;
+      margin-bottom: 18px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.18);
+    }
+
+    .card h2 {
+      font-size: 17px;
+      margin: 0 0 20px;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 9px;
+    }
+
+    input,
+    select {
+      display: block;
+      width: 100%;
+      min-height: 49px;
+      background: #0d0913;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 13px;
+      outline: none;
+      font-size: 15px;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(189, 131, 255, 0.1);
+    }
+
+    input::placeholder {
+      color: #756a82;
+    }
+
+    select:disabled {
+      opacity: 0.7;
+    }
+
+    .plans-heading {
+      margin: 24px 0 12px;
+      font-size: 15px;
+    }
+
     .plans-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .network,
-    .type-option {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 14px 10px;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      background: var(--panel2);
-      cursor: pointer;
-    }
-
-    .type-option {
-      justify-content: center;
-      min-height: 52px;
-      font-size: 14px;
-    }
-
-    .network:has(input:checked),
-    .type-option:has(input:checked) {
-      border-color: var(--purple);
-      background: #21152d;
-    }
-
-    input[type="radio"] {
-      accent-color: var(--purple);
-    }
-
-    input[type="tel"] {
-      width: 100%;
-      padding: 14px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--panel2);
-      color: var(--text);
-      font-size: 16px;
-    }
-
-    input:focus-visible,
-    button:focus-visible,
-    a:focus-visible {
-      outline: 2px solid var(--purple);
-      outline-offset: 3px;
-    }
-
-    .plans-grid {
-      margin-top: 14px;
+      gap: 12px;
     }
 
     .plan-card {
       width: 100%;
       min-width: 0;
-      padding: 15px 10px;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      background: var(--panel2);
-      color: var(--text);
       text-align: left;
-      overflow-wrap: anywhere;
-      line-height: 1.5;
+      background: #100c17;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 15px 12px;
       cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      overflow-wrap: anywhere;
+    }
+
+    .plan-card:hover {
+      border-color: var(--purple-dark);
     }
 
     .plan-card.selected {
-      border-color: var(--purple);
-      background: #281938;
-      box-shadow: 0 0 0 1px var(--purple);
+      border: 2px solid var(--purple);
+      background: rgba(189, 131, 255, 0.1);
     }
 
     .plan-name {
       display: block;
-      margin-bottom: 7px;
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 700;
+      line-height: 1.5;
+      margin-bottom: 7px;
     }
 
     .plan-price {
@@ -187,600 +213,769 @@
       font-weight: 800;
     }
 
-    .plan-detail {
+    .plan-description {
       display: block;
-      margin-top: 5px;
       color: var(--muted);
       font-size: 12px;
+      margin-top: 7px;
+      line-height: 1.5;
     }
 
-    .empty-plans {
+    .empty-state {
       grid-column: 1 / -1;
       padding: 16px;
       border: 1px dashed var(--border);
-      border-radius: 13px;
+      border-radius: 12px;
       color: var(--muted);
       font-size: 13px;
-      line-height: 1.6;
+      line-height: 1.7;
     }
 
     .summary {
-      margin-top: 20px;
-      padding: 15px;
+      background: rgba(189, 131, 255, 0.07);
       border: 1px solid var(--border);
       border-radius: 13px;
-      background: var(--panel2);
+      padding: 15px;
+      margin: 22px 0 18px;
     }
 
-    .summary div {
+    .summary-row {
       display: flex;
       justify-content: space-between;
+      align-items: flex-start;
       gap: 12px;
-      margin: 10px 0;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       font-size: 13px;
     }
 
-    .summary span {
+    .summary-row:last-child {
+      border-bottom: 0;
+    }
+
+    .summary-row span:first-child {
       color: var(--muted);
     }
 
-    .summary strong {
+    .summary-row strong {
       text-align: right;
       overflow-wrap: anywhere;
     }
 
-    #price {
+    .amount {
       color: var(--purple);
-      font-size: 20px;
+      font-size: 21px;
     }
 
-    .action-button {
+    .pay-button {
       width: 100%;
-      margin-top: 18px;
-      padding: 15px;
+      min-height: 49px;
       border: 0;
       border-radius: 12px;
-      background: var(--purple);
-      color: #170d22;
+      padding: 13px 16px;
+      background: linear-gradient(100deg, var(--purple-dark), var(--purple));
+      color: #160b20;
+      font-size: 14px;
       font-weight: 800;
-      font-size: 15px;
-      opacity: .55;
       cursor: not-allowed;
+      opacity: 0.55;
     }
 
-    .action-button:disabled {
-      opacity: .55;
+    .pay-button:disabled {
       cursor: not-allowed;
+      opacity: 0.55;
     }
 
-    #result {
+    .error-message {
       display: none;
-      margin-top: 16px;
-      padding: 14px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow-wrap: anywhere;
-      line-height: 1.6;
+      margin-top: 14px;
+      padding: 12px;
+      border: 1px solid rgba(255, 146, 158, 0.3);
+      border-radius: 10px;
+      color: var(--error);
       font-size: 13px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
     }
 
-    a {
-      color: var(--purple);
-    }
-
-    @media (max-width: 380px) {
-      .topbar {
-        gap: 8px;
+    @media (max-width: 400px) {
+      body {
+        padding: 15px 11px 30px;
       }
 
-      .brand {
+      .logo {
         font-size: 20px;
       }
 
       .back {
-        padding: 9px;
-        font-size: 12px;
+        font-size: 14px;
+        padding: 17px 17px;
+        border-radius: 22px;
       }
 
-      .panel {
-        padding: 13px;
+      header {
+        gap: 8px;
+      }
+
+      .card {
+        padding: 16px;
+      }
+
+      .plans-grid {
+        gap: 9px;
+      }
+
+      .plan-card {
+        padding: 12px 10px;
       }
     }
   </style>
 </head>
 
 <body>
-<main>
-  <header class="topbar">
-    <div class="brand">TELE<span>HUB</span></div>
-    <a class="back" href="dashboard.html">← Dashboard</a>
-  </header>
-
-  <div class="eyebrow">STAY CONNECTED</div>
-  <h1>Buy Data</h1>
-
-  <p class="muted">
-    Choose your network, enter the recipient's phone number,
-    and select SME or Gifting to view available plans.
-  </p>
-
-  <section class="panel">
-    <label class="field-label">1. Choose network</label>
-
-    <div class="networks">
-      <label class="network">
-        <input type="radio" name="network" value="MTN">
-        MTN
-      </label>
-
-      <label class="network">
-        <input type="radio" name="network" value="AIRTEL">
-        Airtel
-      </label>
-
-      <label class="network">
-        <input type="radio" name="network" value="GLO">
-        Glo
-      </label>
-
-      <label class="network">
-        <input type="radio" name="network" value="9MOBILE">
-        9mobile
-      </label>
-    </div>
-
-    <label class="field-label" for="phone">
-      2. Recipient phone number
-    </label>
-
-    <input
-      id="phone"
-      type="tel"
-      inputmode="numeric"
-      autocomplete="tel-national"
-      placeholder="08012345678"
-      maxlength="11"
-      aria-describedby="phoneHint"
-    >
-
-    <p class="hint" id="phoneHint">
-      Enter the 11-digit Nigerian number that will receive the data.
-    </p>
-
-    <label class="field-label">3. Choose data type</label>
-
-    <div class="types">
-      <label class="type-option">
-        <input type="radio" name="dataType" value="SME">
-        SME
-      </label>
-
-      <label class="type-option">
-        <input type="radio" name="dataType" value="Gifting">
-        Gifting
-      </label>
-    </div>
-
-    <label class="field-label">4. Available plans</label>
-
-    <p class="hint" id="planHint" aria-live="polite">
-      Choose a network to load its catalogue.
-    </p>
-
-    <div class="plans-grid" id="plansGrid" aria-live="polite">
-      <div class="empty-plans">
-        Select a network to begin.
-      </div>
-    </div>
-
-    <div class="summary" aria-live="polite">
-      <div>
-        <span>Network</span>
-        <strong id="networkSummary">Not selected</strong>
-      </div>
-
-      <div>
-        <span>Recipient</span>
-        <strong id="phoneSummary">Not entered</strong>
-      </div>
-
-      <div>
-        <span>Data type</span>
-        <strong id="typeSummary">Not selected</strong>
-      </div>
-
-      <div>
-        <span>Selected plan</span>
-        <strong id="planSummary">Not selected</strong>
-      </div>
-
-      <div>
-        <span>Price</span>
-        <strong id="price">₦0</strong>
-      </div>
-    </div>
-
-    <button
-      type="button"
-      class="action-button"
-      id="payButton"
-      disabled
-      aria-disabled="true"
-    >
-      Pay
-    </button>
-
-    <div id="result" role="status" aria-live="polite"></div>
-  </section>
-
-  <p class="muted">
-    <a href="orders.html">View My Orders</a>
-  </p>
-</main>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-"use strict";
-
-const SUPABASE_URL =
-  "https://klgsiayrnvsdssyzghaw.supabase.co";
-
-const SUPABASE_KEY =
-  "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
-
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-const phoneInput = document.getElementById("phone");
-const plansGrid = document.getElementById("plansGrid");
-const planHint = document.getElementById("planHint");
-const result = document.getElementById("result");
-const payButton = document.getElementById("payButton");
-
-let allPlans = [];
-let loadedNetwork = "";
-let selectedPlan = null;
-let requestNumber = 0;
-let catalogueLoading = false;
-
-function selectedNetwork() {
-  return document.querySelector(
-    'input[name="network"]:checked'
-  )?.value || "";
-}
-
-function selectedType() {
-  return document.querySelector(
-    'input[name="dataType"]:checked'
-  )?.value || "";
-}
-
-function validPhone() {
-  return /^0[0-9]{10}$/.test(phoneInput.value.trim());
-}
-
-function validPlan(plan) {
-  if (!plan) return false;
-
-  const id = Number(plan.plan_id ?? plan.id);
-  const price = Number(plan.selling_price);
-
-  return Number.isSafeInteger(id) &&
-    id > 0 &&
-    Number.isFinite(price) &&
-    price > 0;
-}
-
-function money(value) {
-  const amount = Number(value);
-
-  if (!Number.isFinite(amount) || amount <= 0) {
-    return "Price unavailable";
-  }
-
-  return "₦" + amount.toLocaleString("en-NG", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
-}
-
-function updateSummary() {
-  document.getElementById("networkSummary").textContent =
-    selectedNetwork() || "Not selected";
-
-  document.getElementById("phoneSummary").textContent =
-    phoneInput.value.trim() || "Not entered";
-
-  document.getElementById("typeSummary").textContent =
-    selectedType() || "Not selected";
-
-  document.getElementById("planSummary").textContent =
-    selectedPlan ? selectedPlan.name : "Not selected";
-
-  document.getElementById("price").textContent =
-    selectedPlan ? money(selectedPlan.selling_price) : "₦0";
-
-  /*
-   * Payment remains disabled until the purchase and payment
-   * safeguards have been verified.
-   */
-  payButton.disabled = true;
-  payButton.setAttribute("aria-disabled", "true");
-}
-
-/*
- * Identify only plans with a clear SME or Gifting category.
- * Do not guess if the provider's labels are ambiguous.
- */
-function classifyPlan(plan) {
-  if (!plan) return "";
-
-  const name = String(plan.name || "")
-    .toLowerCase()
-    .replace(/[_-]+/g, " ");
-
-  const nameHasSME = /\bsme\b/.test(name);
-  const nameHasGifting = /\bgifting\b|\bgift\b/.test(name);
-
-  if (nameHasSME && !nameHasGifting) return "SME";
-  if (nameHasGifting && !nameHasSME) return "Gifting";
-
-  const fields = [
-    plan.plan_type,
-    plan.category
-  ]
-    .filter(value => value !== null && value !== undefined)
-    .map(value => String(value).toLowerCase())
-    .join(" ")
-    .replace(/[_-]+/g, " ");
-
-  const fieldHasSME = /\bsme\b/.test(fields);
-  const fieldHasGifting = /\bgifting\b|\bgift\b/.test(fields);
-
-  if (fieldHasSME && !fieldHasGifting) return "SME";
-  if (fieldHasGifting && !fieldHasSME) return "Gifting";
-
-  return "";
-}
-
-function showEmpty(message) {
-  const box = document.createElement("div");
-  box.className = "empty-plans";
-  box.textContent = message;
-  plansGrid.appendChild(box);
-}
-
-function renderPlans() {
-  selectedPlan = null;
-  plansGrid.replaceChildren();
-
-  const network = selectedNetwork();
-  const type = selectedType();
-
-  if (!network) {
-    showEmpty("Choose a network first.");
-    planHint.textContent = "Choose your network.";
-    updateSummary();
-    return;
-  }
-
-  if (!validPhone()) {
-    showEmpty("Enter a valid 11-digit Nigerian phone number.");
-    planHint.textContent = "Enter the recipient's phone number.";
-    updateSummary();
-    return;
-  }
-
-  if (!type) {
-    showEmpty("Choose SME or Gifting to see matching plans.");
-    planHint.textContent = "Select a data type.";
-    updateSummary();
-    return;
-  }
-
-  if (catalogueLoading || loadedNetwork !== network) {
-    showEmpty("Loading available plans…");
-    planHint.textContent = "Loading available plans.";
-    updateSummary();
-    return;
-  }
-
-  const matchingPlans = allPlans.filter(plan =>
-    classifyPlan(plan) === type && validPlan(plan)
-  );
-
-  if (!matchingPlans.length) {
-    showEmpty(
-      "No " + type + " plans are currently listed for " +
-      network + ". Try the other data type."
-    );
-
-    planHint.textContent =
-      "Only plans matching the selected data type are displayed.";
-
-    updateSummary();
-    return;
-  }
-
-  matchingPlans.forEach(plan => {
-    const card = document.createElement("button");
-
-    card.type = "button";
-    card.className = "plan-card";
-    card.setAttribute(
-      "aria-label",
-      plan.name + ", " + money(plan.selling_price)
-    );
-    card.setAttribute("aria-pressed", "false");
-
-    const name = document.createElement("span");
-    name.className = "plan-name";
-    name.textContent = plan.name;
-
-    const price = document.createElement("span");
-    price.className = "plan-price";
-    price.textContent = money(plan.selling_price);
-
-    const details = document.createElement("span");
-    details.className = "plan-detail";
-
-    const parts = [];
-
-    if (plan.size) parts.push(plan.size);
-    if (plan.validity) parts.push(plan.validity);
-
-    details.textContent =
-      parts.join(" · ") || "Data plan";
-
-    card.append(name, price, details);
-
-    card.addEventListener("click", () => {
-      selectedPlan = plan;
-
-      plansGrid.querySelectorAll(".plan-card")
-        .forEach(item => {
-          item.classList.remove("selected");
-          item.setAttribute("aria-pressed", "false");
+  <main class="container">
+
+    <header>
+      <div class="logo">TELE<span>HUB</span></div>
+      <a class="back" href="dashboard.html">← Dashboard</a>
+    </header>
+
+    <section class="heading">
+      <div class="eyebrow">Stay connected</div>
+      <h1>Buy Data</h1>
+      <p class="subtitle">
+        Select your network and data type, choose a plan,
+        and enter the recipient's phone number.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Data details</h2>
+
+      <form id="dataForm" novalidate>
+
+        <div class="field">
+          <label for="network">Choose network</label>
+          <select id="network" name="network" required>
+            <option value="">Loading networks...</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="dataType">Data type</label>
+          <select id="dataType" name="dataType" required>
+            <option value="SME">SME</option>
+            <option value="GIFTING">Gifting</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="phone">Recipient phone number</label>
+          <input
+            id="phone"
+            name="phone"
+            type="tel"
+            inputmode="numeric"
+            autocomplete="tel-national"
+            placeholder="08012345678"
+            maxlength="11"
+            required
+          >
+        </div>
+
+        <h3 class="plans-heading">Choose a data plan</h3>
+
+        <div id="plansGrid" class="plans-grid" aria-live="polite">
+          <div class="empty-state">Loading available plans...</div>
+        </div>
+
+        <div class="summary">
+          <div class="summary-row">
+            <span>Network</span>
+            <strong id="summaryNetwork">Not selected</strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Data type</span>
+            <strong id="summaryType">SME</strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Recipient</span>
+            <strong id="summaryPhone">Not entered</strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Selected plan</span>
+            <strong id="summaryPlan">Not selected</strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Amount</span>
+            <strong class="amount" id="summaryAmount">₦0</strong>
+          </div>
+        </div>
+
+        <button
+          id="payButton"
+          class="pay-button"
+          type="button"
+          disabled
+        >Pay</button>
+
+        <div
+          id="errorMessage"
+          class="error-message"
+          role="alert"
+          aria-live="polite"
+        ></div>
+
+      </form>
+    </section>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const SUPABASE_URL =
+        "https://klgsiayrnvsdssyzghaw.supabase.co";
+
+      const SUPABASE_KEY =
+        "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
+
+      const db = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+      );
+
+      const network = document.getElementById("network");
+      const dataType = document.getElementById("dataType");
+      const phone = document.getElementById("phone");
+      const plansGrid = document.getElementById("plansGrid");
+      const payButton = document.getElementById("payButton");
+
+      const summaryNetwork =
+        document.getElementById("summaryNetwork");
+
+      const summaryType =
+        document.getElementById("summaryType");
+
+      const summaryPhone =
+        document.getElementById("summaryPhone");
+
+      const summaryPlan =
+        document.getElementById("summaryPlan");
+
+      const summaryAmount =
+        document.getElementById("summaryAmount");
+
+      const errorMessage =
+        document.getElementById("errorMessage");
+
+      let availablePlans = [];
+      let selectedPlan = null;
+      let catalogueRequest = 0;
+      let catalogueLoaded = false;
+
+      function normalizeNetwork(value) {
+        const raw = String(value || "")
+          .trim()
+          .toUpperCase()
+          .replace(/[^A-Z0-9]/g, "");
+
+        if (raw.includes("MTN")) return "MTN";
+        if (raw.includes("AIRTEL")) return "AIRTEL";
+        if (raw.includes("GLO")) return "GLO";
+
+        if (
+          raw.includes("9MOBILE") ||
+          raw.includes("ETISALAT")
+        ) {
+          return "9MOBILE";
+        }
+
+        return "";
+      }
+
+      function formatNaira(value) {
+        return "₦" +
+          Number(value || 0).toLocaleString("en-NG");
+      }
+
+      function showError(message) {
+        errorMessage.textContent = message;
+        errorMessage.style.display = "block";
+      }
+
+      function clearError() {
+        errorMessage.textContent = "";
+        errorMessage.style.display = "none";
+      }
+
+      function getPhoneError() {
+        const value = phone.value.trim();
+
+        if (!value) {
+          return "Enter the recipient's phone number.";
+        }
+
+        if (!/^0[789][01]\d{8}$/.test(value)) {
+          return "Enter a valid 11-digit Nigerian mobile number.";
+        }
+
+        return "";
+      }
+
+      function getPlanId(plan) {
+        const value =
+          plan?.plan_id ??
+          plan?.id ??
+          plan?.planId;
+
+        if (value === undefined || value === null || value === "") {
+          return null;
+        }
+
+        const numeric = Number(value);
+
+        return Number.isSafeInteger(numeric) && numeric >= 0
+          ? numeric
+          : null;
+      }
+
+      function getPlanName(plan) {
+        return String(
+          plan?.name ??
+          plan?.plan_name ??
+          plan?.title ??
+          plan?.allowance ??
+          ""
+        ).trim();
+      }
+
+      function getPlanPrice(plan) {
+        const value =
+          plan?.price ??
+          plan?.selling_price ??
+          plan?.amount ??
+          plan?.final_price;
+
+        if (value === undefined || value === null || value === "") {
+          return null;
+        }
+
+        const numeric = Number(value);
+
+        return Number.isFinite(numeric) && numeric >= 0
+          ? numeric
+          : null;
+      }
+
+      function getPlanType(plan) {
+        const raw = String(
+          plan?.type ??
+          plan?.data_type ??
+          plan?.plan_type ??
+          plan?.category ??
+          ""
+        ).trim().toUpperCase();
+
+        if (raw.includes("SME")) return "SME";
+
+        if (
+          raw.includes("GIFTING") ||
+          raw.includes("GIFT")
+        ) {
+          return "GIFTING";
+        }
+
+        // Only classify by name if the catalogue explicitly
+        // identifies the plan type in its label.
+        const name = getPlanName(plan).toUpperCase();
+
+        if (/\bSME\b/.test(name)) return "SME";
+
+        if (
+          /\bGIFTING\b/.test(name) ||
+          /\bGIFT\b/.test(name)
+        ) {
+          return "GIFTING";
+        }
+
+        return "";
+      }
+
+      function getPlanDescription(plan) {
+        return String(
+          plan?.validity ??
+          plan?.duration ??
+          plan?.description ??
+          ""
+        ).trim();
+      }
+
+      function extractPlans(data) {
+        if (data && Array.isArray(data.plans)) {
+          return data.plans;
+        }
+
+        if (data && data.data && Array.isArray(data.data.plans)) {
+          return data.data.plans;
+        }
+
+        return [];
+      }
+
+      function extractNetworks(data) {
+        if (data && Array.isArray(data.networks)) {
+          return data.networks;
+        }
+
+        if (data && data.data && Array.isArray(data.data.networks)) {
+          return data.data.networks;
+        }
+
+        return [];
+      }
+
+      function getNetworkName(item) {
+        if (typeof item === "string") {
+          return normalizeNetwork(item);
+        }
+
+        if (item && typeof item === "object") {
+          return normalizeNetwork(
+            item.network ||
+            item.name ||
+            item.network_name ||
+            item.networkName
+          );
+        }
+
+        return "";
+      }
+
+      function updateSummary() {
+        summaryNetwork.textContent =
+          normalizeNetwork(network.value) || "Not selected";
+
+        summaryType.textContent = dataType.value || "Not selected";
+
+        summaryPhone.textContent =
+          phone.value.trim() || "Not entered";
+
+        summaryPlan.textContent =
+          selectedPlan ? getPlanName(selectedPlan) : "Not selected";
+
+        const price = selectedPlan
+          ? getPlanPrice(selectedPlan)
+          : null;
+
+        summaryAmount.textContent =
+          price !== null ? formatNaira(price) : "₦0";
+
+        // Keep real purchases disabled until the payment,
+        // order and wallet safeguards are verified.
+        payButton.disabled = true;
+      }
+
+      function renderPlans() {
+        plansGrid.innerHTML = "";
+        selectedPlan = null;
+
+        const chosenType = dataType.value;
+
+        const matchingPlans = availablePlans.filter(plan => {
+          const type = getPlanType(plan);
+
+          // Do not show plans whose type cannot be verified.
+          return type !== "" && type === chosenType;
         });
 
-      card.classList.add("selected");
-      card.setAttribute("aria-pressed", "true");
+        if (matchingPlans.length === 0) {
+          plansGrid.innerHTML = "";
+
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent =
+            catalogueLoaded
+              ? "No verified plans are available for this data type and network."
+              : "Select a network to load available plans.";
+
+          plansGrid.appendChild(empty);
+          updateSummary();
+          return;
+        }
+
+        matchingPlans.forEach(plan => {
+          const planId = getPlanId(plan);
+          const planName = getPlanName(plan);
+          const price = getPlanPrice(plan);
+
+          if (
+            planId === null ||
+            !planName ||
+            price === null
+          ) {
+            return;
+          }
+
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "plan-card";
+
+          const name = document.createElement("span");
+          name.className = "plan-name";
+          name.textContent = planName;
+
+          const priceElement = document.createElement("span");
+          priceElement.className = "plan-price";
+          priceElement.textContent = formatNaira(price);
+
+          button.appendChild(name);
+          button.appendChild(priceElement);
+
+          const description = getPlanDescription(plan);
+
+          if (description) {
+            const descriptionElement =
+              document.createElement("span");
+
+            descriptionElement.className = "plan-description";
+            descriptionElement.textContent = description;
+            button.appendChild(descriptionElement);
+          }
+
+          button.addEventListener("click", () => {
+            selectedPlan = plan;
+
+            plansGrid
+              .querySelectorAll(".plan-card")
+              .forEach(card => card.classList.remove("selected"));
+
+            button.classList.add("selected");
+            clearError();
+            updateSummary();
+          });
+
+          plansGrid.appendChild(button);
+        });
+
+        if (!plansGrid.querySelector(".plan-card")) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent =
+            "The catalogue returned no plans with verified IDs, names and prices.";
+
+          plansGrid.appendChild(empty);
+        }
+
+        updateSummary();
+      }
+
+      async function loadNetworks() {
+        network.disabled = true;
+        network.innerHTML =
+          '<option value="">Loading networks...</option>';
+
+        try {
+          /*
+           * The catalogue function is called with a network.
+           * Load the supported network list using the initial
+           * catalogue response if it supplies one.
+           */
+          const { data, error } = await db.functions.invoke(
+            "billam-data-catalog",
+            { body: { network: "MTN" } }
+          );
+
+          if (error) throw error;
+
+          console.log("Data catalogue response:", data);
+
+          const returnedNetworks = extractNetworks(data);
+
+          const networkNames = returnedNetworks
+            .map(getNetworkName)
+            .filter(Boolean);
+
+          const order = ["MTN", "AIRTEL", "GLO", "9MOBILE"];
+
+          const uniqueNetworks = order.filter(
+            name => [...new Set(networkNames)].includes(name)
+          );
+
+          /*
+           * If the endpoint does not include a network list,
+           * offer the supported networks as choices. Plans must
+           * still come from the live catalogue before selection.
+           */
+          const choices = uniqueNetworks.length
+            ? uniqueNetworks
+            : order;
+
+          network.innerHTML =
+            '<option value="">Select network</option>';
+
+          choices.forEach(name => {
+            const option = document.createElement("option");
+            option.value = name;
+            option.textContent = name;
+            network.appendChild(option);
+          });
+
+        } catch (error) {
+          console.error("Network catalogue error:", error);
+
+          // The network selector remains usable, but plans will
+          // only display after a successful catalogue request.
+          network.innerHTML =
+            '<option value="">Select network</option>';
+
+          ["MTN", "AIRTEL", "GLO", "9MOBILE"].forEach(name => {
+            const option = document.createElement("option");
+            option.value = name;
+            option.textContent = name;
+            network.appendChild(option);
+          });
+        } finally {
+          network.disabled = false;
+        }
+      }
+
+      async function loadPlans() {
+        const request = ++catalogueRequest;
+        const chosenNetwork = normalizeNetwork(network.value);
+
+        availablePlans = [];
+        selectedPlan = null;
+        catalogueLoaded = false;
+
+        plansGrid.innerHTML = "";
+
+        const loading = document.createElement("div");
+        loading.className = "empty-state";
+        loading.textContent = chosenNetwork
+          ? "Loading plans..."
+          : "Select a network to load available plans.";
+
+        plansGrid.appendChild(loading);
+        clearError();
+        updateSummary();
+
+        if (!chosenNetwork) {
+          renderPlans();
+          return;
+        }
+
+        try {
+          const { data, error } = await db.functions.invoke(
+            "billam-data-catalog",
+            { body: { network: chosenNetwork } }
+          );
+
+          if (request !== catalogueRequest) return;
+
+          if (error) throw error;
+
+          console.log("Plans response:", data);
+
+          if (!data || data.success !== true) {
+            throw new Error(
+              data?.error || "The data catalogue returned an unexpected response."
+            );
+          }
+
+          availablePlans = extractPlans(data);
+          catalogueLoaded = true;
+
+          renderPlans();
+
+          if (availablePlans.length === 0) {
+            showError(
+              "No plans were returned for this network. The catalogue function may need checking."
+            );
+          }
+        } catch (error) {
+          if (request !== catalogueRequest) return;
+
+          console.error("Could not load data plans:", error);
+
+          availablePlans = [];
+          catalogueLoaded = false;
+
+          plansGrid.innerHTML = "";
+
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent =
+            "Data plans could not be loaded. Please try selecting the network again later.";
+
+          plansGrid.appendChild(empty);
+
+          showError(
+            "Could not load data plans. If this continues, the Supabase data catalogue function needs checking."
+          );
+        }
+
+        updateSummary();
+      }
+
+      network.addEventListener("change", () => {
+        loadPlans();
+      });
+
+      dataType.addEventListener("change", () => {
+        clearError();
+        renderPlans();
+      });
+
+      phone.addEventListener("input", () => {
+        clearError();
+        updateSummary();
+      });
+
+      document
+        .getElementById("dataForm")
+        .addEventListener("submit", event => {
+          event.preventDefault();
+        });
+
+      async function initialize() {
+        try {
+          const { data, error } = await db.auth.getSession();
+
+          if (error) throw error;
+
+          if (!data.session) {
+            window.location.href =
+              "login.html?next=" +
+              encodeURIComponent("data.html");
+
+            return;
+          }
+
+          await loadNetworks();
+          updateSummary();
+
+        } catch (error) {
+          console.error("Data page initialization failed:", error);
+
+          showError(
+            "Could not initialize the Data page. Please sign in again and refresh."
+          );
+        }
+      }
 
       updateSummary();
+      initialize();
+    })();
+  </script>
 
-      result.style.display = "block";
-      result.textContent =
-        "Plan selected. Payment is not available yet.";
-    });
-
-    plansGrid.appendChild(card);
-  });
-
-  planHint.textContent =
-    matchingPlans.length + " matching " + type +
-    " plan(s) found for " + network + ".";
-
-  updateSummary();
-}
-
-async function loadPlans() {
-  const currentRequest = ++requestNumber;
-  const network = selectedNetwork();
-
-  allPlans = [];
-  loadedNetwork = "";
-  selectedPlan = null;
-  catalogueLoading = Boolean(network);
-
-  result.style.display = "none";
-  result.textContent = "";
-
-  plansGrid.replaceChildren();
-
-  showEmpty(
-    network ? "Loading available plans…" : "Choose a network first."
-  );
-
-  planHint.textContent = network
-    ? "Loading the selected network's plans."
-    : "Choose your network.";
-
-  updateSummary();
-
-  if (!network) {
-    catalogueLoading = false;
-    renderPlans();
-    return;
-  }
-
-  try {
-    const {
-      data: sessionData,
-      error: sessionError
-    } = await db.auth.getSession();
-
-    if (currentRequest !== requestNumber) return;
-    if (sessionError) throw sessionError;
-
-    if (!sessionData.session) {
-      window.location.href =
-        "login.html?next=" + encodeURIComponent("data.html");
-      return;
-    }
-
-    const { data, error } = await db.functions.invoke(
-      "billam-data-catalog",
-      { body: { network } }
-    );
-
-    if (currentRequest !== requestNumber) return;
-    if (error) throw error;
-
-    if (
-      !data ||
-      data.success !== true ||
-      !Array.isArray(data.plans)
-    ) {
-      throw new Error(
-        data?.error || "Unexpected catalogue response."
-      );
-    }
-
-    allPlans = data.plans.filter(plan =>
-      typeof plan.name === "string" &&
-      validPlan(plan)
-    );
-
-    loadedNetwork = network;
-
-  } catch (error) {
-    if (currentRequest !== requestNumber) return;
-
-    console.error("Billam catalogue error:", error);
-
-    result.style.display = "block";
-    result.textContent =
-      "Could not load the catalogue. " +
-      (error?.message || "Please try again.");
-
-    allPlans = [];
-    loadedNetwork = "";
-    planHint.textContent = "Catalogue unavailable.";
-
-  } finally {
-    if (currentRequest === requestNumber) {
-      catalogueLoading = false;
-      renderPlans();
-    }
-  }
-}
-
-document.querySelectorAll('input[name="network"]')
-  .forEach(input => {
-    input.addEventListener("change", loadPlans);
-  });
-
-document.querySelectorAll('input[name="dataType"]')
-  .forEach(input => {
-    input.addEventListener("change", renderPlans);
-  });
-
-phoneInput.addEventListener("input", renderPlans);
-
-/* Deliberately do not attach a purchase action to Pay yet. */
-payButton.addEventListener("click", () => {
-  result.style.display = "block";
-  result.textContent =
-    "Payment is temporarily unavailable while the purchase flow is verified.";
-});
-
-updateSummary();
-renderPlans();
-</script>
-
-<script src="auth-guard.js"></script>
+  <script src="auth-guard.js"></script>
 </body>
 </html>
