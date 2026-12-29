@@ -8,139 +8,82 @@
 <title>Tele-Hub Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root {
-  --bg:#0b0712;
-  --panel:#171021;
-  --panel2:#100c17;
-  --line:#30233f;
-  --purple:#bd83ff;
-  --purple2:#8e4ee8;
-  --text:#f4effa;
-  --muted:#b7a9c8;
+:root{
+  --bg:#0b0712;--panel:#171021;--panel2:#100c17;--line:#30233f;
+  --purple:#bd83ff;--purple2:#8e4ee8;--text:#f4effa;--muted:#b7a9c8;
+  --green:#68e0a0;--red:#ff818d;--silver:#e4e0eb;
 }
-* { box-sizing:border-box; }
-body {
-  margin:0;
-  background:radial-gradient(circle at top,#211331 0,#0b0712 44%);
-  color:var(--text);
-  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  min-height:100vh;
-}
-button,input,select { font:inherit; }
-button { cursor:pointer; }
-button:disabled { opacity:.55;cursor:not-allowed; }
-header {
-  position:sticky;
-  top:0;
-  z-index:5;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  padding:16px clamp(14px,4vw,34px);
-  background:#10091cef;
-  border-bottom:1px solid var(--line);
-  backdrop-filter:blur(14px);
-}
-.brand { font-weight:900;letter-spacing:.07em;font-size:1.05rem; }
-.brand .purple { color:var(--purple); }
-.header-actions { display:flex;gap:8px;align-items:center; }
-main { width:min(1050px,100%);margin:0 auto;padding:22px clamp(12px,3vw,24px) 42px; }
-h1 { font-size:clamp(1.5rem,4vw,2.15rem);margin:8px 0 6px; }
-h2 { font-size:1.12rem;margin:0 0 8px; }
-p { color:var(--muted);line-height:1.55;margin:6px 0; }
-.panel {
-  background:linear-gradient(145deg,var(--panel),var(--panel2));
-  border:1px solid var(--line);
-  border-radius:18px;
-  padding:18px;
-  margin-top:16px;
-  box-shadow:0 14px 40px #0002;
-}
-.btn {
-  border:1px solid #49345f;
-  background:#21152e;
-  color:var(--text);
-  border-radius:11px;
-  padding:10px 14px;
-  font-weight:700;
-}
-.btn.primary { background:linear-gradient(135deg,var(--purple2),#6d36b8);border-color:transparent;color:white; }
-.btn.danger { background:#35151f;border-color:#67303d;color:#ffdce0; }
-.btn.small { padding:8px 11px;font-size:.9rem; }
-.stats { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px; }
-.stat { border:1px solid var(--line);background:#130d1c;border-radius:14px;padding:14px;min-width:0; }
-.stat-label { font-size:.78rem;color:var(--muted);margin-bottom:8px; }
-.stat-value { font-size:clamp(1.05rem,3vw,1.5rem);font-weight:850;overflow-wrap:anywhere; }
-.section-head { display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap; }
-.filters { display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,.6fr);gap:9px;margin:14px 0; }
-input,select {
-  width:100%;min-width:0;background:#0d0913;border:1px solid #443351;
-  color:var(--text);padding:12px;border-radius:10px;outline:none;
-}
-input:focus,select:focus { border-color:var(--purple);box-shadow:0 0 0 3px #bd83ff22; }
-.table-wrap { overflow:auto;border:1px solid var(--line);border-radius:12px; }
-table { border-collapse:collapse;width:100%;min-width:650px; }
-th,td { text-align:left;padding:12px;border-bottom:1px solid var(--line);font-size:.9rem;vertical-align:top; }
-th { font-size:.76rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;background:#120c1a; }
-tr:last-child td { border-bottom:0; }
-.status { display:inline-block;border-radius:999px;padding:4px 8px;font-size:.75rem;font-weight:800;background:#2a2034;color:#e4e0eb; }
-.status.successful { background:#123324;color:#9cf0bd; }
-.status.pending { background:#392d17;color:#ffe0a0; }
-.status.failed,.status.reversed { background:#3b1922;color:#ffb4bd; }
-.notice { border:1px solid #49345f;background:#1c1228;border-radius:12px;padding:12px;color:var(--muted);font-size:.9rem;line-height:1.5; }
-.notice.error { border-color:#67303d;background:#2a1219;color:#ffc2c9; }
-.notice.good { border-color:#24583c;background:#10251a;color:#b5f5cd; }
-.empty { padding:22px;text-align:center;color:var(--muted); }
-.hidden { display:none!important; }
-.menu-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px; }
-.menu-button {
-  min-height:120px;border:1px solid #49345f;
-  background:linear-gradient(145deg,#21152e,#120d1a);
-  color:var(--text);border-radius:17px;padding:20px;text-align:left;
-  display:flex;align-items:center;gap:15px;transition:transform .15s,border-color .15s;
-}
-.menu-button:hover { border-color:var(--purple);transform:translateY(-2px); }
-.menu-icon {
-  display:grid;place-items:center;flex:0 0 52px;width:52px;height:52px;
-  border-radius:14px;background:#30203f;color:#d3a8ff;font-size:1.7rem;
-}
-.menu-title { font-weight:850;font-size:1.05rem;line-height:1.4; }
-.section-back { margin-bottom:16px; }
-.game-button {
-  width:100%;min-height:120px;border-radius:16px;border:1px solid #7652a1;
-  background:linear-gradient(125deg,#31164c,#171020 75%);color:white;
-  text-align:left;padding:22px;display:flex;align-items:center;justify-content:space-between;gap:14px;
-}
-.game-button strong { display:block;font-size:1.18rem;margin-bottom:7px; }
-.game-button span { color:#d5c4e8;line-height:1.45; }
-.game-icon { font-size:2rem; }
-dialog {
-  width:min(460px,calc(100% - 24px));border:1px solid #59416f;
-  border-radius:18px;background:#130d1c;color:var(--text);padding:20px;
-  box-shadow:0 20px 80px #0009;
-}
-dialog::backdrop { background:#05030acc;backdrop-filter:blur(4px); }
-.dialog-actions { display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap; }
-label { display:block;margin-bottom:7px; }
-footer { text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px; }
-@media(max-width:560px) {
-  header { padding:13px 12px; }
-  .brand { font-size:.9rem; }
-  .header-actions .btn { padding:9px 10px;font-size:.82rem; }
-  .stats { grid-template-columns:1fr; }
-  .filters { grid-template-columns:1fr; }
-  .panel { padding:14px; }
-  .menu-grid { grid-template-columns:1fr; }
-  .menu-button { min-height:96px;padding:15px; }
-  .game-button { padding:17px; }
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#211331 0,#0b0712 44%);color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px clamp(14px,4vw,34px);background:#10091cef;border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.brand{font-weight:900;letter-spacing:.07em;font-size:1.05rem}
+.brand span{color:var(--purple)}
+.header-actions{display:flex;gap:8px;align-items:center}
+main{width:min(1050px,100%);margin:0 auto;padding:22px clamp(12px,3vw,24px) 42px}
+h1{font-size:clamp(1.5rem,4vw,2.15rem);margin:8px 0 6px}
+h2{font-size:1.12rem;margin:0 0 8px}
+p{color:var(--muted);line-height:1.55;margin:6px 0}
+.panel{background:linear-gradient(145deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px;box-shadow:0 14px 40px #0002}
+.btn{border:1px solid #49345f;background:#21152e;color:var(--text);border-radius:11px;padding:10px 14px;font-weight:700}
+.btn.primary{background:linear-gradient(135deg,var(--purple2),#6d36b8);border-color:transparent;color:white}
+.btn.danger{background:#35151f;border-color:#67303d;color:#ffdce0}
+.btn.small{padding:8px 11px;font-size:.9rem}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.stat{border:1px solid var(--line);background:#130d1c;border-radius:14px;padding:14px;min-width:0}
+.stat-label{font-size:.78rem;color:var(--muted);margin-bottom:8px}
+.stat-value{font-size:clamp(1.05rem,3vw,1.5rem);font-weight:850;overflow-wrap:anywhere}
+.section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,.6fr);gap:9px;margin:14px 0}
+input,select{width:100%;min-width:0;background:#0d0913;border:1px solid #443351;color:var(--text);padding:12px;border-radius:10px;outline:none}
+input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px #bd83ff22}
+label{display:block;font-size:.9rem;margin:8px 0}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:650px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);font-size:.9rem;vertical-align:top}
+th{font-size:.76rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;background:#120c1a}
+tr:last-child td{border-bottom:0}
+.status{display:inline-block;border-radius:999px;padding:4px 8px;font-size:.75rem;font-weight:800;background:#2a2034;color:var(--silver)}
+.status.successful{background:#123324;color:#9cf0bd}
+.status.pending{background:#392d17;color:#ffe0a0}
+.status.failed,.status.rejected{background:#3b1922;color:#ffb4bd}
+.notice{border:1px solid #49345f;background:#1c1228;border-radius:12px;padding:12px;color:var(--muted);font-size:.9rem;line-height:1.5;overflow-wrap:anywhere}
+.notice.error{border-color:#67303d;background:#2a1219;color:#ffc2c9}
+.notice.good{border-color:#24583c;background:#10251a;color:#b5f5cd}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+.game-button{width:100%;min-height:132px;border-radius:16px;border:1px solid #7652a1;background:linear-gradient(125deg,#31164c,#171020 75%);color:white;text-align:left;padding:22px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.game-button strong{display:block;font-size:1.18rem;margin-bottom:7px}
+.game-button span{color:#d5c4e8;line-height:1.45}
+.game-icon{font-size:2rem}
+dialog{width:min(650px,calc(100% - 24px));max-height:90vh;overflow:auto;border:1px solid #59416f;border-radius:18px;background:#130d1c;color:var(--text);padding:20px;box-shadow:0 20px 80px #0009}
+dialog::backdrop{background:#05030acc;backdrop-filter:blur(4px)}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+.hidden{display:none!important}
+.catalog-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.catalog-box{min-width:0;border:1px solid var(--line);background:#100b17;border-radius:14px;padding:12px}
+.catalog-box h3{margin:0 0 8px;font-size:1rem}
+.catalog-results{max-height:280px;overflow:auto;margin-top:10px;display:grid;gap:8px}
+.catalog-item{border:1px solid var(--line);border-radius:10px;padding:10px;background:#171020;overflow-wrap:anywhere}
+.catalog-item strong{display:block;margin-bottom:4px}
+.catalog-meta{font-size:.82rem;color:var(--muted);line-height:1.45}
+footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
+@media(max-width:560px){
+ header{padding:13px 12px}
+ .brand{font-size:.9rem}
+ .header-actions .btn{padding:9px 10px;font-size:.82rem}
+ .stats{grid-template-columns:1fr}
+ .filters{grid-template-columns:1fr}
+ .panel{padding:14px}
+ .game-button{min-height:120px;padding:17px}
+ .catalog-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
 <body>
-
 <header>
-  <div class="brand">TELE<span class="purple">HUB</span> <span style="color:#a89ab9;font-weight:600;letter-spacing:0">ADMIN</span></div>
+  <div class="brand">TELE<span>HUB</span> <span style="color:#a89ab9;font-weight:600;letter-spacing:0">ADMIN</span></div>
   <div class="header-actions">
     <button class="btn small" id="refreshBtn" type="button">Refresh</button>
     <button class="btn danger small" id="logoutBtn" type="button">Log Out</button>
@@ -148,39 +91,24 @@ footer { text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px; }
 </header>
 
 <main>
-  <section id="dashboardMenu">
-    <h1>Admin Panel</h1>
-    <div class="menu-grid">
-      <button class="menu-button" id="openProfitBtn" type="button">
-        <span class="menu-icon" aria-hidden="true">▥</span>
-        <span class="menu-title">Profit Tracking</span>
-      </button>
-      <button class="menu-button" id="openFundingBtn" type="button">
-        <span class="menu-icon" aria-hidden="true">◈</span>
-        <span class="menu-title">Customers Who Funded Their Wallet</span>
-      </button>
-      <button class="menu-button" id="openGameBtn" type="button">
-        <span class="menu-icon" aria-hidden="true">🎮</span>
-        <span class="menu-title">Game Top-Up &amp; Gift Cards</span>
-      </button>
-    </div>
-    <div id="pageNotice" class="notice hidden" role="status" aria-live="polite"></div>
+  <h1>Admin dashboard</h1>
+  <p>Manage wallet funding, review estimated profit, and inspect private game and gift-card catalogues.</p>
+  <div id="pageNotice" class="notice" role="status">Checking administrator access…</div>
+
+  <section class="stats" aria-label="Wallet funding statistics">
+    <div class="stat"><div class="stat-label">Funding records loaded</div><div class="stat-value" id="fundingCount">—</div></div>
+    <div class="stat"><div class="stat-label">Customers who funded</div><div class="stat-value" id="fundedCustomers">—</div></div>
+    <div class="stat"><div class="stat-label">Successful deposits total</div><div class="stat-value" id="depositTotal">—</div></div>
   </section>
 
-  <section class="panel hidden" id="fundingPanel">
-    <button class="btn small section-back" type="button" data-back>← Back to Admin Panel</button>
+  <section class="panel" id="fundingPanel">
     <div class="section-head">
-      <h2>Customers Who Funded Their Wallet</h2>
-      <button class="btn small" id="fundingRefreshBtn" type="button">Refresh</button>
-    </div>
-    <div class="stats">
-      <div class="stat"><div class="stat-label">Funding records</div><div class="stat-value" id="fundingCount">—</div></div>
-      <div class="stat"><div class="stat-label">Customers who funded</div><div class="stat-value" id="fundedCustomers">—</div></div>
-      <div class="stat"><div class="stat-label">Successful deposits total</div><div class="stat-value" id="depositTotal">—</div></div>
+      <div><h2>Customers Who Fund Their Wallet</h2><p>Wallet deposit transactions and available customer details.</p></div>
+      <button class="btn small" id="fundingRefreshBtn" type="button">Reload funding</button>
     </div>
     <div class="filters">
-      <input id="fundingSearch" type="search" placeholder="Search customer, phone or reference" aria-label="Search wallet funding">
-      <select id="fundingStatus" aria-label="Filter funding status">
+      <input id="fundingSearch" type="search" placeholder="Search name, phone, user ID or reference" aria-label="Search wallet funding">
+      <select id="fundingStatus" aria-label="Filter by funding status">
         <option value="all">All statuses</option>
         <option value="successful">Successful</option>
         <option value="pending">Pending</option>
@@ -188,20 +116,20 @@ footer { text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px; }
         <option value="reversed">Reversed</option>
       </select>
     </div>
-    <div id="fundingNotice" class="notice">Loading…</div>
+    <div id="fundingNotice" class="notice">Loading wallet funding records…</div>
     <div class="table-wrap" style="margin-top:12px">
       <table>
         <thead><tr><th>Customer</th><th>Amount</th><th>Status</th><th>Reference</th><th>Date</th></tr></thead>
         <tbody id="fundingRows"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
       </table>
     </div>
+    <p style="font-size:.8rem;margin-top:10px">Only authenticated administrators should access this page. Database policies must enforce admin-only access.</p>
   </section>
 
-  <section class="panel hidden" id="profitPanel">
-    <button class="btn small section-back" type="button" data-back>← Back to Admin Panel</button>
+  <section class="panel" id="profitPanel">
     <div class="section-head">
-      <h2>Profit Tracking</h2>
-      <button class="btn small" id="profitRefreshBtn" type="button">Refresh</button>
+      <div><h2>Profit Tracking</h2><p>Uses successful orders and provider costs recorded by the server.</p></div>
+      <button class="btn small" id="profitRefreshBtn" type="button">Refresh profit</button>
     </div>
     <div class="stats">
       <div class="stat"><div class="stat-label">Gross revenue</div><div class="stat-value" id="grossRevenue">—</div></div>
@@ -213,30 +141,30 @@ footer { text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px; }
       <div class="stat"><div class="stat-label">Orders missing provider cost</div><div class="stat-value" id="missingCosts">—</div></div>
       <div class="stat"><div class="stat-label">Profit status</div><div class="stat-value" id="profitStatus" style="font-size:1rem">Waiting for data</div></div>
     </div>
-    <div id="profitNotice" class="notice" style="margin-top:12px">Loading…</div>
+    <div id="profitNotice" class="notice" style="margin-top:12px">Profit figures will load after administrator access is confirmed.</div>
+    <p style="font-size:.8rem;margin-top:10px">This is an accounting estimate, not a bank balance. Payment/provider fees, refunds, operating expenses, and taxes are excluded unless recorded separately. If a successful order lacks provider cost, profit is unconfirmed.</p>
   </section>
 
-  <section class="panel hidden" id="gamePanel">
-    <button class="btn small section-back" type="button" data-back>← Back to Admin Panel</button>
-    <h2>Game Top-Up &amp; Gift Cards</h2>
+  <section class="panel" id="gamePanel">
+    <h2>Private Game Top-Up &amp; Gift Cards</h2>
+    <p>Administrator-only catalogue preview. Buying and wallet deductions are not available.</p>
     <button class="game-button" id="gameTopupBtn" type="button">
-      <span><strong>Open Private Game Top-Up</strong><span>Admin PIN required</span></span>
+      <span><strong>Open Game Top-Up &amp; Gift Cards</strong><span>Admin-only catalogue · PIN protected</span></span>
       <span class="game-icon" aria-hidden="true">🎮</span>
     </button>
-    <div id="gameNotice" class="notice hidden" style="margin-top:12px"></div>
+    <div id="gameNotice" class="notice" style="margin-top:12px">Verify your admin PIN to inspect the GSUBZ catalogues.</div>
   </section>
 </main>
-
-<footer>Tele-Hub Admin</footer>
+<footer>Tele-Hub Admin · Keep administrator credentials private.</footer>
 
 <dialog id="gameDialog">
-  <h2 id="gameDialogTitle">Private Game &amp; Gift Cards Top-Up</h2>
-  <p id="gameDialogDescription">Checking PIN setup.</p>
+  <h2 id="gameDialogTitle">Private Game &amp; Gift Cards</h2>
+  <p id="gameDialogDescription">Checking administrator PIN setup.</p>
 
   <div id="pinSetupPanel" class="hidden">
     <label for="newGamePin">Create a PIN (6–12 digits)</label>
     <input id="newGamePin" type="password" inputmode="numeric" pattern="[0-9]{6,12}" minlength="6" maxlength="12" autocomplete="new-password" placeholder="Create your PIN">
-    <label for="confirmGamePin" style="margin-top:12px">Confirm your PIN</label>
+    <label for="confirmGamePin">Confirm your PIN</label>
     <input id="confirmGamePin" type="password" inputmode="numeric" pattern="[0-9]{6,12}" minlength="6" maxlength="12" autocomplete="new-password" placeholder="Enter the same PIN again">
     <button class="btn primary" id="saveGamePinBtn" type="button" style="margin-top:14px;width:100%">Create PIN</button>
   </div>
@@ -248,7 +176,35 @@ footer { text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px; }
   </div>
 
   <div id="gamePinNotice" class="notice" role="status" aria-live="polite" style="margin-top:14px">Checking PIN setup…</div>
-  <div class="notice" style="margin-top:12px">PIN verification does not enable purchases. Game and gift-card orders remain disabled until the provider and secure purchase flow are configured.</div>
+
+  <section id="catalogPanel" class="hidden" style="margin-top:14px">
+    <div class="notice good">READ-ONLY MODE: catalogues only. There are no purchase requests, no checkout, and no wallet deductions.</div>
+    <div class="catalog-grid" style="margin-top:12px">
+      <section class="catalog-box">
+        <h3>🎮 Game Top-Ups</h3>
+        <p>Choose a game to view its available product options.</p>
+        <div id="gamesCatalogNotice" class="notice" style="margin:10px 0">Not loaded yet.</div>
+        <label for="gameCatalogSelect">Available games</label>
+        <select id="gameCatalogSelect"><option value="">Load games first</option></select>
+        <button class="btn primary" id="loadGameProductsBtn" type="button" style="margin-top:10px;width:100%">View game products</button>
+        <div id="gameProductsNotice" class="notice" style="margin-top:10px">Select a game to inspect its products.</div>
+        <div id="gameProductsList" class="catalog-results"></div>
+      </section>
+
+      <section class="catalog-box">
+        <h3>🎁 Gift Cards</h3>
+        <p>Choose a brand to view available products and prices.</p>
+        <div id="giftCatalogNotice" class="notice" style="margin:10px 0">Not loaded yet.</div>
+        <label for="giftCatalogSelect">Available gift-card brands</label>
+        <select id="giftCatalogSelect"><option value="">Load gift cards first</option></select>
+        <button class="btn primary" id="loadGiftProductsBtn" type="button" style="margin-top:10px;width:100%">View gift-card products</button>
+        <div id="giftProductsNotice" class="notice" style="margin-top:10px">Select a brand to inspect its products.</div>
+        <div id="giftProductsList" class="catalog-results"></div>
+      </section>
+    </div>
+  </section>
+
+  <div class="notice" style="margin-top:12px">PIN verification only protects entry. Purchases and wallet deductions remain disabled.</div>
   <div class="dialog-actions"><button class="btn primary" id="closeGameDialog" type="button">Close</button></div>
 </dialog>
 
@@ -259,111 +215,98 @@ footer { text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px; }
   const SUPABASE_URL = "https://klgsiayrnvsdssyzghaw.supabase.co";
   // Browser-safe publishable key only. Never put a service-role key here.
   const SUPABASE_ANON_KEY = "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
-
   const $ = id => document.getElementById(id);
 
   const money = value => new Intl.NumberFormat("en-NG", {
-    style:"currency", currency:"NGN", maximumFractionDigits:2
+    style:"currency",currency:"NGN",maximumFractionDigits:2
   }).format(Number(value || 0));
 
   const dateText = value => {
     if (!value) return "—";
-    const d = new Date(value);
-    return Number.isNaN(d.getTime()) ? "—" : d.toLocaleString("en-NG");
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("en-NG");
   };
 
   const safe = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   })[ch]);
 
-  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
     auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
   });
 
   let fundingRecords = [];
   let activeAdmin = false;
 
-  function setNotice(id, message, type = "") {
+  function setNotice(id,message,type=""){
     const el = $(id);
     el.className = "notice" + (type ? " " + type : "");
     el.textContent = message;
   }
 
-  async function requireAdmin() {
-    const {data: sessionData,error:sessionError} = await db.auth.getSession();
-    if (sessionError) throw sessionError;
+  async function requireAdmin(){
+    const {data:sessionData,error:sessionError} = await db.auth.getSession();
+    if(sessionError) throw sessionError;
 
-    if (!sessionData.session) {
+    if(!sessionData.session){
       window.location.replace("login.html");
       throw new Error("Please log in to continue.");
     }
 
     const {data,error} = await db.rpc("is_active_admin");
-    if (error) throw error;
+    if(error) throw error;
 
-    if (data !== true) {
+    if(data !== true){
       activeAdmin = false;
-      $("dashboardMenu").classList.add("hidden");
-      ["fundingPanel","profitPanel","gamePanel"].forEach(id => $(id).classList.add("hidden"));
-      $("pageNotice").classList.remove("hidden");
       setNotice("pageNotice","Administrator permission is required for this page.","error");
+      $("fundingPanel").classList.add("hidden");
+      $("profitPanel").classList.add("hidden");
+      $("gamePanel").classList.add("hidden");
       throw new Error("Active administrator access required.");
     }
 
     activeAdmin = true;
-    $("pageNotice").classList.add("hidden");
+    $("fundingPanel").classList.remove("hidden");
+    $("profitPanel").classList.remove("hidden");
+    $("gamePanel").classList.remove("hidden");
+    setNotice("pageNotice","Administrator access verified.","good");
   }
 
-  async function loadFunding() {
-    if (!activeAdmin) return;
-
+  async function loadFunding(){
+    if(!activeAdmin) return;
     $("fundingRows").innerHTML = '<tr><td colspan="5" class="empty">Loading…</td></tr>';
     setNotice("fundingNotice","Loading wallet funding records…");
 
-    try {
-      const {data,error} = await db
-        .from("wallet_transactions")
+    try{
+      const {data,error} = await db.from("wallet_transactions")
         .select("id,user_id,transaction_type,amount,status,reference,description,created_at,metadata")
         .eq("transaction_type","deposit")
         .order("created_at",{ascending:false})
         .limit(500);
 
-      if (error) throw error;
+      if(error) throw error;
 
       const rows = data || [];
-      const userIds = [...new Set(rows.map(r => r.user_id).filter(Boolean))];
-      let profileMap = {};
+      const userIds = [...new Set(rows.map(row=>row.user_id).filter(Boolean))];
+      const profileMap = {};
 
-      if (userIds.length) {
-        const {data:profiles,error:profileError} = await db
-          .from("profiles")
-          .select("id,display_name,phone")
-          .in("id",userIds);
-
-        if (profileError) throw profileError;
-        for (const profile of profiles || []) profileMap[profile.id] = profile;
+      if(userIds.length){
+        const {data:profiles,error:profileError} = await db.from("profiles")
+          .select("id,display_name,phone").in("id",userIds);
+        if(profileError) throw profileError;
+        for(const profile of profiles || []) profileMap[profile.id] = profile;
       }
 
-      fundingRecords = rows.map(row => ({
-        ...row, profile:profileMap[row.user_id] || {}
-      }));
-
+      fundingRecords = rows.map(row=>({...row,profile:profileMap[row.user_id] || {}}));
       renderFunding();
 
-      const successful = fundingRecords.filter(
-        r => String(r.status).toLowerCase() === "successful"
-      );
-
+      const successful = fundingRecords.filter(row=>String(row.status).toLowerCase()==="successful");
       $("fundingCount").textContent = String(fundingRecords.length);
-      $("fundedCustomers").textContent = String(
-        new Set(successful.map(r => r.user_id).filter(Boolean)).size
-      );
-      $("depositTotal").textContent = money(
-        successful.reduce((sum,r) => sum + Number(r.amount || 0),0)
-      );
+      $("fundedCustomers").textContent = String(new Set(successful.map(row=>row.user_id).filter(Boolean)).size);
+      $("depositTotal").textContent = money(successful.reduce((sum,row)=>sum+Number(row.amount||0),0));
 
       setNotice("fundingNotice",`Loaded ${fundingRecords.length} deposit record(s). Showing up to the latest 500 records.`,"good");
-    } catch (error) {
+    }catch(error){
       console.error("Funding load error:",error);
       setNotice("fundingNotice",error.message || "Could not load funding records. Check database policies and table columns.","error");
       $("fundingRows").innerHTML = '<tr><td colspan="5" class="empty">Could not load funding records.</td></tr>';
@@ -373,37 +316,34 @@ footer { text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px; }
     }
   }
 
-  function renderFunding() {
+  function renderFunding(){
     const query = $("fundingSearch").value.trim().toLowerCase();
     const status = $("fundingStatus").value;
 
-    const filtered = fundingRecords.filter(row => {
-      const rowStatus = String(row.status || "").toLowerCase();
-      if (status !== "all" && rowStatus !== status) return false;
-
+    const filtered = fundingRecords.filter(row=>{
+      const rowStatus = String(row.status||"").toLowerCase();
+      if(status!=="all" && rowStatus!==status) return false;
       const haystack = [
-        row.profile.display_name,row.profile.phone,row.user_id,
-        row.reference,row.description,row.status,row.amount
+        row.profile.display_name,row.profile.phone,row.user_id,row.reference,
+        row.description,row.status,row.amount
       ].join(" ").toLowerCase();
-
       return !query || haystack.includes(query);
     });
 
-    if (!filtered.length) {
+    if(!filtered.length){
       $("fundingRows").innerHTML = '<tr><td colspan="5" class="empty">No matching funding records.</td></tr>';
       return;
     }
 
-    $("fundingRows").innerHTML = filtered.map(row => {
+    $("fundingRows").innerHTML = filtered.map(row=>{
       const customer = row.profile.display_name || "Customer";
       const phone = row.profile.phone || "";
-      const statusClass = String(row.status || "").toLowerCase().replace(/[^a-z]/g,"");
+      const statusClass = String(row.status||"").toLowerCase().replace(/[^a-z]/g,"");
 
       return `<tr>
         <td><strong>${safe(customer)}</strong><br>
-          <span style="color:var(--muted)">${safe(phone || "No phone on profile")}</span><br>
-          <span style="color:#887a98;font-size:.75rem">${safe(row.user_id || "")}</span>
-        </td>
+        <span style="color:var(--muted)">${safe(phone || "No phone on profile")}</span><br>
+        <span style="color:#887a98;font-size:.75rem">${safe(row.user_id || "")}</span></td>
         <td><strong>${safe(money(row.amount))}</strong></td>
         <td><span class="status ${safe(statusClass)}">${safe(row.status || "unknown")}</span></td>
         <td>${safe(row.reference || "—")}</td>
@@ -412,14 +352,14 @@ footer { text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px; }
     }).join("");
   }
 
-  async function loadProfit() {
-    if (!activeAdmin) return;
+  async function loadProfit(){
+    if(!activeAdmin) return;
     setNotice("profitNotice","Calculating profit summary…");
 
-    try {
+    try{
       const {data,error} = await db.rpc("admin_profit_summary");
-      if (error) throw error;
-      if (!data) throw new Error("No profit summary was returned.");
+      if(error) throw error;
+      if(!data) throw new Error("No profit summary was returned.");
 
       $("grossRevenue").textContent = money(data.gross_revenue_ngn);
       $("providerCosts").textContent = money(data.known_provider_cost_ngn);
@@ -430,81 +370,51 @@ footer { text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px; }
       $("profitValue").textContent = complete ? money(data.profit_ngn) : "Not confirmed";
       $("profitStatus").textContent = complete ? "Cost records complete" : "Missing cost records";
 
-      setNotice(
-        "profitNotice",
-        data.note || (complete ? "Profit summary loaded." : "Profit is unconfirmed because provider cost records are incomplete."),
-        complete ? "good" : ""
-      );
-    } catch (error) {
+      setNotice("profitNotice",data.note || (complete
+        ? "Profit summary loaded."
+        : "Profit is unconfirmed because provider cost records are incomplete."),complete?"good":"");
+    }catch(error){
       console.error("Profit load error:",error);
-      ["grossRevenue","providerCosts","completedOrders","missingCosts"].forEach(id => $(id).textContent = "—");
+      $("grossRevenue").textContent = "—";
+      $("providerCosts").textContent = "—";
+      $("completedOrders").textContent = "—";
+      $("missingCosts").textContent = "—";
       $("profitValue").textContent = "Not confirmed";
       $("profitStatus").textContent = "Could not load";
-      setNotice("profitNotice",error.message || "Could not load profit summary. Confirm that the admin_profit_summary RPC exists and your account is an active admin.","error");
+      setNotice("profitNotice",error.message || "Could not load profit summary. Confirm the admin_profit_summary RPC and active admin status.","error");
     }
   }
 
-  async function refreshAll() {
+  async function refreshAll(){
     $("refreshBtn").disabled = true;
     $("fundingRefreshBtn").disabled = true;
     $("profitRefreshBtn").disabled = true;
 
-    try {
+    try{
       await requireAdmin();
       await Promise.all([loadFunding(),loadProfit()]);
-    } catch (error) {
+    }catch(error){
       console.error("Admin access check:",error);
-      if (activeAdmin) {
-        $("pageNotice").classList.remove("hidden");
-        setNotice("pageNotice",error.message || "Unable to verify administrator access.","error");
-      }
-    } finally {
+      if(activeAdmin) setNotice("pageNotice",error.message || "Unable to verify administrator access.","error");
+    }finally{
       $("refreshBtn").disabled = false;
       $("fundingRefreshBtn").disabled = false;
       $("profitRefreshBtn").disabled = false;
     }
   }
 
-  async function logout() {
+  async function logout(){
     $("logoutBtn").disabled = true;
-    try {
+    try{
       const {error} = await db.auth.signOut();
-      if (error) throw error;
+      if(error) throw error;
       window.location.replace("login.html");
-    } catch (error) {
+    }catch(error){
       console.error("Logout error:",error);
-      $("pageNotice").classList.remove("hidden");
-      setNotice("pageNotice","Could not log out: " + (error.message || "Unknown error"),"error");
+      setNotice("pageNotice","Could not log out: "+(error.message || "Unknown error"),"error");
       $("logoutBtn").disabled = false;
     }
   }
-
-  function showSection(sectionId) {
-    if (!activeAdmin) {
-      $("pageNotice").classList.remove("hidden");
-      setNotice("pageNotice","Please sign in with an active administrator account.","error");
-      return;
-    }
-
-    $("dashboardMenu").classList.add("hidden");
-    ["fundingPanel","profitPanel","gamePanel"].forEach(id => $(id).classList.add("hidden"));
-    $(sectionId).classList.remove("hidden");
-
-    if (sectionId === "fundingPanel") loadFunding();
-    if (sectionId === "profitPanel") loadProfit();
-  }
-
-  $("openProfitBtn").addEventListener("click",() => showSection("profitPanel"));
-  $("openFundingBtn").addEventListener("click",() => showSection("fundingPanel"));
-  $("openGameBtn").addEventListener("click",() => showSection("gamePanel"));
-
-  document.querySelectorAll("[data-back]").forEach(button => {
-    button.addEventListener("click",() => {
-      ["fundingPanel","profitPanel","gamePanel"].forEach(id => $(id).classList.add("hidden"));
-      $("dashboardMenu").classList.remove("hidden");
-      $("gameNotice").classList.add("hidden");
-    });
-  });
 
   $("refreshBtn").addEventListener("click",refreshAll);
   $("fundingRefreshBtn").addEventListener("click",loadFunding);
@@ -513,83 +423,83 @@ footer { text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px; }
   $("fundingStatus").addEventListener("change",renderFunding);
   $("logoutBtn").addEventListener("click",logout);
 
-  async function callGamePin(action,pin) {
+  // Server-side admin PIN. This does not authorize purchases.
+  async function callGamePin(action,pin){
     const body = {action};
-    if (typeof pin === "string") body.pin = pin;
+    if(typeof pin === "string") body.pin = pin;
 
     const {data,error} = await db.functions.invoke("admin-game-pin",{body});
-    if (error) {
+    if(error){
       console.error("Game PIN function error:",error);
       throw new Error("PIN service could not be reached. Check your login and the admin-game-pin function.");
     }
-    if (!data || data.success !== true) throw new Error(data?.error || "PIN request failed.");
+    if(!data || data.success !== true) throw new Error(data?.error || "PIN request failed.");
     return data;
   }
 
-  function clearPinFields() {
+  function clearPinFields(){
     $("newGamePin").value = "";
     $("confirmGamePin").value = "";
     $("verifyGamePin").value = "";
   }
 
-  async function prepareGamePinDialog() {
+  async function prepareGamePinDialog(){
     $("pinSetupPanel").classList.add("hidden");
     $("pinVerifyPanel").classList.add("hidden");
+    $("catalogPanel").classList.add("hidden");
     clearPinFields();
+
     setNotice("gamePinNotice","Checking secure PIN setup…");
+    $("gameDialogTitle").textContent = "Private Game & Gift Cards";
+    $("gameDialogDescription").textContent = "Checking whether your administrator PIN has been created.";
 
-    $("gameDialogTitle").textContent = "Private Game & Gift Cards Top-Up";
-    $("gameDialogDescription").textContent = "Checking administrator PIN setup.";
+    if(!$("gameDialog").open) $("gameDialog").showModal();
 
-    if (!$("gameDialog").open) $("gameDialog").showModal();
-
-    try {
+    try{
       const result = await callGamePin("status");
 
-      if (result.pin_configured === true) {
+      if(result.pin_configured === true){
         $("pinVerifyPanel").classList.remove("hidden");
         $("gameDialogDescription").textContent = "Enter your existing administrator PIN.";
         setNotice("gamePinNotice","PIN exists. Enter it to verify access.");
         $("verifyGamePin").focus();
-      } else {
+      }else{
         $("pinSetupPanel").classList.remove("hidden");
         $("gameDialogDescription").textContent = "Create a new PIN and confirm it.";
         setNotice("gamePinNotice","No PIN is set yet. Create one to protect this area.");
         $("newGamePin").focus();
       }
-    } catch (error) {
+    }catch(error){
       setNotice("gamePinNotice",error.message || "Could not check PIN setup.","error");
     }
   }
 
-  $("gameTopupBtn").addEventListener("click",async () => {
-    if (!activeAdmin) {
-      $("gameNotice").classList.remove("hidden");
+  $("gameTopupBtn").addEventListener("click",async()=>{
+    if(!activeAdmin){
       setNotice("gameNotice","Administrator access has not been verified. Refresh and sign in with an active admin account.","error");
       return;
     }
 
-    try {
+    try{
       const {data,error} = await db.rpc("is_active_admin");
-      if (error) throw error;
-      if (data !== true) throw new Error("Active administrator access required.");
+      if(error) throw error;
+      if(data !== true) throw new Error("Active administrator access required.");
       await prepareGamePinDialog();
-    } catch (error) {
-      $("gameNotice").classList.remove("hidden");
+    }catch(error){
       setNotice("gameNotice",error.message || "Could not verify administrator access.","error");
     }
   });
 
-  $("saveGamePinBtn").addEventListener("click",async () => {
+  $("saveGamePinBtn").addEventListener("click",async()=>{
     const pin = $("newGamePin").value;
     const confirmation = $("confirmGamePin").value;
     const button = $("saveGamePinBtn");
 
-    if (!/^[0-9]{6,12}$/.test(pin)) {
+    if(!/^[0-9]{6,12}$/.test(pin)){
       setNotice("gamePinNotice","Choose a PIN containing 6 to 12 digits.","error");
       return;
     }
-    if (pin !== confirmation) {
+    if(pin !== confirmation){
       setNotice("gamePinNotice","The two PIN entries do not match.","error");
       return;
     }
@@ -597,7 +507,7 @@ footer { text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px; }
     button.disabled = true;
     setNotice("gamePinNotice","Creating your PIN securely…");
 
-    try {
+    try{
       await callGamePin("setup",pin);
       clearPinFields();
       $("pinSetupPanel").classList.add("hidden");
@@ -605,19 +515,207 @@ footer { text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px; }
       $("gameDialogDescription").textContent = "Your PIN has been created. Enter it to verify.";
       setNotice("gamePinNotice","PIN created successfully. Now verify it to continue.","good");
       $("verifyGamePin").focus();
-    } catch (error) {
+    }catch(error){
       setNotice("gamePinNotice",error.message || "Could not create the PIN.","error");
-    } finally {
+    }finally{
       button.disabled = false;
     }
   });
 
-  $("verifyGamePinBtn").addEventListener("click",async () => {
+  // READ-ONLY catalogue calls. No purchase endpoint is called by this page.
+  async function callGameCatalog(type,extra={}){
+    const {data:sessionData,error:sessionError} = await db.auth.getSession();
+    const token = sessionData?.session?.access_token;
+
+    if(sessionError || !token) throw new Error("Your admin session expired. Sign in again.");
+
+    const query = new URLSearchParams({type,...extra});
+    const response = await fetch(
+      `${SUPABASE_URL}/functions/v1/telehub-game-catalog?${query.toString()}`,
+      {
+        method:"GET",
+        headers:{
+          "Authorization":`Bearer ${token}`,
+          "apikey":SUPABASE_ANON_KEY,
+          "Accept":"application/json"
+        }
+      }
+    );
+
+    const result = await response.json().catch(()=>null);
+    if(!response.ok || !result?.success){
+      throw new Error(result?.error || `Catalogue request failed (${response.status}).`);
+    }
+    return result.data;
+  }
+
+  function setCatalogOptions(selectId,items,idField,labelField,emptyLabel){
+    const select = $(selectId);
+    select.replaceChildren();
+
+    const first = document.createElement("option");
+    first.value = "";
+    first.textContent = items.length ? "Choose an option" : emptyLabel;
+    select.appendChild(first);
+
+    for(const item of items){
+      const option = document.createElement("option");
+      option.value = String(item[idField]);
+      option.textContent = String(item[labelField] ?? "Unnamed item");
+      select.appendChild(option);
+    }
+  }
+
+  function renderCatalogProducts(targetId,payload){
+    const target = $(targetId);
+    target.replaceChildren();
+
+    const lines = Array.isArray(payload?.lines) ? payload.lines : [];
+    let count = 0;
+
+    for(const line of lines){
+      const heading = document.createElement("div");
+      heading.className = "catalog-item";
+
+      const title = document.createElement("strong");
+      title.textContent = `${line.name || line.region || "Product line"}${line.region && line.region !== line.name ? ` · ${line.region}` : ""}`;
+      heading.appendChild(title);
+
+      const reqs = Array.isArray(line.requirements) && line.requirements.length
+        ? line.requirements.map(r=>r.label || r.field || r.name).filter(Boolean).join(", ")
+        : "No player details listed for this line";
+
+      const meta = document.createElement("div");
+      meta.className = "catalog-meta";
+      meta.textContent = `Requirements: ${reqs}`;
+      heading.appendChild(meta);
+      target.appendChild(heading);
+
+      const products = Array.isArray(line.products) ? line.products : [];
+
+      for(const product of products){
+        count++;
+
+        const card = document.createElement("div");
+        card.className = "catalog-item";
+
+        const name = document.createElement("strong");
+        name.textContent = product.name || product.displayName || `Product ${product.productID ?? ""}`;
+
+        const detail = document.createElement("div");
+        detail.className = "catalog-meta";
+
+        const price = Number(product.price);
+        const priceText = Number.isFinite(price) ? money(price) : "Price not supplied";
+        const stockText = product.inStock === true
+          ? "In stock"
+          : product.inStock === false
+            ? "Currently unavailable"
+            : "Stock not confirmed";
+
+        detail.textContent = `${priceText} · ${stockText}${product.kind ? ` · ${product.kind}` : ""}${product.productID ? ` · ID ${product.productID}` : ""}`;
+        card.append(name,detail);
+        target.appendChild(card);
+      }
+    }
+
+    if(!count){
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "No products were returned for this selection.";
+      target.appendChild(empty);
+    }
+
+    return count;
+  }
+
+  async function loadGameAndGiftCatalogues(){
+    $("gamesCatalogNotice").className = "notice";
+    $("giftCatalogNotice").className = "notice";
+    $("gamesCatalogNotice").textContent = "Loading game list…";
+    $("giftCatalogNotice").textContent = "Loading gift-card brands…";
+
+    try{
+      const [gamesPayload,giftsPayload] = await Promise.all([
+        callGameCatalog("games"),
+        callGameCatalog("giftcards")
+      ]);
+
+      const games = Array.isArray(gamesPayload?.games) ? gamesPayload.games : [];
+      const brands = Array.isArray(giftsPayload?.brands) ? giftsPayload.brands : [];
+
+      setCatalogOptions("gameCatalogSelect",games,"gameID","name","No games available");
+      setCatalogOptions("giftCatalogSelect",brands,"brandID","name","No gift cards available");
+
+      $("gamesCatalogNotice").textContent = games.length
+        ? `${games.length} games loaded from GSUBZ.`
+        : "GSUBZ returned no games.";
+
+      $("giftCatalogNotice").textContent = brands.length
+        ? `${brands.length} gift-card brands loaded from GSUBZ.`
+        : "GSUBZ returned no gift-card brands.";
+    }catch(error){
+      $("gamesCatalogNotice").className = "notice error";
+      $("giftCatalogNotice").className = "notice error";
+      $("gamesCatalogNotice").textContent = error.message || "Could not load games.";
+      $("giftCatalogNotice").textContent = error.message || "Could not load gift cards.";
+    }
+  }
+
+  $("loadGameProductsBtn").addEventListener("click",async()=>{
+    const gameID = $("gameCatalogSelect").value;
+
+    if(!gameID){
+      $("gameProductsNotice").textContent = "Choose a game first.";
+      return;
+    }
+
+    const button = $("loadGameProductsBtn");
+    button.disabled = true;
+    $("gameProductsNotice").textContent = "Loading game products…";
+    $("gameProductsList").replaceChildren();
+
+    try{
+      const payload = await callGameCatalog("game-products",{gameID});
+      const count = renderCatalogProducts("gameProductsList",payload);
+      $("gameProductsNotice").textContent = `${count} product options returned. Read-only preview; buying is disabled.`;
+    }catch(error){
+      $("gameProductsNotice").textContent = error.message || "Could not load game products.";
+    }finally{
+      button.disabled = false;
+    }
+  });
+
+  $("loadGiftProductsBtn").addEventListener("click",async()=>{
+    const brandID = $("giftCatalogSelect").value;
+
+    if(!brandID){
+      $("giftProductsNotice").textContent = "Choose a gift-card brand first.";
+      return;
+    }
+
+    const button = $("loadGiftProductsBtn");
+    button.disabled = true;
+    $("giftProductsNotice").textContent = "Loading gift-card products…";
+    $("giftProductsList").replaceChildren();
+
+    try{
+      const payload = await callGameCatalog("giftcard-products",{brandID});
+      const count = renderCatalogProducts("giftProductsList",payload);
+      $("giftProductsNotice").textContent = `${count} product options returned. Read-only preview; buying is disabled.`;
+    }catch(error){
+      $("giftProductsNotice").textContent = error.message || "Could not load gift-card products.";
+    }finally{
+      button.disabled = false;
+    }
+  });
+
+  $("verifyGamePinBtn").addEventListener("click",async()=>{
     const input = $("verifyGamePin");
     const pin = input.value;
     const button = $("verifyGamePinBtn");
 
-    if (!/^[0-9]{6,12}$/.test(pin)) {
+    if(!/^[0-9]{6,12}$/.test(pin)){
       setNotice("gamePinNotice","Enter your 6–12 digit PIN.","error");
       return;
     }
@@ -625,36 +723,39 @@ footer { text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px; }
     button.disabled = true;
     setNotice("gamePinNotice","Verifying PIN securely…");
 
-    try {
+    try{
       await callGamePin("verify",pin);
       input.value = "";
-      setNotice(
-        "gamePinNotice",
-        "PIN verified successfully. The purchase area is not configured yet. No purchase or wallet deduction is available.",
-        "good"
-      );
-    } catch (error) {
+      $("pinVerifyPanel").classList.add("hidden");
+      $("catalogPanel").classList.remove("hidden");
+      setNotice("gamePinNotice","PIN verified. Loading read-only GSUBZ catalogues…","good");
+      await loadGameAndGiftCatalogues();
+    }catch(error){
       input.value = "";
       setNotice("gamePinNotice",error.message || "PIN verification failed.","error");
-    } finally {
+    }finally{
       button.disabled = false;
     }
   });
 
-  $("closeGameDialog").addEventListener("click",() => {
+  $("closeGameDialog").addEventListener("click",()=>{
     clearPinFields();
     $("gameDialog").close();
   });
-  $("gameDialog").addEventListener("close",clearPinFields);
 
-  // Optional site auth guard, if your project has this file.
+  $("gameDialog").addEventListener("close",()=>{
+    clearPinFields();
+    $("catalogPanel").classList.add("hidden");
+  });
+
+  // Optional compatibility with a site-level authentication guard.
   const guard = document.createElement("script");
   guard.src = "auth-guard.js";
-  guard.onerror = () => console.info("Optional auth-guard.js not found.");
+  guard.onerror = ()=>console.info("Optional auth-guard.js not found; this page uses its own Supabase session/admin check.");
   document.head.appendChild(guard);
 
-  db.auth.onAuthStateChange(event => {
-    if (event === "SIGNED_OUT") window.location.replace("login.html");
+  db.auth.onAuthStateChange(event=>{
+    if(event === "SIGNED_OUT") window.location.replace("login.html");
   });
 
   refreshAll();
