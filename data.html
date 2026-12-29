@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -48,7 +47,10 @@
       margin: 0;
     }
 
-    .brand span, .eyebrow { color: var(--purple); }
+    .brand span,
+    .eyebrow {
+      color: var(--purple);
+    }
 
     .back {
       color: var(--silver);
@@ -67,26 +69,24 @@
       letter-spacing: 2px;
     }
 
-    h1 { margin: 8px 0; font-size: 30px; }
+    h1 {
+      margin: 8px 0;
+      font-size: 30px;
+    }
 
-    .muted, .hint {
+    .muted,
+    .hint {
       color: var(--muted);
       line-height: 1.6;
       font-size: 13px;
     }
 
-    .panel, .notice {
+    .panel {
       margin: 18px 0;
       padding: 18px;
       border: 1px solid var(--border);
       border-radius: 18px;
       background: var(--panel);
-    }
-
-    .notice {
-      background: var(--panel2);
-      line-height: 1.6;
-      font-size: 13px;
     }
 
     .field-label {
@@ -96,13 +96,16 @@
       font-weight: 700;
     }
 
-    .networks, .types, .plans-grid {
+    .networks,
+    .types,
+    .plans-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
 
-    .network, .type-option {
+    .network,
+    .type-option {
       display: flex;
       align-items: center;
       gap: 9px;
@@ -125,7 +128,9 @@
       background: #21152d;
     }
 
-    input[type="radio"] { accent-color: var(--purple); }
+    input[type="radio"] {
+      accent-color: var(--purple);
+    }
 
     input[type="tel"] {
       width: 100%;
@@ -137,7 +142,16 @@
       font-size: 16px;
     }
 
-    .plans-grid { margin-top: 14px; }
+    input:focus-visible,
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--purple);
+      outline-offset: 3px;
+    }
+
+    .plans-grid {
+      margin-top: 14px;
+    }
 
     .plan-card {
       width: 100%;
@@ -206,7 +220,9 @@
       font-size: 13px;
     }
 
-    .summary span { color: var(--muted); }
+    .summary span {
+      color: var(--muted);
+    }
 
     .summary strong {
       text-align: right;
@@ -232,6 +248,11 @@
       cursor: not-allowed;
     }
 
+    .action-button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
     #result {
       display: none;
       margin-top: 16px;
@@ -243,13 +264,27 @@
       font-size: 13px;
     }
 
-    a { color: var(--purple); }
+    a {
+      color: var(--purple);
+    }
 
     @media (max-width: 380px) {
-      .topbar { gap: 8px; }
-      .brand { font-size: 20px; }
-      .back { padding: 9px; font-size: 12px; }
-      .panel { padding: 13px; }
+      .topbar {
+        gap: 8px;
+      }
+
+      .brand {
+        font-size: 20px;
+      }
+
+      .back {
+        padding: 9px;
+        font-size: 12px;
+      }
+
+      .panel {
+        padding: 13px;
+      }
     }
   </style>
 </head>
@@ -269,14 +304,6 @@
     and select SME or Gifting to view available plans.
   </p>
 
-  <div class="notice">
-    <strong>Billam data catalogue</strong><br>
-    Available plans are loaded through Tele-Hub's Supabase function.
-    You can review plans and prices, but real purchases and wallet
-    deductions are disabled while payment and order safeguards are
-    being verified.
-  </div>
-
   <section class="panel">
     <label class="field-label">1. Choose network</label>
 
@@ -285,14 +312,17 @@
         <input type="radio" name="network" value="MTN">
         MTN
       </label>
+
       <label class="network">
         <input type="radio" name="network" value="AIRTEL">
         Airtel
       </label>
+
       <label class="network">
         <input type="radio" name="network" value="GLO">
         Glo
       </label>
+
       <label class="network">
         <input type="radio" name="network" value="9MOBILE">
         9mobile
@@ -324,6 +354,7 @@
         <input type="radio" name="dataType" value="SME">
         SME
       </label>
+
       <label class="type-option">
         <input type="radio" name="dataType" value="Gifting">
         Gifting
@@ -347,26 +378,36 @@
         <span>Network</span>
         <strong id="networkSummary">Not selected</strong>
       </div>
+
       <div>
         <span>Recipient</span>
         <strong id="phoneSummary">Not entered</strong>
       </div>
+
       <div>
         <span>Data type</span>
         <strong id="typeSummary">Not selected</strong>
       </div>
+
       <div>
         <span>Selected plan</span>
         <strong id="planSummary">Not selected</strong>
       </div>
+
       <div>
-        <span>Catalogue price</span>
+        <span>Price</span>
         <strong id="price">₦0</strong>
       </div>
     </div>
 
-    <button type="button" class="action-button" disabled>
-      Purchases Temporarily Disabled
+    <button
+      type="button"
+      class="action-button"
+      id="payButton"
+      disabled
+      aria-disabled="true"
+    >
+      Pay
     </button>
 
     <div id="result" role="status" aria-live="polite"></div>
@@ -397,6 +438,7 @@ const phoneInput = document.getElementById("phone");
 const plansGrid = document.getElementById("plansGrid");
 const planHint = document.getElementById("planHint");
 const result = document.getElementById("result");
+const payButton = document.getElementById("payButton");
 
 let allPlans = [];
 let loadedNetwork = "";
@@ -460,12 +502,18 @@ function updateSummary() {
 
   document.getElementById("price").textContent =
     selectedPlan ? money(selectedPlan.selling_price) : "₦0";
+
+  /*
+   * Payment remains disabled until the purchase and payment
+   * safeguards have been verified.
+   */
+  payButton.disabled = true;
+  payButton.setAttribute("aria-disabled", "true");
 }
 
 /*
- * Prefer an unambiguous category in the visible plan name.
- * Use explicit provider category fields as a fallback.
- * Never guess when the labels conflict.
+ * Identify only plans with a clear SME or Gifting category.
+ * Do not guess if the provider's labels are ambiguous.
  */
 function classifyPlan(plan) {
   if (!plan) return "";
@@ -535,7 +583,7 @@ function renderPlans() {
 
   if (catalogueLoading || loadedNetwork !== network) {
     showEmpty("Loading available plans…");
-    planHint.textContent = "Loading Billam's catalogue.";
+    planHint.textContent = "Loading available plans.";
     updateSummary();
     return;
   }
@@ -547,7 +595,7 @@ function renderPlans() {
   if (!matchingPlans.length) {
     showEmpty(
       "No " + type + " plans are currently listed for " +
-      network + ". Choose the other data type to view available plans."
+      network + ". Try the other data type."
     );
 
     planHint.textContent =
@@ -559,12 +607,12 @@ function renderPlans() {
 
   matchingPlans.forEach(plan => {
     const card = document.createElement("button");
+
     card.type = "button";
     card.className = "plan-card";
     card.setAttribute(
       "aria-label",
-      plan.name + ", " + money(plan.selling_price) +
-      ". Purchases disabled."
+      plan.name + ", " + money(plan.selling_price)
     );
     card.setAttribute("aria-pressed", "false");
 
@@ -580,11 +628,12 @@ function renderPlans() {
     details.className = "plan-detail";
 
     const parts = [];
+
     if (plan.size) parts.push(plan.size);
     if (plan.validity) parts.push(plan.validity);
 
     details.textContent =
-      parts.join(" · ") || "Billam catalogue plan";
+      parts.join(" · ") || "Data plan";
 
     card.append(name, price, details);
 
@@ -604,7 +653,7 @@ function renderPlans() {
 
       result.style.display = "block";
       result.textContent =
-        "Plan selected for review. Purchasing is not enabled yet.";
+        "Plan selected. Payment is not available yet.";
     });
 
     plansGrid.appendChild(card);
@@ -627,14 +676,16 @@ async function loadPlans() {
   catalogueLoading = Boolean(network);
 
   result.style.display = "none";
+  result.textContent = "";
+
   plansGrid.replaceChildren();
 
   showEmpty(
-    network ? "Loading Billam plans…" : "Choose a network first."
+    network ? "Loading available plans…" : "Choose a network first."
   );
 
   planHint.textContent = network
-    ? "Requesting the provider catalogue."
+    ? "Loading the selected network's plans."
     : "Choose your network.";
 
   updateSummary();
@@ -651,6 +702,7 @@ async function loadPlans() {
       error: sessionError
     } = await db.auth.getSession();
 
+    if (currentRequest !== requestNumber) return;
     if (sessionError) throw sessionError;
 
     if (!sessionData.session) {
@@ -673,7 +725,7 @@ async function loadPlans() {
       !Array.isArray(data.plans)
     ) {
       throw new Error(
-        data?.error || "Unexpected Billam catalogue response."
+        data?.error || "Unexpected catalogue response."
       );
     }
 
@@ -717,6 +769,13 @@ document.querySelectorAll('input[name="dataType"]')
   });
 
 phoneInput.addEventListener("input", renderPlans);
+
+/* Deliberately do not attach a purchase action to Pay yet. */
+payButton.addEventListener("click", () => {
+  result.style.display = "block";
+  result.textContent =
+    "Payment is temporarily unavailable while the purchase flow is verified.";
+});
 
 updateSummary();
 renderPlans();
