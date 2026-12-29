@@ -1,0 +1,333 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100d18">
+  <title>Business Wallet | Tele-Hub</title>
+  <style>
+    :root {
+      --bg:#0d0b12; --panel:#181420; --purple:#a855f7;
+      --light:#c084fc; --silver:#d8d8e2; --muted:#a8a1b5;
+      --border:rgba(192,132,252,.22); --green:#65e6a2;
+    }
+    * { box-sizing:border-box }
+    body {
+      margin:0; min-height:100vh; color:white;
+      background:radial-gradient(ellipse at top,#261537 0%,transparent 45%),var(--bg);
+      font-family:Arial,Helvetica,sans-serif;
+    }
+    button { font:inherit; cursor:pointer }
+    .page { max-width:650px; margin:auto; padding:22px 16px 40px }
+    .top { display:flex; align-items:center; gap:13px; margin-bottom:28px }
+    .back {
+      display:grid; place-items:center; width:42px; height:42px;
+      border:1px solid var(--border); border-radius:13px;
+      background:var(--panel); color:white; text-decoration:none;font-size:22px;
+    }
+    .brand { font-size:21px;font-weight:800 }
+    .brand span { color:var(--light) }
+    .muted { color:var(--muted);font-size:13px;line-height:1.7 }
+    h1 { font-size:28px; margin:0 0 8px }
+    h2 { font-size:17px; margin:0 0 16px }
+    .card {
+      padding:20px; margin:17px 0; border:1px solid var(--border);
+      border-radius:20px;
+      background:linear-gradient(145deg,rgba(36,27,48,.98),rgba(20,16,27,.98));
+      box-shadow:0 12px 30px #0003;
+    }
+    .balance {
+      padding:20px; border-radius:16px;
+      background:linear-gradient(120deg,#5b21b6,#9333ea);
+    }
+    .balance-label { font-size:13px;opacity:.9 }
+    .amount { font-size:32px;font-weight:800;margin-top:9px;overflow-wrap:anywhere }
+    .btn {
+      width:100%; min-height:50px; border:0; border-radius:13px;
+      padding:13px 15px; color:white;font-weight:800;
+      background:linear-gradient(100deg,#9333ea,#7e22ce);
+    }
+    .btn:disabled { opacity:.55;cursor:not-allowed }
+    .secondary {
+      background:#211a2d;border:1px solid var(--border);color:var(--silver);
+      margin-top:10px;
+    }
+    .message {
+      display:none; margin-top:13px; padding:12px; border-radius:12px;
+      border:1px solid var(--border);font-size:13px;line-height:1.6;
+      overflow-wrap:anywhere;
+    }
+    .message.show { display:block }
+    .message.error { color:#ffd1d6;border-color:#ff7b8855 }
+    .message.success { color:#b6ffd5;border-color:#65e6a255 }
+    .message.info { color:var(--silver) }
+    .account {
+      padding:15px; border:1px solid var(--border);border-radius:15px;
+      background:#211a2d; margin:13px 0;
+    }
+    .account-number { font-size:25px;font-weight:800;letter-spacing:1px;margin:8px 0;overflow-wrap:anywhere }
+    .row {
+      display:flex;justify-content:space-between;gap:12px;padding:12px 0;
+      border-bottom:1px solid #ffffff12;font-size:14px;
+    }
+    .row:last-child { border-bottom:0 }
+    .row span:first-child { color:var(--muted) }
+    .row span:last-child { text-align:right;overflow-wrap:anywhere }
+    .copy {
+      border:1px solid var(--border);border-radius:8px;background:#181420;
+      color:var(--light);padding:8px 10px;font-size:12px;
+    }
+    .entry {
+      padding:13px 0;border-bottom:1px solid #ffffff12;
+      display:flex;justify-content:space-between;gap:12px;font-size:13px;
+    }
+    .entry:last-child { border-bottom:0 }
+    .credit { color:var(--green) }
+    .debit { color:#ff9da7 }
+    .small { font-size:12px;color:var(--muted);line-height:1.7 }
+    .hidden { display:none!important }
+    footer { text-align:center;color:#82798f;font-size:12px;margin-top:25px }
+  </style>
+</head>
+<body>
+<main class="page">
+  <header class="top">
+    <a class="back" href="admin.html" aria-label="Back to admin">&#8592;</a>
+    <div>
+      <div class="brand">TELE<span>-HUB</span></div>
+      <div class="muted">Private business wallet</div>
+    </div>
+  </header>
+
+  <h1>Business Wallet</h1>
+  <p class="muted">
+    This wallet is reserved for Tele-Hub business funding and approved
+    business purchases. It is separate from customer wallets.
+  </p>
+
+  <section class="card">
+    <div class="balance">
+      <div class="balance-label">Business wallet balance</div>
+      <div class="amount" id="balance">₦—</div>
+      <div class="balance-label" id="updated">Checking balance…</div>
+    </div>
+    <div id="main-message" class="message" role="status" aria-live="polite"></div>
+    <button id="refresh" class="btn secondary" type="button">Refresh Balance</button>
+  </section>
+
+  <section class="card">
+    <h2>Billam Business Funding Account</h2>
+    <p class="muted">
+      Retrieve the dedicated business account linked to this admin wallet.
+      Only transfer after confirming the details with your banking app.
+    </p>
+    <button id="load-account" class="btn" type="button">Load Business Account</button>
+    <div id="account-message" class="message" role="status" aria-live="polite"></div>
+    <div id="account-box" class="account hidden">
+      <div class="muted">BANK NAME</div>
+      <div id="bank" style="font-weight:700;margin:5px 0 15px">—</div>
+      <div class="muted">ACCOUNT NAME</div>
+      <div id="name" style="font-weight:700;margin:5px 0 15px;overflow-wrap:anywhere">—</div>
+      <div class="muted">ACCOUNT NUMBER</div>
+      <div class="account-number" id="number">—</div>
+      <button class="copy" id="copy" type="button">Copy account number</button>
+      <p class="small">
+        Displaying these details does not mean a transfer has been received.
+        Your balance changes only after the payment is verified server-side.
+      </p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Business Wallet Ledger</h2>
+    <p class="muted">Verified credits and recorded business-wallet entries.</p>
+    <div id="ledger" class="muted">Loading transactions…</div>
+    <button id="ledger-refresh" class="btn secondary" type="button">Refresh Ledger</button>
+  </section>
+
+  <section class="card">
+    <h2>Funding Safety</h2>
+    <p class="small">
+      • Customer wallet balances are not displayed or changed here.<br>
+      • A browser response alone cannot credit this wallet.<br>
+      • Billam webhook verification and duplicate-reference protection are required.<br>
+      • Game and gift-card purchases remain disabled until testing is complete.
+    </p>
+  </section>
+  <footer>© <span id="year"></span> Tele-Hub · Admin only</footer>
+</main>
+
+<script type="module">
+import { createClient } from
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const supabase = createClient(
+  "https://klgsiayrnvsdssyzghaw.supabase.co",
+  "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np"
+);
+
+const $ = id => document.getElementById(id);
+let accountNumber = "";
+
+function message(id, text, type = "info") {
+  const el = $(id);
+  el.textContent = text;
+  el.className = "message show " + type;
+}
+function clearMessage(id) {
+  $(id).textContent = "";
+  $(id).className = "message";
+}
+function money(value) {
+  return Number(value || 0).toLocaleString("en-NG", {
+    style: "currency", currency: "NGN", minimumFractionDigits: 2
+  });
+}
+function date(value) {
+  if (!value) return "";
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleString("en-NG");
+}
+
+async function requireAdmin() {
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) {
+    location.replace("login.html");
+    throw new Error("Please sign in as an administrator.");
+  }
+
+  const { data: isAdmin, error: adminError } =
+    await supabase.rpc("is_active_admin");
+
+  if (adminError || isAdmin !== true) {
+    document.body.innerHTML =
+      "<main style='font-family:Arial;padding:25px;color:white;background:#0d0b12;min-height:100vh'>" +
+      "<h2>Admin access required</h2><p>This page is restricted.</p>" +
+      "<a style='color:#c084fc' href='login.html'>Return to login</a></main>";
+    throw new Error("Active admin access required.");
+  }
+  return data.user;
+}
+
+async function loadBalance() {
+  const { data, error } = await supabase.rpc("business_wallet_admin_summary");
+  if (error) throw error;
+  if (!data || typeof data.balance === "undefined") {
+    throw new Error("Business wallet is not provisioned for this admin.");
+  }
+  $("balance").textContent = money(data.balance);
+  $("updated").textContent = "Last updated: " + (date(data.updated_at) || "—");
+}
+
+async function loadAccount() {
+  $("load-account").disabled = true;
+  $("load-account").textContent = "Loading account…";
+  $("account-box").classList.add("hidden");
+  clearMessage("account-message");
+
+  try {
+    const { data, error } = await supabase.functions.invoke(
+      "billam-business-create-virtual-account",
+      { method: "POST", body: {} }
+    );
+    if (error) throw new Error(error.message || "Account request failed.");
+    if (!data?.success || !data.account) {
+      throw new Error(data?.error || "Billam did not return an account.");
+    }
+    const a = data.account;
+    if (!a.account_number || !a.bank_name || !a.account_name) {
+      throw new Error("The account response is missing required details.");
+    }
+    accountNumber = String(a.account_number);
+    $("bank").textContent = a.bank_name;
+    $("name").textContent = a.account_name;
+    $("number").textContent = accountNumber;
+    $("account-box").classList.remove("hidden");
+    message("account-message", "Business account details loaded.", "success");
+  } catch (e) {
+    message("account-message", e.message || "Could not load account.", "error");
+  } finally {
+    $("load-account").disabled = false;
+    $("load-account").textContent = "Load Business Account";
+  }
+}
+
+async function loadLedger() {
+  $("ledger").textContent = "Loading transactions…";
+  const { data, error } = await supabase
+    .from("business_wallet_ledger")
+    .select("entry_type,direction,amount,status,reference,description,created_at")
+    .order("created_at", { ascending: false })
+    .limit(30);
+
+  if (error) {
+    $("ledger").textContent = "Could not load ledger: " + error.message;
+    return;
+  }
+  if (!data?.length) {
+    $("ledger").textContent = "No business-wallet entries yet.";
+    return;
+  }
+  $("ledger").replaceChildren();
+  for (const item of data) {
+    const row = document.createElement("div");
+    row.className = "entry";
+    const left = document.createElement("div");
+    const title = document.createElement("div");
+    title.style.fontWeight = "700";
+    title.textContent = item.description || item.entry_type || "Wallet entry";
+    const meta = document.createElement("div");
+    meta.className = "small";
+    meta.textContent = (item.status || "unknown") + " · " + date(item.created_at);
+    const ref = document.createElement("div");
+    ref.className = "small";
+    ref.textContent = item.reference || "";
+    left.append(title, meta, ref);
+    const right = document.createElement("div");
+    right.className = item.direction === "credit" ? "credit" : "debit";
+    right.style.fontWeight = "800";
+    right.textContent = (item.direction === "credit" ? "+" : "−") + money(item.amount);
+    row.append(left, right);
+    $("ledger").append(row);
+  }
+}
+
+async function refreshAll() {
+  $("refresh").disabled = true;
+  try {
+    await loadBalance();
+    await loadLedger();
+    clearMessage("main-message");
+  } catch (e) {
+    message("main-message", e.message || "Unable to load wallet.", "error");
+  } finally {
+    $("refresh").disabled = false;
+  }
+}
+
+$("load-account").addEventListener("click", loadAccount);
+$("refresh").addEventListener("click", refreshAll);
+$("ledger-refresh").addEventListener("click", loadLedger);
+$("copy").addEventListener("click", async () => {
+  if (!accountNumber) return;
+  try {
+    await navigator.clipboard.writeText(accountNumber);
+    message("account-message", "Account number copied.", "success");
+  } catch {
+    message("account-message", "Please copy the number manually.", "info");
+  }
+});
+$("year").textContent = new Date().getFullYear();
+
+(async () => {
+  try {
+    await requireAdmin();
+    await refreshAll();
+  } catch (e) {
+    console.error("Business wallet page:", e.message);
+  }
+})();
+</script>
+</body>
+</html>
