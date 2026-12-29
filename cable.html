@@ -9,883 +9,839 @@
 
   <style>
     :root {
-      --bg:#0b0811;
-      --panel:#17111f;
-      --panel2:#100c17;
-      --purple:#bd83ff;
-      --text:#f4effb;
-      --muted:#aaa0b8;
-      --border:#33263f;
-      --success:#7be0b1;
-      --danger:#ff929e;
+      --bg: #0b0811;
+      --panel: #17111f;
+      --panel2: #100c17;
+      --purple: #bd83ff;
+      --silver: #e4e0eb;
+      --muted: #a49bad;
+      --border: #382747;
+      --success: #7ce6a1;
+      --danger: #ff9090;
     }
 
-    * { box-sizing:border-box; }
+    * { box-sizing: border-box; }
 
     body {
-      margin:0;
-      background:var(--bg);
-      color:var(--text);
-      font-family:Arial,Helvetica,sans-serif;
-      line-height:1.5;
+      margin: 0;
+      background: var(--bg);
+      color: var(--silver);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.5;
     }
 
-    .container {
-      width:min(100% - 28px,760px);
-      margin:auto;
-      padding:22px 0 40px;
-    }
+    button, select, input { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .55; }
 
-    header {
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      gap:12px;
-      margin-bottom:25px;
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 17px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #100b17;
     }
 
     .brand {
-      font-size:22px;
-      font-weight:900;
-      letter-spacing:1px;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 1px;
     }
 
-    .brand span { color:var(--purple); }
+    .brand span { color: var(--purple); }
 
-    a {
-      color:var(--purple);
-      text-decoration:none;
+    .back-link {
+      color: var(--silver);
+      text-decoration: none;
+      font-size: 13px;
     }
 
-    .back {
-      color:var(--muted);
-      font-size:13px;
+    main {
+      width: 100%;
+      max-width: 850px;
+      margin: 0 auto;
+      padding: 20px 14px 40px;
     }
 
-    h1 {
-      margin:0 0 8px;
-      font-size:clamp(26px,6vw,34px);
-    }
-
-    .intro {
-      margin:0 0 22px;
-      color:var(--muted);
-      font-size:14px;
-    }
+    .heading { margin-bottom: 20px; }
+    .heading h1 { margin: 0 0 5px; font-size: 27px; }
+    .heading p { margin: 0; color: var(--muted); font-size: 14px; }
 
     .panel {
-      background:var(--panel);
-      border:1px solid var(--border);
-      border-radius:18px;
-      padding:19px;
-      margin-bottom:16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 17px;
     }
 
-    .section-title {
-      margin:0 0 15px;
-      font-size:16px;
-      font-weight:800;
+    .panel h2 { margin: 0 0 15px; font-size: 17px; }
+
+    .field { margin-bottom: 16px; }
+
+    .field label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 13px;
+      font-weight: 700;
     }
 
-    .field { margin-bottom:20px; }
-
-    label {
-      display:block;
-      margin-bottom:7px;
-      font-size:13px;
-      font-weight:700;
+    .field select,
+    .field input {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px;
+      color: var(--silver);
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
     }
 
-    select,input {
-      display:block;
-      width:100%;
-      min-height:48px;
-      padding:12px;
-      border:1px solid var(--border);
-      border-radius:11px;
-      outline:none;
-      background:var(--panel2);
-      color:var(--text);
-      font-size:15px;
+    .field select:focus,
+    .field input:focus { border-color: var(--purple); }
+
+    .hint { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+
+    .section-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 20px 0 12px;
     }
 
-    select:focus,input:focus {
-      border-color:var(--purple);
-    }
-
-    .hint,.note {
-      margin-top:7px;
-      color:var(--muted);
-      font-size:12px;
-    }
+    .section-row h2 { margin: 0; font-size: 17px; }
 
     .plans-grid {
-      display:grid;
-      grid-template-columns:repeat(2,minmax(0,1fr));
-      gap:10px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
     }
 
     .plan {
-      width:100%;
-      min-width:0;
-      padding:13px;
-      text-align:left;
-      color:var(--text);
-      background:var(--panel2);
-      border:1px solid var(--border);
-      border-radius:12px;
-      cursor:pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+      min-height: 105px;
+      padding: 12px;
+      text-align: left;
+      color: var(--silver);
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-wrap: anywhere;
     }
 
     .plan.selected {
-      border-color:var(--purple);
-      box-shadow:0 0 0 1px var(--purple);
-      background:#21152e;
+      border-color: var(--purple);
+      background: #21142f;
     }
 
     .plan-name {
-      display:block;
-      font-size:14px;
-      font-weight:800;
-      overflow-wrap:anywhere;
+      display: block;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.45;
     }
 
     .plan-price {
-      display:block;
-      margin-top:7px;
-      color:var(--purple);
-      font-size:15px;
-      font-weight:900;
+      display: block;
+      color: var(--purple);
+      font-size: 15px;
+      font-weight: 800;
     }
 
-    .empty {
-      grid-column:1/-1;
-      padding:17px;
-      border:1px dashed var(--border);
-      border-radius:12px;
-      color:var(--muted);
-      text-align:center;
-      font-size:13px;
-      overflow-wrap:anywhere;
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 18px 12px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--panel2);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      font-size: 13px;
     }
 
-    .summary-row,.detail-row {
-      display:flex;
-      justify-content:space-between;
-      align-items:flex-start;
-      gap:14px;
-      padding:11px 0;
-      border-bottom:1px solid var(--border);
+    .summary {
+      margin-top: 20px;
+      padding: 14px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
     }
 
-    .summary-row:last-child,.detail-row:last-child {
-      border-bottom:0;
+    .summary h3 { margin: 0 0 12px; font-size: 15px; }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 8px 0;
+      border-bottom: 1px solid #2b2036;
+      font-size: 13px;
     }
 
-    .summary-row span:first-child,
-    .detail-row span:first-child {
-      flex:0 0 42%;
-      color:var(--muted);
-      font-size:13px;
-      overflow-wrap:anywhere;
+    .summary-row:last-child { border-bottom: none; }
+    .summary-row span:first-child { color: var(--muted); }
+
+    .summary-row strong {
+      text-align: right;
+      overflow-wrap: anywhere;
     }
 
-    .summary-row span:last-child,
-    .detail-row span:last-child {
-      text-align:right;
-      font-size:13px;
-      font-weight:700;
-      overflow-wrap:anywhere;
-      word-break:break-word;
-    }
-
-    .total {
-      color:var(--purple);
-      font-size:19px!important;
-    }
-
-    .button {
-      display:block;
-      width:100%;
-      min-height:49px;
-      margin-top:16px;
-      padding:13px 16px;
-      border:0;
-      border-radius:12px;
-      background:var(--purple);
-      color:#160d20;
-      font-size:15px;
-      font-weight:900;
-      cursor:pointer;
-    }
-
-    .button:disabled {
-      opacity:.45;
-      cursor:not-allowed;
+    .primary-button {
+      width: 100%;
+      min-height: 49px;
+      margin-top: 15px;
+      padding: 13px 16px;
+      color: #170c24;
+      background: var(--purple);
+      border: none;
+      border-radius: 11px;
+      font-weight: 800;
     }
 
     .status {
-      display:none;
-      margin:12px 0;
-      padding:12px;
-      border-radius:11px;
-      font-size:13px;
-      overflow-wrap:anywhere;
+      display: none;
+      margin-top: 13px;
+      padding: 12px;
+      border-radius: 10px;
+      overflow-wrap: anywhere;
+      font-size: 13px;
     }
 
+    .status.show { display: block; }
+
     .status.info {
-      display:block;
-      color:#e3d0ff;
-      background:#21172c;
-      border:1px solid #49345f;
+      color: var(--silver);
+      background: #21182d;
+      border: 1px solid var(--border);
     }
 
     .status.success {
-      display:block;
-      color:var(--success);
-      background:#10251d;
-      border:1px solid #285c43;
+      color: var(--success);
+      background: #10251a;
+      border: 1px solid #285c3a;
     }
 
     .status.error {
-      display:block;
-      color:var(--danger);
-      background:#2a1319;
-      border:1px solid #67303a;
+      color: var(--danger);
+      background: #291319;
+      border: 1px solid #67303a;
     }
 
-    .details { display:none; }
-    .details.visible { display:block; }
+    .customer-panel {
+      display: none;
+      margin-top: 18px;
+      padding: 15px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
 
-    @media(max-width:420px) {
-      .panel { padding:15px; }
-      .plans-grid { grid-template-columns:1fr; }
+    .customer-panel.visible { display: block; }
+    .customer-panel h3 { margin: 0 0 12px; font-size: 16px; }
+
+    .customer-detail {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 0;
+      border-bottom: 1px solid #2b2036;
+      font-size: 13px;
+    }
+
+    .customer-detail:last-child { border-bottom: none; }
+
+    .customer-detail span {
+      flex: 0 0 42%;
+      color: var(--muted);
+    }
+
+    .customer-detail strong {
+      max-width: 58%;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .notice {
+      margin-top: 12px;
+      padding: 12px;
+      color: var(--muted);
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 12px;
+    }
+
+    .footer-link {
+      display: block;
+      margin: 20px 0 0;
+      color: var(--purple);
+      text-align: center;
+      text-decoration: none;
+      font-size: 13px;
+    }
+
+    @media (max-width: 420px) {
+      main { padding: 16px 11px 30px; }
+      .panel { padding: 15px; }
+
+      .plans-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .plan { min-height: 100px; padding: 10px; }
+      .plan-name { font-size: 13px; line-height: 1.4; }
+      .plan-price { font-size: 14px; }
     }
   </style>
 </head>
 
 <body>
-<main class="container">
-  <header>
+  <header class="topbar">
     <div class="brand">TELE<span>HUB</span></div>
-    <a class="back" href="dashboard.html">← Dashboard</a>
+    <a class="back-link" href="dashboard.html">← Dashboard</a>
   </header>
 
-  <h1>Cable TV Subscription</h1>
-  <p class="intro">
-    Choose your TV provider, select a package and enter your
-    smartcard number to verify the subscription details.
-  </p>
+  <main>
+    <section class="heading">
+      <h1>Cable TV Subscription</h1>
+      <p>Select your provider and package, then continue with Pay.</p>
+    </section>
 
-  <section class="panel">
-    <h2 class="section-title">1. Choose provider</h2>
+    <section class="panel">
+      <h2>Subscription Details</h2>
 
-    <div class="field">
-      <label for="provider">TV provider</label>
-      <select id="provider">
-        <option value="">Select a provider</option>
-        <option value="DSTV">DStv</option>
-        <option value="GOTV">GOtv</option>
-        <option value="STARTIMES">StarTimes</option>
-        <option value="IROKOTV">IROKO TV</option>
-        <option value="AATV">AATV</option>
-        <option value="ACTV">ACTV</option>
-      </select>
-    </div>
-
-    <h2 class="section-title">2. Smartcard number</h2>
-
-    <div class="field">
-      <label for="decoder">Smartcard / decoder number</label>
-      <input
-        id="decoder"
-        type="text"
-        inputmode="numeric"
-        autocomplete="off"
-        maxlength="20"
-        placeholder="Enter smartcard number"
-      >
-      <div class="hint">
-        Enter the number associated with your TV subscription.
+      <div class="field">
+        <label for="provider">Cable TV Provider</label>
+        <select id="provider">
+          <option value="">Select a provider</option>
+          <option value="DSTV">DStv</option>
+          <option value="GOTV">GOtv</option>
+          <option value="STARTIMES">StarTimes</option>
+          <option value="IROKOTV">IROKOTV</option>
+          <option value="AATV">AATV</option>
+          <option value="ACTV">ACTV</option>
+        </select>
       </div>
-    </div>
 
-    <h2 class="section-title">3. Select package</h2>
+      <div class="field">
+        <label for="decoder">Smartcard / Decoder Number</label>
+        <input
+          id="decoder"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="Enter decoder number"
+          maxlength="20"
+        >
+        <p class="hint">Enter the smartcard or decoder number for your subscription.</p>
+      </div>
 
-    <div id="plansGrid" class="plans-grid">
-      <div class="empty">Select a provider to load packages.</div>
-    </div>
+      <div class="section-row">
+        <h2>Available Packages</h2>
+      </div>
 
-    <div id="pageStatus" class="status"
-         role="status" aria-live="polite"></div>
-  </section>
+      <div id="plansGrid" class="plans-grid">
+        <div class="empty-state">Select a provider to load packages.</div>
+      </div>
 
-  <section class="panel">
-    <h2 class="section-title">Subscription summary</h2>
+      <div class="summary">
+        <h3>Order Summary</h3>
 
-    <div class="summary-row">
-      <span>Provider</span>
-      <span id="summaryProvider">—</span>
-    </div>
+        <div class="summary-row">
+          <span>Provider</span>
+          <strong id="summaryProvider">Not selected</strong>
+        </div>
 
-    <div class="summary-row">
-      <span>Smartcard number</span>
-      <span id="summaryDecoder">—</span>
-    </div>
+        <div class="summary-row">
+          <span>Decoder Number</span>
+          <strong id="summaryDecoder">Not entered</strong>
+        </div>
 
-    <div class="summary-row">
-      <span>Package</span>
-      <span id="summaryPlan">—</span>
-    </div>
+        <div class="summary-row">
+          <span>Package</span>
+          <strong id="summaryPlan">Not selected</strong>
+        </div>
 
-    <div class="summary-row">
-      <span>Package price</span>
-      <span id="summaryPrice" class="total">—</span>
-    </div>
+        <div class="summary-row">
+          <span>Price</span>
+          <strong id="summaryPrice">₦0.00</strong>
+        </div>
+      </div>
 
-    <button id="payButton" class="button" type="button" disabled>
-      Pay
-    </button>
+      <button id="payButton" class="primary-button" type="button" disabled>
+        Pay
+      </button>
 
-    <p class="note">
-      Customer verification happens before payment. Payments are
-      currently disabled, and this page will not deduct money.
-    </p>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
 
-    <div id="paymentStatus" class="status"
-         role="status" aria-live="polite"></div>
-  </section>
+      <section id="customerPanel" class="customer-panel">
+        <h3>Customer Details</h3>
+        <div id="customerDetails"></div>
+      </section>
 
-  <section id="customerPanel" class="panel details" aria-live="polite">
-    <h2 class="section-title">Customer details</h2>
-    <div id="customerDetails"></div>
-  </section>
-</main>
+      <div class="notice">
+        Customer validation only. Actual payment, wallet deductions, and cable TV
+        purchases are not enabled yet. Tapping Pay will not charge you.
+      </div>
+    </section>
 
-<!-- Restore the original Supabase CDN. -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <a class="footer-link" href="dashboard.html">← Return to Dashboard</a>
+  </main>
 
-<script>
-"use strict";
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-const SUPABASE_URL =
-  "https://klgsiayrnvsdssyzghaw.supabase.co";
+  <script>
+    "use strict";
 
-const SUPABASE_ANON_KEY =
-  "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
+    const SUPABASE_URL =
+      "https://klgsiayrnvsdssyzghaw.supabase.co";
 
-const FUNCTION_NAME = "billam-cable-catalog";
-const $ = id => document.getElementById(id);
+    const SUPABASE_ANON_KEY =
+      "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
 
-const providerEl = $("provider");
-const decoderEl = $("decoder");
-const plansGrid = $("plansGrid");
-const pageStatus = $("pageStatus");
-const paymentStatus = $("paymentStatus");
-const payButton = $("payButton");
-const customerPanel = $("customerPanel");
-const customerDetails = $("customerDetails");
+    const FUNCTION_NAME = "billam-cable-catalog";
 
-let supabaseClient = null;
-let plans = [];
-let selectedPlan = null;
-let plansRequest = 0;
-let validating = false;
-let loadingPlans = false;
-let lastValidatedKey = "";
+    const providerInput = document.getElementById("provider");
+    const decoderInput = document.getElementById("decoder");
+    const plansGrid = document.getElementById("plansGrid");
+    const payButton = document.getElementById("payButton");
+    const statusBox = document.getElementById("status");
+    const customerPanel = document.getElementById("customerPanel");
+    const customerDetails = document.getElementById("customerDetails");
 
-function status(element, message, type = "info") {
-  element.textContent = message;
-  element.className = "status " + type;
-}
+    const summaryProvider = document.getElementById("summaryProvider");
+    const summaryDecoder = document.getElementById("summaryDecoder");
+    const summaryPlan = document.getElementById("summaryPlan");
+    const summaryPrice = document.getElementById("summaryPrice");
 
-function clearStatus(element) {
-  element.textContent = "";
-  element.className = "status";
-}
+    let supabase = null;
+    let plans = [];
+    let selectedPlan = null;
+    let loadingPlans = false;
+    let processing = false;
+    let requestNumber = 0;
 
-function money(value) {
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-    maximumFractionDigits: 2
-  }).format(value);
-}
-
-function getId(plan) {
-  for (const key of [
-    "variation_code", "variationCode",
-    "service_code", "serviceCode",
-    "plan_id", "planId",
-    "package_id", "packageId", "id", "code"
-  ]) {
-    const value = plan?.[key];
-
-    if (value !== undefined && value !== null &&
-        String(value).trim() !== "") {
-      return value;
-    }
-  }
-
-  return null;
-}
-
-function getName(plan) {
-  for (const key of [
-    "name", "package_name", "packageName",
-    "plan_name", "planName", "title",
-    "description", "variation_name", "variationName"
-  ]) {
-    const value = plan?.[key];
-
-    if (typeof value === "string" && value.trim()) {
-      return value.trim();
-    }
-  }
-
-  return "TV package";
-}
-
-function getPrice(plan) {
-  for (const key of [
-    "effective_reseller_price", "reseller_price",
-    "effective_price", "selling_price",
-    "variation_amount", "variationAmount",
-    "amount", "price", "cost", "current_price"
-  ]) {
-    const value = plan?.[key];
-
-    if (value === undefined || value === null || value === "") {
-      continue;
-    }
-
-    const number = typeof value === "string"
-      ? Number(value.replace(/[₦,\s]/g, ""))
-      : Number(value);
-
-    if (Number.isFinite(number) && number > 0) {
-      return number;
-    }
-  }
-
-  return null;
-}
-
-function extractPlans(response) {
-  if (Array.isArray(response?.plans)) return response.plans;
-  if (Array.isArray(response?.data?.plans)) return response.data.plans;
-
-  const visited = new WeakSet();
-
-  function walk(value, depth = 0) {
-    if (!value || typeof value !== "object" ||
-        depth > 8 || visited.has(value)) {
-      return [];
-    }
-
-    visited.add(value);
-
-    if (Array.isArray(value)) {
-      if (value.some(item =>
-        item && typeof item === "object" && getId(item) !== null
-      )) {
-        return value;
-      }
-
-      for (const item of value) {
-        const found = walk(item, depth + 1);
-        if (found.length) return found;
-      }
-
-      return [];
-    }
-
-    for (const child of Object.values(value)) {
-      const found = walk(child, depth + 1);
-      if (found.length) return found;
-    }
-
-    return [];
-  }
-
-  return walk(response);
-}
-
-async function invokeCatalog(payload) {
-  if (!supabaseClient) {
-    throw new Error(
-      "The Supabase library is unavailable. Reload the page and try again."
-    );
-  }
-
-  const { data, error } = await supabaseClient.functions.invoke(
-    FUNCTION_NAME,
-    { body: payload }
-  );
-
-  if (error) {
-    let message = error.message || "The request failed.";
-
-    try {
-      if (error.context &&
-          typeof error.context.json === "function") {
-        const body = await error.context.json();
-        message = body?.error || body?.message || message;
-      }
-    } catch (_) {}
-
-    if (/401|unauthorized|jwt/i.test(message)) {
-      throw new Error(
-        "Your session may have expired. Sign in again and reload this page."
+    if (window.supabase && window.supabase.createClient) {
+      supabase = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_ANON_KEY
       );
     }
 
-    throw new Error(message);
-  }
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
 
-  if (!data || typeof data !== "object") {
-    throw new Error("The server returned an empty response.");
-  }
+    function money(value) {
+      const amount = Number(value);
 
-  if (data.success === false || data.error) {
-    const fields = Array.isArray(data.response_fields)
-      ? " Response fields: " + data.response_fields.join(", ")
-      : "";
+      if (!Number.isFinite(amount)) return "Price unavailable";
 
-    throw new Error(
-      (data.error || data.message || "The request failed.") + fields
-    );
-  }
+      return "₦" + amount.toLocaleString("en-NG", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
 
-  return data;
-}
+    function showStatus(message, type = "info") {
+      statusBox.textContent = message;
+      statusBox.className = "status show " + type;
+    }
 
-function resetCustomer() {
-  customerPanel.classList.remove("visible");
-  customerDetails.replaceChildren();
-  lastValidatedKey = "";
-}
+    function clearStatus() {
+      statusBox.textContent = "";
+      statusBox.className = "status";
+    }
 
-function updateSummary() {
-  $("summaryProvider").textContent =
-    providerEl.value
-      ? providerEl.options[providerEl.selectedIndex].text
-      : "—";
+    function clearCustomer() {
+      customerPanel.classList.remove("visible");
+      customerDetails.innerHTML = "";
+    }
 
-  $("summaryDecoder").textContent = decoderEl.value.trim() || "—";
-  $("summaryPlan").textContent = selectedPlan ? getName(selectedPlan) : "—";
+    function decoderIsValid() {
+      return /^\d{6,20}$/.test(decoderInput.value.trim());
+    }
 
-  const price = selectedPlan ? getPrice(selectedPlan) : null;
-  $("summaryPrice").textContent = price === null ? "—" : money(price);
+    function updateSummary() {
+      summaryProvider.textContent =
+        providerInput.value || "Not selected";
 
-  payButton.disabled =
-    !providerEl.value ||
-    !selectedPlan ||
-    getId(selectedPlan) === null ||
-    getPrice(selectedPlan) === null ||
-    !/^\d{6,20}$/.test(decoderEl.value.trim()) ||
-    loadingPlans ||
-    validating;
-}
+      summaryDecoder.textContent =
+        decoderInput.value.trim() || "Not entered";
 
-function renderPlans() {
-  plansGrid.replaceChildren();
+      summaryPlan.textContent =
+        selectedPlan ? selectedPlan.name : "Not selected";
 
-  if (!plans.length) {
-    const empty = document.createElement("div");
-    empty.className = "empty";
-    empty.textContent = providerEl.value
-      ? "No usable packages were returned. See the error message above."
-      : "Select a provider to load packages.";
+      summaryPrice.textContent =
+        selectedPlan ? money(selectedPlan.price) : "₦0.00";
 
-    plansGrid.appendChild(empty);
-    return;
-  }
+      payButton.disabled =
+        !supabase ||
+        loadingPlans ||
+        processing ||
+        !providerInput.value ||
+        !decoderIsValid() ||
+        !selectedPlan;
+    }
 
-  for (const plan of plans) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className =
-      "plan" + (selectedPlan === plan ? " selected" : "");
+    function showEmpty(message) {
+      plansGrid.innerHTML =
+        '<div class="empty-state">' + escapeHTML(message) + "</div>";
+    }
 
-    const name = document.createElement("span");
-    name.className = "plan-name";
-    name.textContent = getName(plan);
+    async function callFunction(body) {
+      if (!supabase) {
+        throw new Error(
+          "Supabase could not load. Check your connection and refresh."
+        );
+      }
 
-    const price = document.createElement("span");
-    price.className = "plan-price";
-    price.textContent = money(getPrice(plan));
-
-    button.append(name, price);
-
-    button.addEventListener("click", () => {
-      selectedPlan = plan;
-      resetCustomer();
-      clearStatus(paymentStatus);
-      clearStatus(pageStatus);
-      renderPlans();
-      updateSummary();
-    });
-
-    plansGrid.appendChild(button);
-  }
-}
-
-async function loadPlans() {
-  const request = ++plansRequest;
-  const provider = providerEl.value;
-
-  plans = [];
-  selectedPlan = null;
-  loadingPlans = Boolean(provider);
-
-  resetCustomer();
-  clearStatus(paymentStatus);
-  renderPlans();
-  updateSummary();
-
-  if (!provider) {
-    clearStatus(pageStatus);
-    loadingPlans = false;
-    updateSummary();
-    return;
-  }
-
-  const loading = document.createElement("div");
-  loading.className = "empty";
-  loading.textContent = "Loading packages…";
-  plansGrid.replaceChildren(loading);
-
-  status(pageStatus, "Connecting to the " + provider + " catalogue…");
-
-  try {
-    const response = await invokeCatalog({
-      action: "plans",
-      provider
-    });
-
-    if (request !== plansRequest) return;
-
-    plans = extractPlans(response).filter(plan =>
-      plan &&
-      typeof plan === "object" &&
-      getId(plan) !== null &&
-      getPrice(plan) !== null
-    );
-
-    if (!plans.length) {
-      throw new Error(
-        "The server returned no packages with usable IDs and prices."
+      const { data, error } = await supabase.functions.invoke(
+        FUNCTION_NAME,
+        { body }
       );
+
+      if (error) {
+        throw new Error(
+          data?.error || data?.message || error.message || "Request failed."
+        );
+      }
+
+      if (!data || typeof data !== "object") {
+        throw new Error("The server returned an invalid response.");
+      }
+
+      if (data.success === false) {
+        throw new Error(
+          data.error || data.message || "The request was unsuccessful."
+        );
+      }
+
+      return data;
     }
 
-    renderPlans();
-    clearStatus(pageStatus);
+    function extractPlans(response) {
+      const candidates = [
+        response?.plans,
+        response?.data?.plans,
+        response?.data?.data?.plans,
+        response?.result?.plans,
+        response?.data
+      ];
 
-  } catch (error) {
-    if (request !== plansRequest) return;
+      return candidates.find(Array.isArray) || [];
+    }
 
-    plans = [];
-    renderPlans();
+    function normalizePlan(plan, index) {
+      const id =
+        plan.variation_code ??
+        plan.variationCode ??
+        plan.package_id ??
+        plan.packageId ??
+        plan.plan_id ??
+        plan.planId ??
+        plan.id ??
+        plan.variation_id ??
+        plan.variationId;
 
-    status(
-      pageStatus,
-      error.message || "Unable to load packages.",
-      "error"
-    );
+      const name =
+        plan.variation_name ??
+        plan.variationName ??
+        plan.package_name ??
+        plan.packageName ??
+        plan.plan_name ??
+        plan.planName ??
+        plan.name ??
+        plan.title ??
+        plan.variation ??
+        ("Package " + (index + 1));
 
-  } finally {
-    if (request === plansRequest) {
-      loadingPlans = false;
+      const rawPrice =
+        plan.variation_amount ??
+        plan.variationAmount ??
+        plan.package_price ??
+        plan.packagePrice ??
+        plan.plan_price ??
+        plan.planPrice ??
+        plan.price ??
+        plan.amount;
+
+      const price = Number(rawPrice);
+
+      if (
+        id === undefined ||
+        id === null ||
+        String(id).trim() === "" ||
+        rawPrice === undefined ||
+        rawPrice === null ||
+        !Number.isFinite(price) ||
+        price < 0
+      ) {
+        return null;
+      }
+
+      return { id: String(id), name: String(name), price };
+    }
+
+    function renderPlans(rawPlans) {
+      plans = rawPlans.map(normalizePlan).filter(Boolean);
+      selectedPlan = null;
+
+      if (!plans.length) {
+        showEmpty("No usable packages were returned for this provider.");
+        updateSummary();
+        return;
+      }
+
+      plansGrid.innerHTML = "";
+
+      plans.forEach(plan => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "plan";
+
+        button.innerHTML = `
+          <span class="plan-name">${escapeHTML(plan.name)}</span>
+          <span class="plan-price">${escapeHTML(money(plan.price))}</span>
+        `;
+
+        button.addEventListener("click", () => {
+          selectedPlan = plan;
+
+          plansGrid.querySelectorAll(".plan").forEach(item => {
+            item.classList.remove("selected");
+          });
+
+          button.classList.add("selected");
+          clearCustomer();
+          clearStatus();
+          updateSummary();
+        });
+
+        plansGrid.appendChild(button);
+      });
+
       updateSummary();
     }
-  }
-}
 
-function renderCustomer(response) {
-  customerDetails.replaceChildren();
+    async function loadPlans() {
+      const currentRequest = ++requestNumber;
+      const provider = providerInput.value;
 
-  const visited = new WeakSet();
-  const rows = [];
-  const blocked = /apikey|authorization|password|secret|token|rawresponse|headers/i;
+      plans = [];
+      selectedPlan = null;
+      clearCustomer();
+      clearStatus();
+      updateSummary();
 
-  function walk(value, depth = 0) {
-    if (!value || typeof value !== "object" ||
-        depth > 7 || visited.has(value)) return;
+      if (!provider) {
+        loadingPlans = false;
+        showEmpty("Select a provider to load packages.");
+        updateSummary();
+        return;
+      }
 
-    visited.add(value);
+      if (!supabase) {
+        showEmpty("Supabase failed to load. Refresh the page and try again.");
+        showStatus("The Supabase library is unavailable.", "error");
+        return;
+      }
 
-    if (Array.isArray(value)) {
-      value.forEach(item => walk(item, depth + 1));
-      return;
+      loadingPlans = true;
+      showEmpty("Loading packages...");
+      updateSummary();
+
+      try {
+        const response = await callFunction({
+          action: "plans",
+          provider
+        });
+
+        if (currentRequest !== requestNumber) return;
+
+        const rawPlans = extractPlans(response);
+
+        if (!rawPlans.length) {
+          showEmpty("No packages were returned for this provider.");
+          showStatus("No packages found. Check the provider catalogue.", "error");
+          return;
+        }
+
+        renderPlans(rawPlans);
+        showStatus("Packages loaded. Select a package, then tap Pay.", "success");
+      } catch (error) {
+        if (currentRequest !== requestNumber) return;
+
+        showEmpty("Unable to load packages. Change the provider and try again.");
+        showStatus(error.message || "Could not load packages.", "error");
+      } finally {
+        if (currentRequest === requestNumber) {
+          loadingPlans = false;
+          updateSummary();
+        }
+      }
     }
 
-    for (const [key, child] of Object.entries(value)) {
-      if (blocked.test(key)) continue;
-
-      if (child && typeof child === "object") {
-        walk(child, depth + 1);
-        continue;
+    function findFieldDeep(root, aliases, depth = 0, seen = new Set()) {
+      if (
+        !root ||
+        typeof root !== "object" ||
+        depth > 7 ||
+        seen.has(root)
+      ) {
+        return null;
       }
 
-      if (child === null || child === undefined ||
-          typeof child === "boolean" || String(child).trim() === "") {
-        continue;
+      seen.add(root);
+
+      const wanted = new Set(
+        aliases.map(key => key.toLowerCase().replace(/[^a-z0-9]/g, ""))
+      );
+
+      for (const [key, value] of Object.entries(root)) {
+        const normalized = key.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+        if (
+          wanted.has(normalized) &&
+          value !== null &&
+          value !== undefined &&
+          typeof value !== "object" &&
+          String(value).trim() !== ""
+        ) {
+          return String(value);
+        }
       }
 
-      if (/^(success|purchases_enabled|action|status|message|error)$/i.test(key)) {
-        continue;
+      for (const value of Object.values(root)) {
+        if (value && typeof value === "object") {
+          const found = findFieldDeep(value, aliases, depth + 1, seen);
+          if (found !== null) return found;
+        }
       }
 
-      const label = key
-        .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-        .replace(/[_-]+/g, " ")
-        .replace(/\b\w/g, c => c.toUpperCase());
-
-      rows.push([label, String(child)]);
+      return null;
     }
-  }
 
-  walk(response);
+    function renderCustomer(response) {
+      const fields = [
+        {
+          label: "Customer Name",
+          aliases: [
+            "customer_name", "customerName", "account_name",
+            "accountName", "subscriber_name", "subscriberName",
+            "full_name", "fullname", "name"
+          ]
+        },
+        {
+          label: "Phone Number",
+          aliases: [
+            "phone", "phone_number", "phoneNumber", "mobile",
+            "mobile_number", "mobileNumber", "customer_phone",
+            "customerPhone", "subscriber_phone", "subscriberPhone",
+            "telephone"
+          ]
+        },
+        {
+          label: "Due Date",
+          aliases: [
+            "due_date", "dueDate", "payment_due_date",
+            "paymentDueDate", "next_due_date", "nextDueDate",
+            "expiry_date", "expiryDate", "renewal_date",
+            "renewalDate"
+          ]
+        },
+        {
+          label: "Current Package",
+          aliases: [
+            "current_package", "currentPackage", "package_name",
+            "packageName", "subscription_name", "subscriptionName"
+          ]
+        }
+      ];
 
-  const seen = new Set();
+      customerDetails.innerHTML = fields.map(field => {
+        const value = findFieldDeep(response, field.aliases);
 
-  for (const [labelText, valueText] of rows) {
-    const signature = labelText + "|" + valueText;
-    if (seen.has(signature)) continue;
-    seen.add(signature);
+        return `
+          <div class="customer-detail">
+            <span>${escapeHTML(field.label)}</span>
+            <strong>${escapeHTML(value || "Not provided by Billam")}</strong>
+          </div>
+        `;
+      }).join("");
 
-    const row = document.createElement("div");
-    row.className = "detail-row";
+      customerPanel.classList.add("visible");
+    }
 
-    const label = document.createElement("span");
-    label.textContent = labelText;
+    async function handlePay() {
+      if (processing || payButton.disabled) return;
 
-    const value = document.createElement("span");
-    value.textContent = valueText;
+      if (!providerInput.value || !selectedPlan || !decoderIsValid()) {
+        showStatus(
+          "Select a provider, choose a package, and enter a valid decoder number.",
+          "error"
+        );
+        return;
+      }
 
-    row.append(label, value);
-    customerDetails.appendChild(row);
-  }
+      processing = true;
+      payButton.textContent = "Validating...";
+      clearStatus();
+      clearCustomer();
+      updateSummary();
 
-  if (!customerDetails.children.length) {
-    customerDetails.textContent =
-      "The server did not return readable customer details.";
-  }
+      try {
+        // Validation only. No purchase or wallet deduction occurs here.
+        const response = await callFunction({
+          action: "validate",
+          provider: providerInput.value,
+          decoder: decoderInput.value.trim()
+        });
 
-  customerPanel.classList.add("visible");
-}
+        renderCustomer(response);
 
-async function handlePay() {
-  if (validating) return;
+        showStatus(
+          "Customer validation completed. No payment has been made; purchasing is not enabled yet.",
+          "success"
+        );
+      } catch (error) {
+        showStatus(
+          error.message || "Customer validation failed. Please try again.",
+          "error"
+        );
+      } finally {
+        processing = false;
+        payButton.textContent = "Pay";
+        updateSummary();
+      }
+    }
 
-  const provider = providerEl.value;
-  const decoder = decoderEl.value.trim();
-  const plan = selectedPlan;
+    providerInput.addEventListener("change", loadPlans);
 
-  if (!provider || !plan) {
-    status(pageStatus, "Choose a provider and package first.", "error");
-    return;
-  }
-
-  if (!/^\d{6,20}$/.test(decoder)) {
-    status(pageStatus, "Enter a valid smartcard number (6–20 digits).", "error");
-    return;
-  }
-
-  if (getId(plan) === null) {
-    status(pageStatus, "The selected package has no usable package ID.", "error");
-    return;
-  }
-
-  const key = provider + "|" + decoder + "|" + String(getId(plan));
-
-  if (key === lastValidatedKey) {
-    status(
-      paymentStatus,
-      "Customer details were already checked. Payments are not enabled yet.",
-      "info"
-    );
-    return;
-  }
-
-  validating = true;
-  payButton.textContent = "Checking customer…";
-  updateSummary();
-  clearStatus(paymentStatus);
-  resetCustomer();
-
-  status(pageStatus, "Checking customer details with Billam…", "info");
-
-  try {
-    const response = await invokeCatalog({
-      action: "validate",
-      provider,
-      decoder
+    decoderInput.addEventListener("input", () => {
+      clearCustomer();
+      clearStatus();
+      updateSummary();
     });
 
-    renderCustomer(response);
-    lastValidatedKey = key;
-    clearStatus(pageStatus);
+    payButton.addEventListener("click", handlePay);
 
-    status(
-      paymentStatus,
-      "Customer validation succeeded. Payment processing is not enabled yet, so no money has been charged.",
-      "success"
-    );
-
-  } catch (error) {
-    status(
-      pageStatus,
-      error.message || "Customer validation failed.",
-      "error"
-    );
-
-  } finally {
-    validating = false;
-    payButton.textContent = "Pay";
+    // Do not enable purchases until the payment flow is implemented and reviewed.
     updateSummary();
-  }
-}
-
-function initialize() {
-  if (!window.supabase ||
-      typeof window.supabase.createClient !== "function") {
-    status(
-      pageStatus,
-      "Supabase could not load. Check your internet connection and reload the page.",
-      "error"
-    );
-
-    plansGrid.replaceChildren();
-
-    const message = document.createElement("div");
-    message.className = "empty";
-    message.textContent = "The connection library is unavailable.";
-    plansGrid.appendChild(message);
-
-    return;
-  }
-
-  supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_ANON_KEY
-  );
-
-  providerEl.addEventListener("change", loadPlans);
-
-  decoderEl.addEventListener("input", () => {
-    resetCustomer();
-    clearStatus(paymentStatus);
-    updateSummary();
-  });
-
-  payButton.addEventListener("click", handlePay);
-
-  updateSummary();
-}
-
-initialize();
-</script>
+  </script>
 </body>
 </html>
