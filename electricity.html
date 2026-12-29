@@ -2,597 +2,900 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b0811">
-<title>Electricity Payment | Tele-Hub</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0811">
+  <title>Electricity | Tele-Hub</title>
 
-<style>
-:root {
-  --bg:#0b0811;
-  --panel:#17111f;
-  --inner:#100c17;
-  --purple:#bd83ff;
-  --text:#e4e0eb;
-  --muted:#a49bad;
-  --border:#382747;
-  --red:#ff9090;
-  --green:#7ce6a1;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Arial,Helvetica,sans-serif;line-height:1.5
-}
-.topbar{
-  display:flex;justify-content:space-between;align-items:center;
-  padding:17px 15px;background:var(--inner);
-  border-bottom:1px solid var(--border)
-}
-.brand{font-size:20px;font-weight:900;letter-spacing:1px}
-.brand span{color:var(--purple)}
-.back{color:var(--text);text-decoration:none;font-size:14px}
-main{width:100%;max-width:850px;margin:auto;padding:20px 13px 35px}
-h1{font-size:27px;margin:0 0 5px}
-h2{font-size:18px;margin:0 0 15px}
-.subtitle{margin:0 0 20px;color:var(--muted);font-size:14px}
-.panel{
-  padding:17px;background:var(--panel);
-  border:1px solid var(--border);border-radius:16px
-}
-.field{margin-bottom:17px}
-label{display:block;margin-bottom:7px;font-size:14px;font-weight:700}
-input,select{
-  width:100%;min-height:49px;padding:12px;
-  background:var(--inner);color:var(--text);
-  border:1px solid var(--border);border-radius:10px;
-  font:inherit
-}
-input::placeholder{color:#8f8798}
-.hint{font-size:12px;margin:6px 0 0;color:var(--muted)}
-.summary{
-  margin-top:20px;padding:14px;background:var(--inner);
-  border:1px solid var(--border);border-radius:12px
-}
-.summary h2{margin-bottom:10px}
-.line{
-  display:flex;justify-content:space-between;align-items:flex-start;
-  gap:12px;padding:10px 0;border-bottom:1px solid #2b2036;
-  font-size:13px
-}
-.line:last-child{border:0}
-.line span{color:var(--muted);flex:0 0 auto}
-.line strong{
-  text-align:right;overflow-wrap:anywhere;min-width:0
-}
-.pay{
-  width:100%;min-height:50px;margin-top:16px;padding:13px;
-  border:0;border-radius:11px;background:var(--purple);
-  color:#170c24;font-weight:800;font-size:16px
-}
-.pay:disabled{opacity:.5;cursor:not-allowed}
-.status{
-  display:none;margin-top:13px;padding:12px;border-radius:10px;
-  font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere
-}
-.status.show{display:block}
-.status.error{color:var(--red);background:#291319;border:1px solid #67303a}
-.status.success{color:var(--green);background:#10251a;border:1px solid #285c3a}
-.status.info{background:#21182d;border:1px solid var(--border)}
-.note{
-  font-size:12px;color:var(--muted);margin:14px 0 0;padding:12px;
-  background:var(--inner);border:1px solid var(--border);
-  border-radius:10px
-}
-@media(max-width:420px){
-  main{padding:16px 11px 30px}
-  .panel{padding:14px}
-  .line{gap:9px;font-size:12px}
-}
-</style>
+  <style>
+    :root {
+      --bg: #0b0811;
+      --panel: #17111f;
+      --panel2: #100c17;
+      --purple: #bd83ff;
+      --purple-dark: #8e4fe0;
+      --silver: #e4e0eb;
+      --muted: #a9a1b5;
+      --border: #33253f;
+      --input: #0e0a14;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--bg);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--silver);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .topbar {
+      width: 100%;
+      padding: 22px 20px;
+      background: var(--bg);
+      border: none;
+    }
+
+    .topbar-inner {
+      width: 100%;
+      max-width: 1050px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .logo {
+      margin: 0;
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      white-space: nowrap;
+    }
+
+    .logo .tele {
+      color: #ffffff;
+    }
+
+    .logo .hub {
+      color: var(--purple);
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #f4effa;
+      text-decoration: none;
+      white-space: nowrap;
+      font-size: 16px;
+      font-weight: 700;
+      border: 2px solid var(--purple-dark);
+      background: rgba(189, 131, 255, 0.12);
+      padding: 21px 27px;
+      border-radius: 25px;
+      transition: background 0.2s ease,
+                  border-color 0.2s ease;
+    }
+
+    .back:hover {
+      border-color: var(--purple);
+      background: rgba(189, 131, 255, 0.2);
+    }
+
+    main {
+      width: 100%;
+      max-width: 1050px;
+      margin: 0 auto;
+      padding: 12px 20px 50px;
+    }
+
+    .intro {
+      margin: 15px 0 27px;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--purple);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .page-title {
+      margin: 0;
+      color: #ffffff;
+      font-size: clamp(29px, 5vw, 42px);
+      line-height: 1.15;
+      font-weight: 900;
+      letter-spacing: -0.8px;
+    }
+
+    .subtitle {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      min-width: 0;
+      padding: 24px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.16);
+    }
+
+    .card-title {
+      margin: 0 0 21px;
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .field {
+      margin-bottom: 19px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 9px;
+      color: var(--silver);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    input,
+    select {
+      display: block;
+      width: 100%;
+      min-height: 54px;
+      padding: 14px 15px;
+      border: 1px solid #40314d;
+      border-radius: 13px;
+      outline: none;
+      background: var(--input);
+      color: #ffffff;
+      font: inherit;
+      font-size: 15px;
+    }
+
+    input::placeholder {
+      color: #81788e;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(189, 131, 255, 0.1);
+    }
+
+    select:disabled {
+      opacity: 0.65;
+    }
+
+    .field-help {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .primary-btn {
+      display: flex;
+      width: 100%;
+      min-height: 55px;
+      align-items: center;
+      justify-content: center;
+      padding: 15px 18px;
+      border: 1px solid var(--purple);
+      border-radius: 14px;
+      background: var(--purple);
+      color: #160d21;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: opacity 0.2s ease,
+                  background 0.2s ease;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      background: #d0a8ff;
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      display: flex;
+      width: 100%;
+      min-height: 49px;
+      align-items: center;
+      justify-content: center;
+      padding: 13px;
+      border: 1px solid var(--purple-dark);
+      border-radius: 13px;
+      background: transparent;
+      color: var(--purple);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .secondary-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .summary-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 15px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
+    }
+
+    .summary-label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .summary-value {
+      max-width: 65%;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .amount-value {
+      color: var(--purple);
+      font-size: 21px;
+      font-weight: 900;
+    }
+
+    .summary-actions {
+      margin-top: 21px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .status {
+      display: none;
+      margin: 17px 0 0;
+      padding: 13px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .status.show {
+      display: block;
+    }
+
+    .status.info {
+      color: #dec7ff;
+      background: rgba(142, 79, 224, 0.12);
+      border: 1px solid rgba(142, 79, 224, 0.35);
+    }
+
+    .status.success {
+      color: #b7f5d0;
+      background: rgba(53, 175, 111, 0.1);
+      border: 1px solid rgba(53, 175, 111, 0.3);
+    }
+
+    .status.error {
+      color: #ffb9c3;
+      background: rgba(255, 75, 100, 0.08);
+      border: 1px solid rgba(255, 75, 100, 0.25);
+    }
+
+    .footer {
+      margin: 28px 0 0;
+      color: #746b80;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 700px) {
+      .topbar {
+        padding: 17px 15px;
+      }
+
+      .topbar-inner {
+        gap: 10px;
+      }
+
+      .logo {
+        font-size: 21px;
+      }
+
+      .back {
+        padding: 17px 16px;
+        border-radius: 20px;
+        font-size: 14px;
+      }
+
+      main {
+        padding: 10px 15px 35px;
+      }
+
+      .intro {
+        margin-top: 15px;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 20px 17px;
+        border-radius: 18px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .logo {
+        font-size: 18px;
+      }
+
+      .back {
+        padding: 14px 11px;
+        font-size: 12px;
+      }
+    }
+  </style>
 </head>
 
 <body>
-<header class="topbar">
-  <div class="brand">TELE<span>HUB</span></div>
-  <a class="back" href="dashboard.html">← Dashboard</a>
-</header>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1 class="logo">
+        <span class="tele">TELE</span><span class="hub">HUB</span>
+      </h1>
 
-<main>
-  <h1>Electricity Payment</h1>
-  <p class="subtitle">Enter your meter details and review your order.</p>
-
-  <section class="panel">
-    <h2>Electricity Details</h2>
-
-    <div class="field">
-      <label for="provider">Electricity Provider</label>
-      <select id="provider">
-        <option value="">Loading providers…</option>
-      </select>
+      <a class="back" href="dashboard.html">← Dashboard</a>
     </div>
+  </header>
 
-    <div class="field">
-      <label for="meterType">Meter Type</label>
-      <select id="meterType">
-        <option value="">Choose meter type</option>
-      </select>
-    </div>
-
-    <div class="field">
-      <label for="meterNumber">Meter Number</label>
-      <input
-        id="meterNumber"
-        type="text"
-        inputmode="numeric"
-        autocomplete="off"
-        maxlength="30"
-        placeholder="Enter your meter number"
-      >
-      <p class="hint">Customer details are checked automatically after you enter a valid meter number.</p>
-    </div>
-
-    <div class="field">
-      <label for="amount">Amount (₦)</label>
-      <input
-        id="amount"
-        type="number"
-        inputmode="numeric"
-        min="100"
-        max="50000"
-        step="1"
-        placeholder="Enter amount"
-      >
-      <p class="hint" id="amountHint">Choose a provider to see its permitted amount range.</p>
-    </div>
-
-    <section class="summary">
-      <h2>Order Summary</h2>
-
-      <div class="line">
-        <span>Provider</span>
-        <strong id="sProvider">Not selected</strong>
-      </div>
-
-      <div class="line">
-        <span>Meter Number</span>
-        <strong id="sMeter">Not entered</strong>
-      </div>
-
-      <div class="line">
-        <span>Meter Type</span>
-        <strong id="sType">Not selected</strong>
-      </div>
-
-      <div class="line">
-        <span>Customer Name</span>
-        <strong id="sName">Not validated</strong>
-      </div>
-
-      <div class="line">
-        <span>Amount</span>
-        <strong id="sAmount">₦0.00</strong>
-      </div>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">STAY CONNECTED</p>
+      <h2 class="page-title">Electricity Bill Payment</h2>
+      <p class="subtitle">
+        Select your electricity provider, enter your meter details,
+        and check your bill information.
+      </p>
     </section>
 
-    <button id="pay" class="pay" type="button" disabled>Pay</button>
+    <div class="layout">
+      <section class="card">
+        <h3 class="card-title">Electricity Details</h3>
 
-    <div id="status" class="status" role="status" aria-live="polite"></div>
+        <form id="electricityForm">
+          <div class="field">
+            <label for="provider">Electricity Provider</label>
+            <select id="provider" required>
+              <option value="">Loading providers...</option>
+            </select>
+          </div>
 
-    <p class="note">
-      Payments and wallet deductions are disabled until the payment and order flow is verified. Tapping Pay will not charge money or vend electricity.
-    </p>
-  </section>
-</main>
+          <div class="field">
+            <label for="meterType">Meter Type</label>
+            <select id="meterType" required>
+              <option value="PREPAID">Prepaid</option>
+              <option value="POSTPAID">Postpaid</option>
+            </select>
+          </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-(() => {
-  "use strict";
+          <div class="field">
+            <label for="meterNumber">Meter Number</label>
+            <input
+              id="meterNumber"
+              name="meterNumber"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="Enter your meter number"
+              minlength="6"
+              maxlength="30"
+              pattern="[0-9]{6,30}"
+              required
+            >
+          </div>
 
-  const SUPABASE_URL = "https://klgsiayrnvsdssyzghaw.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
+          <div class="field">
+            <label for="customerName">Customer Name</label>
+            <input
+              id="customerName"
+              type="text"
+              placeholder="Verified customer name"
+              readonly
+            >
+            <p class="field-help">
+              Check your meter details to retrieve the registered customer name.
+            </p>
+          </div>
 
-  const PROVIDERS_FUNCTION = "billam-electricity-providers";
-  const VALIDATE_FUNCTION = "billam-electricity-validate";
+          <div class="field">
+            <label for="amount">Amount (₦)</label>
+            <input
+              id="amount"
+              type="number"
+              inputmode="numeric"
+              min="100"
+              max="50000"
+              step="1"
+              placeholder="Enter amount"
+              required
+            >
+            <p class="field-help">
+              Enter a whole amount between ₦100 and ₦50,000.
+            </p>
+          </div>
 
-  const $ = id => document.getElementById(id);
+          <button class="primary-btn" id="verifyButton" type="submit">
+            Verify Meter Details
+          </button>
 
-  const providerSelect = $("provider");
-  const meterTypeSelect = $("meterType");
-  const meterInput = $("meterNumber");
-  const amountInput = $("amount");
-  const payButton = $("pay");
-  const statusBox = $("status");
+          <div id="formStatus" class="status" role="status" aria-live="polite"></div>
+        </form>
+      </section>
 
-  let supabase = null;
-  let providerList = [];
-  let selectedProvider = null;
-  let loadingProviders = false;
-  let validating = false;
-  let validationTimer = null;
-  let validationSequence = 0;
-  let lastValidatedKey = "";
-  let validated = false;
-  let validationFailedKey = "";
+      <aside class="card">
+        <h3 class="card-title">Order Summary</h3>
 
-  function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, ch => ({
-      "&":"&amp;",
-      "<":"&lt;",
-      ">":"&gt;",
-      '"':"&quot;",
-      "'":"&#39;"
-    })[ch]);
-  }
+        <div class="summary-list">
+          <div class="summary-row">
+            <span class="summary-label">Service</span>
+            <span class="summary-value">Electricity</span>
+          </div>
 
-  function money(value) {
-    return "₦" + Number(value).toLocaleString("en-NG", {
-      minimumFractionDigits:2,
-      maximumFractionDigits:2
-    });
-  }
+          <div class="summary-row">
+            <span class="summary-label">Provider</span>
+            <span class="summary-value" id="summaryProvider">Not selected</span>
+          </div>
 
-  function status(message, type="info") {
-    statusBox.textContent = message;
-    statusBox.className = "status show " + type;
-  }
+          <div class="summary-row">
+            <span class="summary-label">Meter Number</span>
+            <span class="summary-value" id="summaryMeter">—</span>
+          </div>
 
-  function clearStatus() {
-    statusBox.textContent = "";
-    statusBox.className = "status";
-  }
+          <div class="summary-row">
+            <span class="summary-label">Meter Type</span>
+            <span class="summary-value" id="summaryType">Prepaid</span>
+          </div>
 
-  function clearCustomer() {
-    $("sName").textContent = "Not validated";
-    validated = false;
-    lastValidatedKey = "";
-  }
+          <div class="summary-row">
+            <span class="summary-label">Customer</span>
+            <span class="summary-value" id="summaryCustomer">Not verified</span>
+          </div>
 
-  function currentKey() {
-    return [
-      providerSelect.value,
-      meterTypeSelect.value,
-      meterInput.value.trim()
-    ].join(":");
-  }
+          <div class="summary-row">
+            <span class="summary-label">Amount</span>
+            <span class="summary-value amount-value" id="summaryAmount">₦0</span>
+          </div>
+        </div>
 
-  function validMeter() {
-    return /^[0-9]{6,30}$/.test(meterInput.value.trim());
-  }
+        <div class="summary-actions">
+          <button class="secondary-btn" id="payButton" type="button" disabled>
+            Pay Electricity Bill
+          </button>
+        </div>
 
-  function validAmount() {
-    const value = Number(amountInput.value);
+        <div id="summaryStatus" class="status" role="status" aria-live="polite"></div>
+      </aside>
+    </div>
 
-    return Number.isSafeInteger(value) &&
-      selectedProvider &&
-      value >= selectedProvider.minAmount &&
-      value <= selectedProvider.maxAmount;
-  }
+    <p class="footer">TELEHUB · Your digital connection partner</p>
+  </main>
 
-  function updateSummary() {
-    $("sProvider").textContent =
-      selectedProvider?.name || "Not selected";
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    $("sMeter").textContent =
-      meterInput.value.trim() || "Not entered";
+  <script>
+    (() => {
+      "use strict";
 
-    $("sType").textContent =
-      meterTypeSelect.value || "Not selected";
+      const SUPABASE_URL =
+        "https://klgsiayrnvsdssyzghaw.supabase.co";
 
-    $("sAmount").textContent =
-      amountInput.value !== "" &&
-      Number.isFinite(Number(amountInput.value)) &&
-      Number(amountInput.value) >= 0
-        ? money(Number(amountInput.value))
-        : "₦0.00";
+      const SUPABASE_KEY =
+        "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
 
-    payButton.disabled =
-      !supabase ||
-      loadingProviders ||
-      validating ||
-      !selectedProvider ||
-      !validMeter() ||
-      !meterTypeSelect.value ||
-      !validAmount() ||
-      !validated ||
-      lastValidatedKey !== currentKey();
-  }
-
-  function withTimeout(promise, ms=20000) {
-    let timer;
-
-    const timeout = new Promise((_, reject) => {
-      timer = setTimeout(() => reject(new Error(
-        "The request timed out. Check your connection and try again."
-      )), ms);
-    });
-
-    return Promise.race([promise, timeout])
-      .finally(() => clearTimeout(timer));
-  }
-
-  async function getSession() {
-    if (!supabase) throw new Error("Supabase has not loaded.");
-
-    const {data, error} = await supabase.auth.getSession();
-
-    if (error) throw new Error(error.message);
-
-    if (!data?.session?.access_token) {
-      throw new Error("Please sign in to Tele-Hub, then reopen this page.");
-    }
-
-    return data.session;
-  }
-
-  async function loadProviders() {
-    loadingProviders = true;
-    updateSummary();
-
-    providerSelect.innerHTML = '<option value="">Loading providers…</option>';
-    meterTypeSelect.innerHTML = '<option value="">Choose meter type</option>';
-
-    try {
-      const session = await getSession();
-
-      const response = await withTimeout(fetch(
-        SUPABASE_URL + "/functions/v1/" + PROVIDERS_FUNCTION,
-        {
-          method:"GET",
-          headers:{
-            "apikey":SUPABASE_KEY,
-            "Authorization":"Bearer " + session.access_token,
-            "Accept":"application/json"
-          }
-        }
-      ));
-
-      let data;
-      try {
-        data = await response.json();
-      } catch (_) {
-        throw new Error("The provider service returned an unreadable response.");
-      }
-
-      if (!response.ok || data.success === false) {
-        throw new Error(data.error || "Could not load electricity providers.");
-      }
-
-      if (!Array.isArray(data.providers) || !data.providers.length) {
-        throw new Error("Billam did not return any electricity providers.");
-      }
-
-      providerList = data.providers.filter(p => p.code && p.name);
-
-      if (!providerList.length) {
-        throw new Error("Billam returned no usable provider options.");
-      }
-
-      providerSelect.innerHTML =
-        '<option value="">Select electricity provider</option>' +
-        providerList.map(p =>
-          '<option value="' + escapeHTML(p.code) + '">' +
-          escapeHTML(p.name) + '</option>'
-        ).join("");
-
-      status("Electricity providers loaded. Choose your provider to continue.", "success");
-    } catch (error) {
-      providerSelect.innerHTML = '<option value="">Providers unavailable</option>';
-      status(error.message || "Unable to load electricity providers.", "error");
-    } finally {
-      loadingProviders = false;
-      updateSummary();
-    }
-  }
-
-  function updateMeterTypes() {
-    const supported = selectedProvider?.meter_types?.length
-      ? selectedProvider.meter_types
-      : ["PREPAID","POSTPAID"];
-
-    meterTypeSelect.innerHTML =
-      '<option value="">Choose meter type</option>' +
-      supported.map(type =>
-        '<option value="' + escapeHTML(type) + '">' +
-        escapeHTML(type.charAt(0) + type.slice(1).toLowerCase()) +
-        '</option>'
-      ).join("");
-
-    if (supported.length === 1) {
-      meterTypeSelect.value = supported[0];
-    }
-  }
-
-  function updateAmountRules() {
-    if (!selectedProvider) {
-      amountInput.removeAttribute("min");
-      amountInput.removeAttribute("max");
-      $("amountHint").textContent =
-        "Choose a provider to see its permitted amount range.";
-      return;
-    }
-
-    amountInput.min = String(selectedProvider.minAmount);
-    amountInput.max = String(selectedProvider.maxAmount);
-
-    $("amountHint").textContent =
-      "Allowed amount: " + money(selectedProvider.minAmount) +
-      " to " + money(selectedProvider.maxAmount) + ".";
-  }
-
-  async function validateMeter(key) {
-    const requestNumber = ++validationSequence;
-    const providerCode = providerSelect.value;
-    const meterType = meterTypeSelect.value;
-    const meterNumber = meterInput.value.trim();
-
-    if (
-      !selectedProvider ||
-      !meterType ||
-      !/^[0-9]{6,30}$/.test(meterNumber)
-    ) return;
-
-    validating = true;
-    updateSummary();
-    status("Validating meter automatically…", "info");
-
-    try {
-      const result = await withTimeout(
-        supabase.functions.invoke(VALIDATE_FUNCTION, {
-          body:{
-            disco:providerCode,
-            meter_type:meterType,
-            meter_number:meterNumber
-          }
-        })
+      const supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
       );
 
-      if (result.error) {
-        let messageText =
-          result.data?.error ||
-          result.data?.message ||
-          result.error.message ||
-          "Meter validation failed.";
+      const provider = document.getElementById("provider");
+      const meterType = document.getElementById("meterType");
+      const meterNumber = document.getElementById("meterNumber");
+      const customerName = document.getElementById("customerName");
+      const amount = document.getElementById("amount");
+      const form = document.getElementById("electricityForm");
+      const verifyButton = document.getElementById("verifyButton");
+      const payButton = document.getElementById("payButton");
+      const formStatus = document.getElementById("formStatus");
+      const summaryStatus = document.getElementById("summaryStatus");
 
-        if (!result.data && result.error.context &&
-            typeof result.error.context.json === "function") {
-          try {
-            const body = await result.error.context.json();
-            messageText = body?.error || body?.message || messageText;
-          } catch (_) {}
+      let providers = [];
+      let verifiedMeter = null;
+      let isVerifying = false;
+
+      function showStatus(element, message, type) {
+        element.textContent = message;
+        element.className = "status show " + type;
+      }
+
+      function clearStatus(element) {
+        element.textContent = "";
+        element.className = "status";
+      }
+
+      function clearVerification() {
+        verifiedMeter = null;
+        customerName.value = "";
+        payButton.disabled = true;
+        clearStatus(summaryStatus);
+      }
+
+      function formatNaira(value) {
+        const number = Number(value);
+
+        if (!Number.isFinite(number)) {
+          return "₦0";
         }
 
-        throw new Error(messageText);
+        return "₦" + number.toLocaleString("en-NG", {
+          maximumFractionDigits: 0
+        });
       }
 
-      const data = result.data;
-
-      if (!data || data.success !== true || !data.customer) {
-        throw new Error(
-          data?.error || data?.message || "Billam could not verify this meter."
-        );
+      function selectedProvider() {
+        return providers.find(item => item.code === provider.value) || null;
       }
 
-      if (
-        requestNumber !== validationSequence ||
-        key !== currentKey()
-      ) return;
+      function updateSummary() {
+        const selected = selectedProvider();
 
-      const customer = data.customer;
+        document.getElementById("summaryProvider").textContent =
+          selected ? selected.name : "Not selected";
 
-      $("sName").textContent =
-        customer.customer_name || "Not provided by Billam";
+        document.getElementById("summaryMeter").textContent =
+          meterNumber.value.trim() || "—";
 
-      validated = true;
-      lastValidatedKey = key;
-      validationFailedKey = "";
+        document.getElementById("summaryType").textContent =
+          meterType.value === "POSTPAID" ? "Postpaid" : "Prepaid";
 
-      status(
-        "Meter verified successfully. No payment has been taken.",
-        "success"
-      );
-    } catch (error) {
-      if (requestNumber !== validationSequence) return;
+        document.getElementById("summaryCustomer").textContent =
+          customerName.value || "Not verified";
 
-      clearCustomer();
-      validationFailedKey = key;
+        document.getElementById("summaryAmount").textContent =
+          amount.value ? formatNaira(amount.value) : "₦0";
+      }
 
-      status(
-        error.message || "Meter validation failed. Check your details.",
-        "error"
-      );
-    } finally {
-      if (requestNumber === validationSequence) {
-        validating = false;
+      function providerSupportsMeterType(item, type) {
+        return Array.isArray(item.meter_types) &&
+          item.meter_types.includes(type);
+      }
+
+      function updateMeterTypeOptions() {
+        const selected = selectedProvider();
+
+        if (!selected || !Array.isArray(selected.meter_types)) {
+          return;
+        }
+
+        const supported = selected.meter_types;
+        const current = meterType.value;
+
+        meterType.innerHTML = "";
+
+        ["PREPAID", "POSTPAID"].forEach(type => {
+          if (supported.includes(type)) {
+            const option = document.createElement("option");
+            option.value = type;
+            option.textContent = type === "PREPAID" ? "Prepaid" : "Postpaid";
+            meterType.appendChild(option);
+          }
+        });
+
+        if (supported.includes(current)) {
+          meterType.value = current;
+        }
+
+        if (!meterType.value && meterType.options.length > 0) {
+          meterType.selectedIndex = 0;
+        }
+      }
+
+      async function getAccessToken() {
+        const { data, error } = await supabaseClient.auth.getSession();
+
+        if (error) {
+          throw new Error("Could not check your sign-in session. Please sign in again.");
+        }
+
+        const session = data && data.session;
+
+        if (!session || !session.access_token) {
+          throw new Error("Please sign in to continue.");
+        }
+
+        return session.access_token;
+      }
+
+      async function loadProviders() {
+        provider.innerHTML = '<option value="">Loading providers...</option>';
+        provider.disabled = true;
+
+        try {
+          const token = await getAccessToken();
+
+          const response = await fetch(
+            SUPABASE_URL + "/functions/v1/billam-electricity-providers",
+            {
+              method: "GET",
+              headers: {
+                "Authorization": "Bearer " + token,
+                "apikey": SUPABASE_KEY,
+                "Accept": "application/json"
+              }
+            }
+          );
+
+          const result = await response.json().catch(() => ({}));
+
+          if (!response.ok || result.success !== true ||
+              !Array.isArray(result.providers)) {
+            throw new Error(
+              result.error || "Could not load electricity providers."
+            );
+          }
+
+          providers = result.providers.filter(item =>
+            item &&
+            typeof item.code === "string" &&
+            typeof item.name === "string"
+          );
+
+          provider.innerHTML = "";
+
+          if (providers.length === 0) {
+            throw new Error("No electricity providers are currently available.");
+          }
+
+          const placeholder = document.createElement("option");
+          placeholder.value = "";
+          placeholder.textContent = "Choose electricity provider";
+          provider.appendChild(placeholder);
+
+          providers.forEach(item => {
+            const option = document.createElement("option");
+            option.value = item.code;
+            option.textContent = item.name;
+            provider.appendChild(option);
+          });
+
+          provider.disabled = false;
+          updateMeterTypeOptions();
+          updateSummary();
+        } catch (error) {
+          provider.innerHTML = '<option value="">Providers unavailable</option>';
+
+          showStatus(
+            formStatus,
+            error.message || "Could not load electricity providers.",
+            "error"
+          );
+        }
+      }
+
+      provider.addEventListener("change", () => {
+        clearVerification();
+        updateMeterTypeOptions();
         updateSummary();
-      }
-    }
-  }
+      });
 
-  function scheduleValidation() {
-    clearTimeout(validationTimer);
-    validationSequence++;
-    clearCustomer();
-    clearStatus();
+      meterType.addEventListener("change", () => {
+        clearVerification();
+        updateSummary();
+      });
 
-    const key = currentKey();
+      meterNumber.addEventListener("input", () => {
+        clearVerification();
+        updateSummary();
+      });
 
-    updateSummary();
+      amount.addEventListener("input", updateSummary);
 
-    if (
-      !selectedProvider ||
-      !meterTypeSelect.value ||
-      !/^[0-9]{6,30}$/.test(meterInput.value.trim())
-    ) return;
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
 
-    validationTimer = setTimeout(() => {
-      validateMeter(key);
-    }, 700);
-  }
+        if (isVerifying) {
+          return;
+        }
 
-  providerSelect.addEventListener("change", () => {
-    selectedProvider =
-      providerList.find(p => p.code === providerSelect.value) || null;
+        clearStatus(formStatus);
+        clearVerification();
 
-    clearTimeout(validationTimer);
-    validationSequence++;
-    clearCustomer();
-    clearStatus();
+        const selected = selectedProvider();
+        const meter = meterNumber.value.trim();
+        const type = meterType.value;
+        const enteredAmount = Number(amount.value);
 
-    updateMeterTypes();
-    updateAmountRules();
-    updateSummary();
+        if (!selected) {
+          showStatus(formStatus, "Please choose an electricity provider.", "error");
+          return;
+        }
 
-    if (validMeter() && meterTypeSelect.value) {
-      scheduleValidation();
-    }
-  });
+        if (!providerSupportsMeterType(selected, type)) {
+          showStatus(
+            formStatus,
+            "Please choose a meter type supported by this provider.",
+            "error"
+          );
+          return;
+        }
 
-  meterTypeSelect.addEventListener("change", scheduleValidation);
-  meterInput.addEventListener("input", scheduleValidation);
+        if (!/^[0-9]{6,30}$/.test(meter)) {
+          showStatus(formStatus, "Enter a valid meter number.", "error");
+          return;
+        }
 
-  amountInput.addEventListener("input", () => {
-    clearStatus();
-    updateSummary();
-  });
+        if (
+          !Number.isSafeInteger(enteredAmount) ||
+          enteredAmount < 100 ||
+          enteredAmount > 50000
+        ) {
+          showStatus(
+            formStatus,
+            "Enter a whole amount between ₦100 and ₦50,000.",
+            "error"
+          );
+          return;
+        }
 
-  payButton.addEventListener("click", () => {
-    if (
-      !validated ||
-      lastValidatedKey !== currentKey() ||
-      !validAmount()
-    ) {
-      status(
-        "Check your meter details and amount before continuing.",
-        "error"
-      );
-      return;
-    }
+        isVerifying = true;
+        verifyButton.disabled = true;
+        verifyButton.textContent = "Checking Meter...";
 
-    status(
-      "Your meter has been verified, but electricity purchases are not enabled yet. No money has been charged and no token has been issued.",
-      "info"
-    );
-  });
+        try {
+          const token = await getAccessToken();
 
-  try {
-    if (!window.supabase?.createClient) {
-      throw new Error("Supabase failed to load. Refresh the page and try again.");
-    }
+          const response = await fetch(
+            SUPABASE_URL + "/functions/v1/billam-electricity-validate",
+            {
+              method: "POST",
+              headers: {
+                "Authorization": "Bearer " + token,
+                "apikey": SUPABASE_KEY,
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+              },
+              body: JSON.stringify({
+                disco: selected.code,
+                meter_type: type,
+                meter_number: meter
+              })
+            }
+          );
 
-    supabase = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+          const result = await response.json().catch(() => ({}));
 
-    updateSummary();
-    loadProviders();
-  } catch (error) {
-    providerSelect.innerHTML = '<option value="">Unable to initialize</option>';
-    status(error.message || "Could not initialize the page.", "error");
-  }
-})();
-</script>
+          if (!response.ok || result.success !== true || !result.customer) {
+            throw new Error(
+              result.error || "Could not verify this meter. Check the details and try again."
+            );
+          }
+
+          const returnedCustomer = result.customer;
+          const returnedName = returnedCustomer.customer_name;
+
+          if (!returnedName) {
+            throw new Error("Billam did not return a customer name.");
+          }
+
+          verifiedMeter = {
+            provider: selected.code,
+            meterType: type,
+            meterNumber: meter,
+            customerName: String(returnedName),
+            amount: enteredAmount
+          };
+
+          customerName.value = String(returnedName);
+          updateSummary();
+
+          showStatus(
+            formStatus,
+            "Meter verified successfully.",
+            "success"
+          );
+
+          showStatus(
+            summaryStatus,
+            "Your meter details have been verified.",
+            "success"
+          );
+
+          /*
+           * Purchasing remains disabled. This page only verifies the meter.
+           * The button below intentionally does not call a purchase function.
+           */
+          payButton.disabled = true;
+        } catch (error) {
+          showStatus(
+            formStatus,
+            error.message || "Unable to verify the meter right now.",
+            "error"
+          );
+        } finally {
+          isVerifying = false;
+          verifyButton.disabled = false;
+          verifyButton.textContent = "Verify Meter Details";
+          updateSummary();
+        }
+      });
+
+      /*
+       * Do not connect this button to a purchase endpoint until the complete
+       * payment and order flow has been implemented and reviewed.
+       */
+      payButton.addEventListener("click", () => {
+        payButton.disabled = true;
+      });
+
+      updateSummary();
+      loadProviders();
+
+      supabaseClient.auth.onAuthStateChange((event) => {
+        if (event === "SIGNED_OUT") {
+          window.location.href = "login.html";
+        }
+      });
+    })();
+  </script>
+
+  <script src="auth-guard.js"></script>
 </body>
 </html>
