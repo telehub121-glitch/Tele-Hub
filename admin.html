@@ -36,23 +36,23 @@ p{color:var(--muted);line-height:1.55;margin:6px 0}
 .section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 input,select{width:100%;min-width:0;background:#0d0913;border:1px solid #443351;color:var(--text);padding:12px;border-radius:10px;outline:none}
 input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px #bd83ff22}
-.notice{border:1px solid #49345f;background:#1c1228;border-radius:12px;padding:12px;color:var(--muted);font-size:.9rem;line-height:1.5}
+.notice{border:1px solid #49345f;background:#1c1228;border-radius:12px;padding:12px;color:var(--muted);font-size:.9rem;line-height:1.5;overflow-wrap:anywhere}
 .notice.error{border-color:#67303d;background:#2a1219;color:#ffc2c9}
 .notice.good{border-color:#24583c;background:#10251a;color:#b5f5cd}
 .empty{padding:22px;text-align:center;color:var(--muted)}
 .game-button{width:100%;min-height:132px;border-radius:16px;border:1px solid #7652a1;background:linear-gradient(125deg,#31164c,#171020 75%);color:white;text-align:left;padding:22px;display:flex;align-items:center;justify-content:space-between;gap:14px}
 .game-button strong{display:block;font-size:1.18rem;margin-bottom:7px}.game-button span{color:#d5c4e8;line-height:1.45}.game-icon{font-size:2rem}
-dialog{width:min(460px,calc(100% - 24px));border:1px solid #59416f;border-radius:18px;background:#130d1c;color:var(--text);padding:20px;box-shadow:0 20px 80px #0009}
+dialog{width:min(700px,calc(100% - 24px));max-height:88vh;overflow:auto;border:1px solid #59416f;border-radius:18px;background:#130d1c;color:var(--text);padding:20px;box-shadow:0 20px 80px #0009}
 dialog::backdrop{background:#05030acc;backdrop-filter:blur(4px)}
 .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
 .hidden{display:none!important}
 .catalog-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .catalog-box{min-width:0;border:1px solid var(--line);background:#100b17;border-radius:14px;padding:12px}
 .catalog-box h3{margin:0 0 8px;font-size:1rem}
-.catalog-results{max-height:280px;overflow:auto;margin-top:10px;display:grid;gap:8px}
+.catalog-results{max-height:350px;overflow:auto;margin-top:10px;display:grid;gap:8px}
 .catalog-item{border:1px solid var(--line);border-radius:10px;padding:10px;background:#171020;overflow-wrap:anywhere}
 .catalog-item strong{display:block;margin-bottom:4px}
-.catalog-meta{font-size:.82rem;color:var(--muted);line-height:1.45}
+.catalog-meta{font-size:.82rem;color:var(--muted);line-height:1.55;white-space:pre-line}
 footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
 @media(max-width:560px){header{padding:13px 12px}.brand{font-size:.9rem}.header-actions .btn{padding:9px 10px;font-size:.82rem}.stats{grid-template-columns:1fr}.panel{padding:14px}.game-button{min-height:120px;padding:17px}.catalog-grid{grid-template-columns:1fr}}
 </style>
@@ -68,7 +68,7 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
 
 <main>
   <h1>Admin dashboard</h1>
-  <p>Review business profit and open the game catalogue.</p>
+  <p>Review business profit, manage business funding accounts and open the game catalogue.</p>
   <div id="pageNotice" class="notice" role="status">Checking administrator access…</div>
 
   <section class="panel" id="profitPanel">
@@ -109,6 +109,36 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
         <div class="stat-value" id="profitStatus" style="font-size:1rem">Waiting for data</div>
       </div>
     </div>
+  </section>
+
+  <!-- Business virtual accounts -->
+  <section class="panel hidden" id="businessAccountsPanel">
+    <div class="section-head">
+      <div>
+        <h2>Billam Business Virtual Accounts</h2>
+        <p>View the business bank accounts used for business-wallet funding.</p>
+      </div>
+      <button class="btn small" id="businessAccountsRefreshBtn" type="button">
+        Refresh accounts
+      </button>
+    </div>
+
+    <div class="notice">
+      Business funding only. These accounts are separate from customer virtual accounts.
+      Creating or retrieving an account does not transfer money or enable customer purchases.
+    </div>
+
+    <button class="btn primary" id="createBusinessAccountsBtn"
+      type="button" style="width:100%;margin-top:12px">
+      Create / Retrieve Billam Accounts
+    </button>
+
+    <div id="businessAccountsNotice" class="notice"
+      role="status" aria-live="polite" style="margin-top:12px">
+      Verify administrator access to continue.
+    </div>
+
+    <div id="businessAccountsList" class="catalog-results"></div>
   </section>
 
   <section class="panel" id="gamePanel">
@@ -190,7 +220,7 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
   "use strict";
 
   const SUPABASE_URL = "https://klgsiayrnvsdssyzghaw.supabase.co";
-  // Publishable/anon key is intended for browser use. Never put a service-role key in this file.
+  // Browser-safe publishable key only. Never put a service-role key in this file.
   const SUPABASE_ANON_KEY = "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
   const $ = (id) => document.getElementById(id);
 
@@ -199,14 +229,6 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
     currency: "NGN",
     maximumFractionDigits: 2
   }).format(Number(value || 0));
-
-  const safe = (value) => String(value ?? "").replace(/[&<>"']/g, ch => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[ch]);
 
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: {
@@ -217,6 +239,7 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
   });
 
   let activeAdmin = false;
+  let refreshing = false;
 
   function setNotice(id, message, type = "") {
     const el = $(id);
@@ -231,6 +254,7 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
     if (sessionError) throw sessionError;
 
     if (!sessionData.session) {
+      activeAdmin = false;
       window.location.replace("login.html");
       throw new Error("Please log in to continue.");
     }
@@ -241,13 +265,17 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
 
     if (data !== true) {
       activeAdmin = false;
-      setNotice("pageNotice", "Administrator permission is required for this page.", "error");
       $("profitPanel").classList.add("hidden");
+      $("businessAccountsPanel").classList.add("hidden");
       $("gamePanel").classList.add("hidden");
+      setNotice("pageNotice", "Administrator permission is required for this page.", "error");
       throw new Error("Active administrator access required.");
     }
 
     activeAdmin = true;
+    $("profitPanel").classList.remove("hidden");
+    $("businessAccountsPanel").classList.remove("hidden");
+    $("gamePanel").classList.remove("hidden");
     setNotice("pageNotice", "Administrator access verified.", "good");
   }
 
@@ -287,30 +315,179 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
 
       setNotice(
         "pageNotice",
-        error.message || "Could not load profit summary. Confirm that the admin_profit_summary RPC exists and your account is an active admin.",
+        error.message || "Could not load the profit summary. Check the admin_profit_summary RPC and administrator access.",
         "error"
       );
     }
   }
 
+  function renderBusinessAccounts(accounts) {
+    const target = $("businessAccountsList");
+    target.replaceChildren();
+
+    if (!Array.isArray(accounts) || accounts.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "No saved business virtual accounts were found.";
+      target.appendChild(empty);
+      return;
+    }
+
+    for (const account of accounts) {
+      const card = document.createElement("div");
+      card.className = "catalog-item";
+
+      const heading = document.createElement("strong");
+      heading.textContent =
+        account.bank_name || account.provider || "Business bank account";
+
+      const details = document.createElement("div");
+      details.className = "catalog-meta";
+      details.textContent = [
+        "Account name: " + (account.account_name || "Not supplied"),
+        "Account number: " + (account.account_number || "Not supplied"),
+        "Provider: " + (account.provider || "Not supplied"),
+        "Status: " + (account.status || "Not supplied")
+      ].join("\n");
+
+      card.append(heading, details);
+      target.appendChild(card);
+    }
+  }
+
+  async function loadBusinessAccounts() {
+    if (!activeAdmin) return;
+
+    const button = $("businessAccountsRefreshBtn");
+    button.disabled = true;
+    setNotice("businessAccountsNotice", "Loading saved business accounts...");
+
+    try {
+      // RLS must restrict this table to authorized administrators.
+      const { data, error } = await db
+        .from("business_virtual_accounts")
+        .select("provider, bank_name, account_name, account_number, status")
+        .order("bank_name", { ascending: true });
+
+      if (error) throw error;
+
+      renderBusinessAccounts(data || []);
+      setNotice(
+        "businessAccountsNotice",
+        `${(data || []).length} saved business account(s) loaded.`,
+        "good"
+      );
+    } catch (error) {
+      console.error("Business account loading error:", error);
+      setNotice(
+        "businessAccountsNotice",
+        error.message ||
+          "Could not load saved accounts. Check the table columns and administrator-only permissions.",
+        "error"
+      );
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function createBusinessAccounts() {
+    if (!activeAdmin) {
+      setNotice("businessAccountsNotice", "Administrator access is required.", "error");
+      return;
+    }
+
+    const button = $("createBusinessAccountsBtn");
+    button.disabled = true;
+    $("businessAccountsRefreshBtn").disabled = true;
+    setNotice("businessAccountsNotice", "Requesting business virtual accounts from Billam...");
+
+    try {
+      // The Edge Function must verify the signed-in administrator on the server.
+      const { data, error } = await db.functions.invoke(
+        "billam-business-create-virtual-account",
+        { body: {} }
+      );
+
+      if (error) {
+        console.error("Billam account creation error:", error);
+        throw new Error(
+          error.message ||
+          "The function request failed. Check the Edge Function logs."
+        );
+      }
+
+      if (!data || data.success !== true) {
+        throw new Error(
+          data?.error || "Billam did not confirm successful account creation."
+        );
+      }
+
+      const accounts = Array.isArray(data.accounts) ? data.accounts : [];
+      renderBusinessAccounts(accounts);
+
+      const errors = [
+        ...(Array.isArray(data.provider_errors) ? data.provider_errors : []),
+        ...(Array.isArray(data.save_errors) ? data.save_errors : [])
+      ];
+
+      if (data.partial || errors.length) {
+        setNotice(
+          "businessAccountsNotice",
+          "Billam returned a partial result. Review the account details and errors before retrying.",
+          "error"
+        );
+
+        if (errors.length) {
+          const errorBox = document.createElement("div");
+          errorBox.className = "catalog-item";
+          errorBox.textContent = errors.map(item =>
+            typeof item === "string" ? item : JSON.stringify(item)
+          ).join("\n");
+          $("businessAccountsList").appendChild(errorBox);
+        }
+      } else {
+        setNotice(
+          "businessAccountsNotice",
+          `The function reported ${accounts.length} business account(s). Checking saved records...`,
+          "good"
+        );
+      }
+
+      // Verify saved records separately; this can fail if RLS or schema differs.
+      await loadBusinessAccounts();
+
+    } catch (error) {
+      console.error("Business account creation failed:", error);
+      setNotice(
+        "businessAccountsNotice",
+        error.message || "Could not request business virtual accounts.",
+        "error"
+      );
+    } finally {
+      button.disabled = false;
+      $("businessAccountsRefreshBtn").disabled = false;
+    }
+  }
+
   async function refreshAll() {
+    if (refreshing) return;
+    refreshing = true;
     $("refreshBtn").disabled = true;
     $("profitRefreshBtn").disabled = true;
 
     try {
       await requireAdmin();
-      await loadProfit();
+      await Promise.allSettled([
+        loadProfit(),
+        loadBusinessAccounts()
+      ]);
     } catch (error) {
       console.error("Admin access check:", error);
-
       if (activeAdmin) {
-        setNotice(
-          "pageNotice",
-          error.message || "Unable to verify administrator access.",
-          "error"
-        );
+        setNotice("pageNotice", error.message || "Unable to verify administrator access.", "error");
       }
     } finally {
+      refreshing = false;
       $("refreshBtn").disabled = false;
       $("profitRefreshBtn").disabled = false;
     }
@@ -321,20 +498,11 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
 
     try {
       const { error } = await db.auth.signOut();
-
       if (error) throw error;
-
       window.location.replace("login.html");
-
     } catch (error) {
       console.error("Logout error:", error);
-
-      setNotice(
-        "pageNotice",
-        "Could not log out: " + (error.message || "Unknown error"),
-        "error"
-      );
-
+      setNotice("pageNotice", "Could not log out: " + (error.message || "Unknown error"), "error");
       $("logoutBtn").disabled = false;
     }
   }
@@ -342,15 +510,14 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
   $("refreshBtn").addEventListener("click", refreshAll);
   $("profitRefreshBtn").addEventListener("click", loadProfit);
   $("logoutBtn").addEventListener("click", logout);
+  $("businessAccountsRefreshBtn").addEventListener("click", loadBusinessAccounts);
+  $("createBusinessAccountsBtn").addEventListener("click", createBusinessAccounts);
 
   async function callGamePin(action, pin) {
     const body = { action };
-
     if (typeof pin === "string") body.pin = pin;
 
-    const { data, error } = await db.functions.invoke("admin-game-pin", {
-      body
-    });
+    const { data, error } = await db.functions.invoke("admin-game-pin", { body });
 
     if (error) {
       console.error("Game PIN function error:", error);
@@ -377,13 +544,10 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
     clearPinFields();
 
     setNotice("gamePinNotice", "Checking secure PIN setup.");
-
     $("gameDialogTitle").textContent = "Private Game & Gift Cards Top-Up";
     $("gameDialogDescription").textContent = "Checking whether your administrator PIN has been created.";
 
-    if (!$("gameDialog").open) {
-      $("gameDialog").showModal();
-    }
+    if (!$("gameDialog").open) $("gameDialog").showModal();
 
     try {
       const result = await callGamePin("status");
@@ -393,14 +557,12 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
         $("gameDialogDescription").textContent = "Enter your existing administrator PIN.";
         setNotice("gamePinNotice", "PIN exists. Enter it to verify access.");
         $("verifyGamePin").focus();
-
       } else {
         $("pinSetupPanel").classList.remove("hidden");
         $("gameDialogDescription").textContent = "Create a new PIN and confirm it.";
         setNotice("gamePinNotice", "No PIN is set yet. Create one to protect this area.");
         $("newGamePin").focus();
       }
-
     } catch (error) {
       setNotice("gamePinNotice", error.message || "Could not check PIN setup.", "error");
     }
@@ -408,22 +570,15 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
 
   $("gameTopupBtn").addEventListener("click", async () => {
     if (!activeAdmin) {
-      setNotice(
-        "pageNotice",
-        "Administrator access has not been verified. Refresh and sign in with an active admin account.",
-        "error"
-      );
+      setNotice("pageNotice", "Administrator access has not been verified. Refresh and sign in with an active admin account.", "error");
       return;
     }
 
     try {
       const { data, error } = await db.rpc("is_active_admin");
-
       if (error) throw error;
       if (data !== true) throw new Error("Active administrator access required.");
-
       await prepareGamePinDialog();
-
     } catch (error) {
       setNotice("pageNotice", error.message || "Could not verify administrator access.", "error");
     }
@@ -438,7 +593,6 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
       setNotice("gamePinNotice", "Choose a PIN containing 6 to 12 digits.", "error");
       return;
     }
-
     if (pin !== confirmation) {
       setNotice("gamePinNotice", "The two PIN entries do not match.", "error");
       return;
@@ -449,18 +603,14 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
 
     try {
       await callGamePin("setup", pin);
-
       clearPinFields();
       $("pinSetupPanel").classList.add("hidden");
       $("pinVerifyPanel").classList.remove("hidden");
       $("gameDialogDescription").textContent = "Your PIN has been created. Enter it to verify.";
-
       setNotice("gamePinNotice", "PIN created successfully. Now verify it to continue.", "good");
       $("verifyGamePin").focus();
-
     } catch (error) {
       setNotice("gamePinNotice", error.message || "Could not create the PIN.", "error");
-
     } finally {
       button.disabled = false;
     }
@@ -475,7 +625,6 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
     }
 
     const query = new URLSearchParams({ type, ...extra });
-
     const response = await fetch(
       `${SUPABASE_URL}/functions/v1/telehub-game-catalog?${query.toString()}`,
       {
@@ -546,20 +695,17 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
 
       for (const product of products) {
         count++;
-
         const card = document.createElement("div");
         card.className = "catalog-item";
 
         const name = document.createElement("strong");
-        name.textContent =
-          product.name || product.displayName || `Product ${product.productID ?? ""}`;
+        name.textContent = product.name || product.displayName || `Product ${product.productID ?? ""}`;
 
         const detail = document.createElement("div");
         detail.className = "catalog-meta";
 
         const price = Number(product.price);
         const priceText = Number.isFinite(price) ? money(price) : "Price not supplied";
-
         const stockText =
           product.inStock === true ? "In stock" :
           product.inStock === false ? "Currently unavailable" :
@@ -586,6 +732,8 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
   async function loadGameAndGiftCatalogues() {
     $("gamesCatalogNotice").textContent = "Loading game list.";
     $("giftCatalogNotice").textContent = "Loading gift-card brands.";
+    $("gamesCatalogNotice").className = "notice";
+    $("giftCatalogNotice").className = "notice";
 
     try {
       const [gamesPayload, giftsPayload] = await Promise.all([
@@ -608,8 +756,8 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
     } catch (error) {
       $("gamesCatalogNotice").textContent = error.message || "Could not load games.";
       $("giftCatalogNotice").textContent = error.message || "Could not load gift cards.";
-      $("gamesCatalogNotice").classList.add("error");
-      $("giftCatalogNotice").classList.add("error");
+      $("gamesCatalogNotice").className = "notice error";
+      $("giftCatalogNotice").className = "notice error";
     }
   }
 
@@ -629,13 +777,10 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
     try {
       const payload = await callGameCatalog("game-products", { gameID });
       const count = renderCatalogProducts("gameProductsList", payload);
-
       $("gameProductsNotice").textContent =
         `${count} product options returned. Read-only preview; buying is disabled.`;
-
     } catch (error) {
       $("gameProductsNotice").textContent = error.message || "Could not load game products.";
-
     } finally {
       button.disabled = false;
     }
@@ -657,13 +802,10 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
     try {
       const payload = await callGameCatalog("giftcard-products", { brandID });
       const count = renderCatalogProducts("giftProductsList", payload);
-
       $("giftProductsNotice").textContent =
         `${count} product options returned. Read-only preview; buying is disabled.`;
-
     } catch (error) {
       $("giftProductsNotice").textContent = error.message || "Could not load gift-card products.";
-
     } finally {
       button.disabled = false;
     }
@@ -684,18 +826,14 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
 
     try {
       await callGamePin("verify", pin);
-
       input.value = "";
       $("pinVerifyPanel").classList.add("hidden");
       $("catalogPanel").classList.remove("hidden");
-
       setNotice("gamePinNotice", "PIN verified. Loading read-only GSUBZ catalogues.", "good");
       await loadGameAndGiftCatalogues();
-
     } catch (error) {
       input.value = "";
       setNotice("gamePinNotice", error.message || "PIN verification failed.", "error");
-
     } finally {
       button.disabled = false;
     }
@@ -718,6 +856,7 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
 
   db.auth.onAuthStateChange((event) => {
     if (event === "SIGNED_OUT") {
+      activeAdmin = false;
       window.location.replace("login.html");
     }
   });
