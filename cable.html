@@ -31,17 +31,51 @@ body {
   display:flex;
   justify-content:space-between;
   align-items:center;
+  gap:12px;
   padding:17px 15px;
   background:var(--inner);
   border-bottom:1px solid var(--border);
 }
-.brand {font-size:20px;font-weight:900;letter-spacing:1px}
+.brand {
+  font-size:20px;
+  font-weight:900;
+  letter-spacing:1px;
+}
 .brand span {color:var(--purple)}
-.back {color:var(--text);text-decoration:none;font-size:14px}
-main {width:100%;max-width:850px;margin:auto;padding:20px 13px 35px}
+
+.back {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  color:#f4effa;
+  text-decoration:none;
+  white-space:nowrap;
+  font-size:16px;
+  font-weight:700;
+  border:2px solid #8e4fe0;
+  background:rgba(189,131,255,0.12);
+  padding:21px 27px;
+  border-radius:25px;
+  transition:background 0.2s ease,border-color 0.2s ease;
+}
+.back:hover {
+  border-color:#bd83ff;
+  background:rgba(189,131,255,0.2);
+}
+main {
+  width:100%;
+  max-width:850px;
+  margin:auto;
+  padding:20px 13px 35px;
+}
 h1 {font-size:27px;margin:0 0 5px}
 h2 {font-size:18px;margin:0 0 15px}
-.subtitle {margin:0 0 20px;color:var(--muted);font-size:14px}
+.subtitle {
+  margin:0 0 20px;
+  color:var(--muted);
+  font-size:14px;
+}
 .panel {
   padding:17px;
   background:var(--panel);
@@ -49,7 +83,12 @@ h2 {font-size:18px;margin:0 0 15px}
   border-radius:16px;
 }
 .field {margin-bottom:17px}
-label {display:block;margin-bottom:7px;font-size:14px;font-weight:700}
+label {
+  display:block;
+  margin-bottom:7px;
+  font-size:14px;
+  font-weight:700;
+}
 input,select {
   width:100%;
   min-height:49px;
@@ -60,7 +99,11 @@ input,select {
   border-radius:10px;
   font:inherit;
 }
-.hint {font-size:12px;margin:6px 0 0;color:var(--muted)}
+.hint {
+  font-size:12px;
+  margin:6px 0 0;
+  color:var(--muted);
+}
 .plans-title {margin:23px 0 12px}
 .plans {
   display:grid;
@@ -81,10 +124,18 @@ input,select {
   color:var(--text);
   border:1px solid var(--border);
   border-radius:11px;
+  cursor:pointer;
 }
-.plan.selected {border-color:var(--purple);background:#261734}
+.plan.selected {
+  border-color:var(--purple);
+  background:#261734;
+}
 .plan-name {font-size:13px;font-weight:700}
-.plan-price {color:var(--purple);font-size:15px;font-weight:800}
+.plan-price {
+  color:var(--purple);
+  font-size:15px;
+  font-weight:800;
+}
 .empty {
   grid-column:1/-1;
   padding:18px 12px;
@@ -130,8 +181,12 @@ input,select {
   color:#170c24;
   font-weight:800;
   font-size:16px;
+  cursor:pointer;
 }
-.pay:disabled {opacity:.5;cursor:not-allowed}
+.pay:disabled {
+  opacity:.5;
+  cursor:not-allowed;
+}
 .status {
   display:none;
   margin-top:13px;
@@ -142,25 +197,34 @@ input,select {
   overflow-wrap:anywhere;
 }
 .status.show {display:block}
-.status.error {color:var(--red);background:#291319;border:1px solid #67303a}
-.status.success {color:var(--green);background:#10251a;border:1px solid #285c3a}
-.status.info {background:#21182d;border:1px solid var(--border)}
-.note {
-  font-size:12px;
-  color:var(--muted);
-  margin:14px 0 0;
-  padding:12px;
-  background:var(--inner);
+.status.error {
+  color:var(--red);
+  background:#291319;
+  border:1px solid #67303a;
+}
+.status.success {
+  color:var(--green);
+  background:#10251a;
+  border:1px solid #285c3a;
+}
+.status.info {
+  background:#21182d;
   border:1px solid var(--border);
-  border-radius:10px;
 }
 @media(max-width:420px) {
   main {padding:16px 11px 30px}
   .panel {padding:14px}
-  .plans {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .plans {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+  }
   .plan {padding:10px;min-height:96px}
   .plan-name {font-size:13px;line-height:1.4}
   .plan-price {font-size:14px}
+  .back {
+    padding:18px 19px;
+    font-size:15px;
+  }
 }
 </style>
 </head>
@@ -248,11 +312,6 @@ input,select {
     <button id="pay" class="pay" type="button" disabled>Pay</button>
 
     <div id="status" class="status" role="status" aria-live="polite"></div>
-
-    <p class="note">
-      Payment processing and wallet deductions are not enabled.
-      The Pay button will not charge your wallet or activate a subscription.
-    </p>
   </section>
 </main>
 
@@ -407,7 +466,6 @@ input,select {
     })());
   }
 
-  // Package parsing and display are preserved.
   function normalizePlan(item, index) {
     const id =
       item.variation_code ??
@@ -530,11 +588,11 @@ input,select {
           "The catalogue returned no usable packages. Check the Billam response.",
           "error"
         );
-      } else {
-        showStatus(plans.length + " packages loaded.", "success");
-
-        if (validDecoder()) scheduleValidation();
       }
+
+      // Intentionally do not display a package-count success message.
+      if (plans.length && validDecoder()) scheduleValidation();
+
     } catch (error) {
       if (currentSequence !== planSequence) return;
 
@@ -587,7 +645,6 @@ input,select {
     return null;
   }
 
-  // Only the customer name and phone number are displayed in the summary.
   function renderCustomerDetails(data) {
     const customerName = deepFind(data, [
       "customer_name",
@@ -711,6 +768,7 @@ input,select {
     loadPlans();
   });
 
+  // Payment is intentionally not connected to any purchase or wallet API.
   payButton.addEventListener("click", () => {
     if (!selectedPlan || !validDecoder()) {
       showStatus(
@@ -732,7 +790,7 @@ input,select {
     }
 
     showStatus(
-      "Decoder validated. Payment processing is not enabled yet. No money has been charged.",
+      "Decoder validated. Payment is not available yet.",
       "info"
     );
   });
@@ -757,5 +815,6 @@ input,select {
   }
 })();
 </script>
+<script src="auth-guard.js"></script>
 </body>
 </html>
