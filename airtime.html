@@ -57,25 +57,28 @@
       font-size: 23px;
       font-weight: 900;
       letter-spacing: 1px;
+      white-space: nowrap;
     }
 
     .logo span {
       color: var(--purple);
     }
 
+    /* Dashboard button matching your screenshot */
     .back {
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
       color: var(--text);
       text-decoration: none;
       white-space: nowrap;
-      font-size: 13px;
+      font-size: 16px;
       font-weight: 700;
-      border: 1px solid var(--purple-dark);
-      background: rgba(189, 131, 255, 0.09);
-      padding: 11px 14px;
-      border-radius: 12px;
+      border: 2px solid var(--purple-dark);
+      background: rgba(189, 131, 255, 0.12);
+      padding: 21px 27px;
+      border-radius: 25px;
       transition:
         background 0.2s ease,
         border-color 0.2s ease;
@@ -83,7 +86,7 @@
 
     .back:hover {
       border-color: var(--purple);
-      background: rgba(189, 131, 255, 0.16);
+      background: rgba(189, 131, 255, 0.2);
     }
 
     .heading {
@@ -111,7 +114,11 @@
     }
 
     .card {
-      background: linear-gradient(145deg, var(--panel), var(--panel2));
+      background: linear-gradient(
+        145deg,
+        var(--panel),
+        var(--panel2)
+      );
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 21px;
@@ -235,15 +242,6 @@
       overflow-wrap: anywhere;
     }
 
-    .orders-link {
-      color: var(--purple);
-      text-decoration: none;
-    }
-
-    .orders-link:hover {
-      text-decoration: underline;
-    }
-
     @media (max-width: 400px) {
       body {
         padding: 15px 11px 30px;
@@ -258,8 +256,13 @@
       }
 
       .back {
-        padding: 10px 11px;
-        font-size: 12px;
+        font-size: 14px;
+        padding: 17px 17px;
+        border-radius: 22px;
+      }
+
+      header {
+        gap: 8px;
       }
     }
   </style>
@@ -289,7 +292,7 @@
 
         <div class="field">
           <label for="network">Network</label>
-          <select id="network" name="network" required>
+          <select id="network" name="network" required disabled>
             <option value="">Loading networks...</option>
           </select>
         </div>
@@ -357,10 +360,6 @@
       </form>
     </section>
 
-    <p class="subtitle">
-      <a class="orders-link" href="orders.html">View My Orders</a>
-    </p>
-
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -398,7 +397,6 @@
         document.getElementById("errorMessage");
 
       let verifiedNetworks = [];
-      let catalogueLoaded = false;
       let catalogueRequest = 0;
 
       function normalizeNetwork(value) {
@@ -436,40 +434,6 @@
         errorMessage.style.display = "none";
       }
 
-      function getPhoneError() {
-        const value = phone.value.trim();
-
-        if (!value) {
-          return "Enter the recipient's phone number.";
-        }
-
-        if (!/^0[789][01]\d{8}$/.test(value)) {
-          return "Enter a valid 11-digit Nigerian mobile number.";
-        }
-
-        return "";
-      }
-
-      function getAmountError() {
-        const value = amount.value.trim();
-        const number = Number(value);
-
-        if (!value || !Number.isFinite(number)) {
-          return "Enter an airtime amount.";
-        }
-
-        if (
-          !Number.isInteger(number) ||
-          number < 50 ||
-          number > 50000 ||
-          number % 50 !== 0
-        ) {
-          return "Enter a whole amount from ₦50 to ₦50,000 in increments of ₦50.";
-        }
-
-        return "";
-      }
-
       function updateSummary() {
         const selected = normalizeNetwork(network.value);
         const enteredAmount = Number(amount.value);
@@ -485,24 +449,16 @@
             ? formatNaira(enteredAmount)
             : "₦0";
 
-        // Purchases remain disabled until the payment flow
-        // and order safeguards have been fully verified.
+        // Keep real purchases disabled until the complete
+        // payment and order flow has been verified.
         payButton.disabled = true;
-
-        return {
-          selected,
-          phoneError: getPhoneError(),
-          amountError: getAmountError()
-        };
       }
 
       function extractNetworks(data) {
-        // Accept the documented response shape first.
         if (data && Array.isArray(data.networks)) {
           return data.networks;
         }
 
-        // Some functions wrap their payload in "data".
         if (
           data &&
           data.data &&
@@ -534,7 +490,6 @@
       async function loadNetworks() {
         const request = ++catalogueRequest;
 
-        catalogueLoaded = false;
         verifiedNetworks = [];
         network.disabled = true;
         network.innerHTML =
@@ -563,17 +518,9 @@
             );
           }
 
-          console.log(
-            "Airtime catalogue response:",
-            data
-          );
+          console.log("Airtime catalogue response:", data);
 
           if (!data || data.success !== true) {
-            console.error(
-              "Unexpected Airtime catalogue response:",
-              data
-            );
-
             throw new Error(
               data && data.error
                 ? data.error
@@ -605,18 +552,14 @@
 
           verifiedNetworks.forEach(name => {
             const option = document.createElement("option");
-
             option.value = name;
             option.textContent = name;
-
             network.appendChild(option);
           });
 
-          catalogueLoaded = verifiedNetworks.length > 0;
-
-          if (!catalogueLoaded) {
+          if (verifiedNetworks.length === 0) {
             console.error(
-              "No recognized networks were returned.",
+              "No supported networks were returned.",
               rawNetworks
             );
 
@@ -624,7 +567,7 @@
               '<option value="">Networks unavailable</option>';
 
             showError(
-              "No supported networks were returned by the catalogue. Please try again later."
+              "No supported networks were returned. The Airtime catalogue function may need checking."
             );
           } else {
             clearError();
@@ -638,7 +581,6 @@
             error
           );
 
-          catalogueLoaded = false;
           verifiedNetworks = [];
 
           network.innerHTML =
@@ -682,10 +624,7 @@
           const { data, error } = await db.auth.getSession();
 
           if (error) {
-            console.error(
-              "Could not check the login session:",
-              error
-            );
+            console.error("Session check failed:", error);
             throw error;
           }
 
@@ -697,7 +636,7 @@
             return;
           }
 
-          // Automatically load the catalogue on page opening.
+          // Automatically load networks when the page opens.
           await loadNetworks();
 
         } catch (error) {
@@ -706,12 +645,14 @@
             error
           );
 
+          network.innerHTML =
+            '<option value="">Unable to load networks</option>';
+
+          network.disabled = false;
+
           showError(
             "Could not initialize the Airtime page. Please sign in again and refresh."
           );
-
-          network.innerHTML =
-            '<option value="">Unable to load networks</option>';
         }
       }
 
