@@ -170,11 +170,6 @@ input::placeholder{color:#8f8798}
       </div>
 
       <div class="line">
-        <span>Customer Address</span>
-        <strong id="sAddress">Not validated</strong>
-      </div>
-
-      <div class="line">
         <span>Amount</span>
         <strong id="sAmount">₦0.00</strong>
       </div>
@@ -250,7 +245,6 @@ input::placeholder{color:#8f8798}
 
   function clearCustomer() {
     $("sName").textContent = "Not validated";
-    $("sAddress").textContent = "Not validated";
     validated = false;
     lastValidatedKey = "";
   }
@@ -427,43 +421,6 @@ input::placeholder{color:#8f8798}
       " to " + money(selectedProvider.maxAmount) + ".";
   }
 
-  function deepFind(root, aliases, depth=0, seen=new Set()) {
-    if (
-      !root ||
-      typeof root !== "object" ||
-      depth > 8 ||
-      seen.has(root)
-    ) return null;
-
-    seen.add(root);
-
-    const wanted = new Set(
-      aliases.map(key => key.toLowerCase().replace(/[^a-z0-9]/g, ""))
-    );
-
-    for (const [key, value] of Object.entries(root)) {
-      const normalized = key.toLowerCase().replace(/[^a-z0-9]/g, "");
-
-      if (
-        wanted.has(normalized) &&
-        value != null &&
-        typeof value !== "object" &&
-        String(value).trim() !== ""
-      ) {
-        return String(value);
-      }
-    }
-
-    for (const value of Object.values(root)) {
-      if (value && typeof value === "object") {
-        const found = deepFind(value, aliases, depth + 1, seen);
-        if (found !== null) return found;
-      }
-    }
-
-    return null;
-  }
-
   async function validateMeter(key) {
     const requestNumber = ++validationSequence;
     const providerCode = providerSelect.value;
@@ -526,9 +483,6 @@ input::placeholder{color:#8f8798}
 
       $("sName").textContent =
         customer.customer_name || "Not provided by Billam";
-
-      $("sAddress").textContent =
-        customer.customer_address || "Not provided by Billam";
 
       validated = true;
       lastValidatedKey = key;
