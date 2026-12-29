@@ -19,7 +19,11 @@
   --red:#ff9090;
   --green:#7ce6a1;
 }
-* {box-sizing:border-box}
+
+* {
+  box-sizing:border-box;
+}
+
 body {
   margin:0;
   background:var(--bg);
@@ -27,21 +31,27 @@ body {
   font-family:Arial,Helvetica,sans-serif;
   line-height:1.5;
 }
+
 .topbar {
   display:flex;
   justify-content:space-between;
   align-items:center;
   gap:12px;
-  padding:17px 15px;
-  background:var(--inner);
-  border-bottom:1px solid var(--border);
+  padding:17px 30px;
+  background:var(--bg);
+  border-bottom:none;
 }
+
 .brand {
-  font-size:20px;
+  font-size:28px;
   font-weight:900;
   letter-spacing:1px;
+  white-space:nowrap;
 }
-.brand span {color:var(--purple)}
+
+.brand span {
+  color:var(--purple);
+}
 
 .back {
   display:inline-flex;
@@ -59,37 +69,65 @@ body {
   border-radius:25px;
   transition:background 0.2s ease,border-color 0.2s ease;
 }
+
 .back:hover {
   border-color:#bd83ff;
   background:rgba(189,131,255,0.2);
 }
+
 main {
   width:100%;
   max-width:850px;
   margin:auto;
-  padding:20px 13px 35px;
+  padding:20px 30px 35px;
 }
-h1 {font-size:27px;margin:0 0 5px}
-h2 {font-size:18px;margin:0 0 15px}
+
+.eyebrow {
+  margin:0 0 12px;
+  color:var(--purple);
+  font-size:15px;
+  font-weight:800;
+  letter-spacing:4px;
+  text-transform:uppercase;
+}
+
+h1 {
+  font-size:27px;
+  line-height:1.25;
+  margin:0 0 8px;
+}
+
+h2 {
+  font-size:18px;
+  margin:0 0 15px;
+}
+
 .subtitle {
   margin:0 0 20px;
   color:var(--muted);
   font-size:14px;
 }
+
 .panel {
   padding:17px;
   background:var(--panel);
   border:1px solid var(--border);
   border-radius:16px;
 }
-.field {margin-bottom:17px}
+
+.field {
+  margin-bottom:17px;
+}
+
 label {
   display:block;
   margin-bottom:7px;
   font-size:14px;
   font-weight:700;
 }
-input,select {
+
+input,
+select {
   width:100%;
   min-height:49px;
   padding:12px;
@@ -99,17 +137,23 @@ input,select {
   border-radius:10px;
   font:inherit;
 }
+
 .hint {
   font-size:12px;
   margin:6px 0 0;
   color:var(--muted);
 }
-.plans-title {margin:23px 0 12px}
+
+.plans-title {
+  margin:23px 0 12px;
+}
+
 .plans {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:9px;
 }
+
 .plan {
   min-width:0;
   min-height:100px;
@@ -126,16 +170,23 @@ input,select {
   border-radius:11px;
   cursor:pointer;
 }
+
 .plan.selected {
   border-color:var(--purple);
   background:#261734;
 }
-.plan-name {font-size:13px;font-weight:700}
+
+.plan-name {
+  font-size:13px;
+  font-weight:700;
+}
+
 .plan-price {
   color:var(--purple);
   font-size:15px;
   font-weight:800;
 }
+
 .empty {
   grid-column:1/-1;
   padding:18px 12px;
@@ -147,6 +198,7 @@ input,select {
   font-size:13px;
   overflow-wrap:anywhere;
 }
+
 .summary {
   margin-top:20px;
   padding:14px;
@@ -154,7 +206,11 @@ input,select {
   border:1px solid var(--border);
   border-radius:12px;
 }
-.summary h2 {margin-bottom:10px}
+
+.summary h2 {
+  margin-bottom:10px;
+}
+
 .line {
   display:flex;
   justify-content:space-between;
@@ -163,13 +219,22 @@ input,select {
   border-bottom:1px solid #2b2036;
   font-size:13px;
 }
-.line:last-child {border:0}
-.line span {color:var(--muted);flex:0 0 auto}
+
+.line:last-child {
+  border:0;
+}
+
+.line span {
+  color:var(--muted);
+  flex:0 0 auto;
+}
+
 .line strong {
   text-align:right;
   overflow-wrap:anywhere;
   min-width:0;
 }
+
 .pay {
   width:100%;
   min-height:50px;
@@ -183,10 +248,12 @@ input,select {
   font-size:16px;
   cursor:pointer;
 }
+
 .pay:disabled {
   opacity:.5;
   cursor:not-allowed;
 }
+
 .status {
   display:none;
   margin-top:13px;
@@ -196,47 +263,131 @@ input,select {
   white-space:pre-wrap;
   overflow-wrap:anywhere;
 }
-.status.show {display:block}
+
+.status.show {
+  display:block;
+}
+
 .status.error {
   color:var(--red);
   background:#291319;
   border:1px solid #67303a;
 }
+
 .status.success {
   color:var(--green);
   background:#10251a;
   border:1px solid #285c3a;
 }
+
 .status.info {
   background:#21182d;
   border:1px solid var(--border);
 }
+
+@media(max-width:600px) {
+  .topbar {
+    padding:17px 23px;
+    gap:10px;
+  }
+
+  .brand {
+    font-size:27px;
+  }
+
+  .back {
+    padding:21px 24px;
+    font-size:16px;
+  }
+
+  main {
+    padding:23px 23px 35px;
+  }
+
+  .eyebrow {
+    font-size:15px;
+    letter-spacing:4px;
+  }
+
+  h1 {
+    font-size:27px;
+  }
+}
+
 @media(max-width:420px) {
-  main {padding:16px 11px 30px}
-  .panel {padding:14px}
+  .topbar {
+    padding:17px 15px;
+  }
+
+  .brand {
+    font-size:23px;
+    letter-spacing:0.5px;
+  }
+
+  .back {
+    padding:18px 17px;
+    font-size:15px;
+    border-radius:25px;
+  }
+
+  main {
+    padding:22px 15px 30px;
+  }
+
+  .panel {
+    padding:14px;
+  }
+
   .plans {
     grid-template-columns:repeat(2,minmax(0,1fr));
     gap:8px;
   }
-  .plan {padding:10px;min-height:96px}
-  .plan-name {font-size:13px;line-height:1.4}
-  .plan-price {font-size:14px}
+
+  .plan {
+    padding:10px;
+    min-height:96px;
+  }
+
+  .plan-name {
+    font-size:13px;
+    line-height:1.4;
+  }
+
+  .plan-price {
+    font-size:14px;
+  }
+}
+
+@media(max-width:350px) {
+  .brand {
+    font-size:20px;
+  }
+
   .back {
-    padding:18px 19px;
-    font-size:15px;
+    padding:15px 12px;
+    font-size:14px;
+  }
+
+  main {
+    padding-left:11px;
+    padding-right:11px;
   }
 }
 </style>
 </head>
 
 <body>
+
 <header class="topbar">
   <div class="brand">TELE<span>HUB</span></div>
   <a class="back" href="dashboard.html">← Dashboard</a>
 </header>
 
 <main>
+  <p class="eyebrow">STAY CONNECTED</p>
+
   <h1>Cable TV Subscription</h1>
+
   <p class="subtitle">Choose your provider and package.</p>
 
   <section class="panel">
@@ -264,7 +415,9 @@ input,select {
         maxlength="20"
         placeholder="Enter decoder number"
       >
-      <p class="hint">Customer name and phone number will appear after successful validation.</p>
+      <p class="hint">
+        Customer name and phone number will appear after successful validation.
+      </p>
     </div>
 
     <div class="plans-title">
@@ -309,22 +462,35 @@ input,select {
       </div>
     </section>
 
-    <button id="pay" class="pay" type="button" disabled>Pay</button>
+    <button id="pay" class="pay" type="button" disabled>
+      Pay
+    </button>
 
-    <div id="status" class="status" role="status" aria-live="polite"></div>
+    <div
+      id="status"
+      class="status"
+      role="status"
+      aria-live="polite"
+    ></div>
   </section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 (() => {
   "use strict";
 
-  const SUPABASE_URL = "https://klgsiayrnvsdssyzghaw.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
+  const SUPABASE_URL =
+    "https://klgsiayrnvsdssyzghaw.supabase.co";
+
+  const SUPABASE_KEY =
+    "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
+
   const FUNCTION_NAME = "billam-cable-catalog";
 
   const $ = id => document.getElementById(id);
+
   const provider = $("provider");
   const decoder = $("decoder");
   const plansBox = $("plans");
@@ -420,45 +586,70 @@ input,select {
 
   async function callFunction(body) {
     if (!supabase) {
-      throw new Error("Supabase did not load. Refresh the page and try again.");
+      throw new Error(
+        "Supabase did not load. Refresh the page and try again."
+      );
     }
 
     return withTimeout((async () => {
-      const {data: sessionData, error: sessionError} =
-        await supabase.auth.getSession();
+      const {
+        data: sessionData,
+        error: sessionError
+      } = await supabase.auth.getSession();
 
-      if (sessionError) throw new Error(sessionError.message);
-
-      if (!sessionData?.session?.access_token) {
-        throw new Error("Please sign in to Tele-Hub, then reopen this page.");
+      if (sessionError) {
+        throw new Error(sessionError.message);
       }
 
-      const {data, error} = await supabase.functions.invoke(
-        FUNCTION_NAME,
-        {body}
-      );
+      if (!sessionData?.session?.access_token) {
+        throw new Error(
+          "Please sign in to Tele-Hub, then reopen this page."
+        );
+      }
+
+      const {data, error} =
+        await supabase.functions.invoke(
+          FUNCTION_NAME,
+          {body}
+        );
 
       if (error) {
-        let detail = data?.error || data?.message || error.message;
+        let detail =
+          data?.error ||
+          data?.message ||
+          error.message;
 
-        if (!data && error.context &&
-            typeof error.context.json === "function") {
+        if (
+          !data &&
+          error.context &&
+          typeof error.context.json === "function"
+        ) {
           try {
             const response = await error.context.json();
-            detail = response?.error || response?.message || detail;
+
+            detail =
+              response?.error ||
+              response?.message ||
+              detail;
           } catch (_) {}
         }
 
-        throw new Error(detail || "The server request failed.");
+        throw new Error(
+          detail || "The server request failed."
+        );
       }
 
       if (!data || typeof data !== "object") {
-        throw new Error("The server returned an empty response.");
+        throw new Error(
+          "The server returned an empty response."
+        );
       }
 
       if (data.success === false) {
         throw new Error(
-          data.error || data.message || "The server rejected the request."
+          data.error ||
+          data.message ||
+          "The server rejected the request."
         );
       }
 
@@ -526,18 +717,25 @@ input,select {
     plansBox.innerHTML = "";
 
     if (!plans.length) {
-      showEmpty("No usable packages were returned by the provider.");
+      showEmpty(
+        "No usable packages were returned by the provider."
+      );
       return false;
     }
 
     plans.forEach(item => {
       const button = document.createElement("button");
+
       button.type = "button";
       button.className = "plan";
 
       button.innerHTML =
-        '<span class="plan-name">' + escapeHTML(item.name) + '</span>' +
-        '<span class="plan-price">' + escapeHTML(formatMoney(item.price)) + '</span>';
+        '<span class="plan-name">' +
+        escapeHTML(item.name) +
+        '</span>' +
+        '<span class="plan-price">' +
+        escapeHTML(formatMoney(item.price)) +
+        '</span>';
 
       button.addEventListener("click", () => {
         selectedPlan = item;
@@ -547,10 +745,13 @@ input,select {
         });
 
         button.classList.add("selected");
+
         updateSummary();
         clearStatus();
 
-        if (validDecoder()) scheduleValidation();
+        if (validDecoder()) {
+          scheduleValidation();
+        }
       });
 
       plansBox.appendChild(button);
@@ -568,11 +769,17 @@ input,select {
 
     validationSequence++;
     lastValidatedKey = "";
+
     clearTimeout(validationTimer);
     clearCustomerDetails();
     clearStatus();
 
-    showEmpty("Loading " + provider.selectedOptions[0].text + " packages…");
+    showEmpty(
+      "Loading " +
+      provider.selectedOptions[0].text +
+      " packages…"
+    );
+
     updateSummary();
 
     try {
@@ -581,7 +788,9 @@ input,select {
         provider:provider.value
       });
 
-      if (currentSequence !== planSequence) return;
+      if (currentSequence !== planSequence) {
+        return;
+      }
 
       if (!renderPlans(result)) {
         showStatus(
@@ -590,14 +799,23 @@ input,select {
         );
       }
 
-      // Intentionally do not display a package-count success message.
-      if (plans.length && validDecoder()) scheduleValidation();
+      // The package-count success message is intentionally removed.
+      if (plans.length && validDecoder()) {
+        scheduleValidation();
+      }
 
     } catch (error) {
-      if (currentSequence !== planSequence) return;
+      if (currentSequence !== planSequence) {
+        return;
+      }
 
       showEmpty("Packages could not load.");
-      showStatus(error.message || "Unable to load packages.", "error");
+
+      showStatus(
+        error.message || "Unable to load packages.",
+        "error"
+      );
+
     } finally {
       if (currentSequence === planSequence) {
         loadingPlans = false;
@@ -619,11 +837,14 @@ input,select {
     seen.add(root);
 
     const wanted = new Set(
-      aliases.map(key => key.toLowerCase().replace(/[^a-z0-9]/g, ""))
+      aliases.map(key =>
+        key.toLowerCase().replace(/[^a-z0-9]/g, "")
+      )
     );
 
     for (const [key, value] of Object.entries(root)) {
-      const normalized = key.toLowerCase().replace(/[^a-z0-9]/g, "");
+      const normalized =
+        key.toLowerCase().replace(/[^a-z0-9]/g, "");
 
       if (
         wanted.has(normalized) &&
@@ -637,8 +858,16 @@ input,select {
 
     for (const value of Object.values(root)) {
       if (value && typeof value === "object") {
-        const found = deepFind(value, aliases, depth + 1, seen);
-        if (found !== null) return found;
+        const found = deepFind(
+          value,
+          aliases,
+          depth + 1,
+          seen
+        );
+
+        if (found !== null) {
+          return found;
+        }
       }
     }
 
@@ -690,10 +919,15 @@ input,select {
       return;
     }
 
-    showStatus("Preparing automatic decoder validation…", "info");
+    showStatus(
+      "Preparing automatic decoder validation…",
+      "info"
+    );
+
     updateSummary();
 
-    const key = provider.value + ":" + decoder.value.trim();
+    const key =
+      provider.value + ":" + decoder.value.trim();
 
     validationTimer = setTimeout(() => {
       validateDecoder(key);
@@ -714,7 +948,11 @@ input,select {
 
     validating = true;
     updateSummary();
-    showStatus("Validating decoder automatically…", "info");
+
+    showStatus(
+      "Validating decoder automatically…",
+      "info"
+    );
 
     try {
       const result = await callFunction({
@@ -740,17 +978,22 @@ input,select {
         "Decoder validation completed. No payment has been taken.",
         "success"
       );
+
     } catch (error) {
-      if (currentSequence !== validationSequence) return;
+      if (currentSequence !== validationSequence) {
+        return;
+      }
 
       clearCustomerDetails();
       lastValidatedKey = "";
 
       showStatus(
         "Automatic validation failed: " +
-        (error.message || "Check the decoder number and try again."),
+        (error.message ||
+          "Check the decoder number and try again."),
         "error"
       );
+
     } finally {
       if (currentSequence === validationSequence) {
         validating = false;
@@ -768,7 +1011,7 @@ input,select {
     loadPlans();
   });
 
-  // Payment is intentionally not connected to any purchase or wallet API.
+  // No purchase request or wallet deduction is connected here.
   payButton.addEventListener("click", () => {
     if (!selectedPlan || !validDecoder()) {
       showStatus(
@@ -778,14 +1021,20 @@ input,select {
       return;
     }
 
-    const key = provider.value + ":" + decoder.value.trim();
+    const key =
+      provider.value + ":" + decoder.value.trim();
 
-    if (!validationSucceeded || lastValidatedKey !== key) {
+    if (
+      !validationSucceeded ||
+      lastValidatedKey !== key
+    ) {
       scheduleValidation();
+
       showStatus(
         "Please wait for decoder validation to complete.",
         "info"
       );
+
       return;
     }
 
@@ -809,12 +1058,15 @@ input,select {
 
     updateSummary();
     loadPlans();
+
   } catch (error) {
     showEmpty("The page could not initialize.");
     showStatus(error.message, "error");
   }
 })();
 </script>
+
 <script src="auth-guard.js"></script>
+
 </body>
 </html>
