@@ -21,90 +21,138 @@
 }
 * {box-sizing:border-box}
 body {
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Arial,Helvetica,sans-serif;line-height:1.5
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+  line-height:1.5;
 }
 .topbar {
-  display:flex;justify-content:space-between;align-items:center;
-  padding:17px 15px;background:var(--inner);
-  border-bottom:1px solid var(--border)
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:17px 15px;
+  background:var(--inner);
+  border-bottom:1px solid var(--border);
 }
 .brand {font-size:20px;font-weight:900;letter-spacing:1px}
 .brand span {color:var(--purple)}
-.back {
-  color:var(--text);text-decoration:none;font-size:14px
-}
+.back {color:var(--text);text-decoration:none;font-size:14px}
 main {width:100%;max-width:850px;margin:auto;padding:20px 13px 35px}
 h1 {font-size:27px;margin:0 0 5px}
 h2 {font-size:18px;margin:0 0 15px}
 .subtitle {margin:0 0 20px;color:var(--muted);font-size:14px}
 .panel {
-  padding:17px;background:var(--panel);
-  border:1px solid var(--border);border-radius:16px
+  padding:17px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:16px;
 }
 .field {margin-bottom:17px}
 label {display:block;margin-bottom:7px;font-size:14px;font-weight:700}
 input,select {
-  width:100%;min-height:49px;padding:12px;
-  background:var(--inner);color:var(--text);
-  border:1px solid var(--border);border-radius:10px;font:inherit
+  width:100%;
+  min-height:49px;
+  padding:12px;
+  background:var(--inner);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:10px;
+  font:inherit;
 }
 .hint {font-size:12px;margin:6px 0 0;color:var(--muted)}
 .plans-title {margin:23px 0 12px}
 .plans {
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
 }
 .plan {
-  min-width:0;min-height:100px;padding:12px;
-  display:flex;flex-direction:column;justify-content:space-between;
-  gap:12px;text-align:left;overflow-wrap:anywhere;
-  background:var(--inner);color:var(--text);
-  border:1px solid var(--border);border-radius:11px
+  min-width:0;
+  min-height:100px;
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:12px;
+  text-align:left;
+  overflow-wrap:anywhere;
+  background:var(--inner);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:11px;
 }
 .plan.selected {border-color:var(--purple);background:#261734}
 .plan-name {font-size:13px;font-weight:700}
 .plan-price {color:var(--purple);font-size:15px;font-weight:800}
 .empty {
-  grid-column:1/-1;padding:18px 12px;text-align:center;
-  color:var(--muted);background:var(--inner);
-  border:1px dashed var(--border);border-radius:11px;
-  font-size:13px;overflow-wrap:anywhere
+  grid-column:1/-1;
+  padding:18px 12px;
+  text-align:center;
+  color:var(--muted);
+  background:var(--inner);
+  border:1px dashed var(--border);
+  border-radius:11px;
+  font-size:13px;
+  overflow-wrap:anywhere;
 }
 .summary {
-  margin-top:20px;padding:14px;background:var(--inner);
-  border:1px solid var(--border);border-radius:12px
+  margin-top:20px;
+  padding:14px;
+  background:var(--inner);
+  border:1px solid var(--border);
+  border-radius:12px;
 }
 .summary h2 {margin-bottom:10px}
 .line {
-  display:flex;justify-content:space-between;gap:12px;
-  padding:10px 0;border-bottom:1px solid #2b2036;font-size:13px
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  padding:10px 0;
+  border-bottom:1px solid #2b2036;
+  font-size:13px;
 }
 .line:last-child {border:0}
-.line span {color:var(--muted)}
-.line strong {text-align:right;overflow-wrap:anywhere}
+.line span {color:var(--muted);flex:0 0 auto}
+.line strong {
+  text-align:right;
+  overflow-wrap:anywhere;
+  min-width:0;
+}
 .pay {
-  width:100%;min-height:50px;margin-top:16px;padding:13px;
-  border:0;border-radius:11px;background:var(--purple);
-  color:#170c24;font-weight:800;font-size:16px
+  width:100%;
+  min-height:50px;
+  margin-top:16px;
+  padding:13px;
+  border:0;
+  border-radius:11px;
+  background:var(--purple);
+  color:#170c24;
+  font-weight:800;
+  font-size:16px;
 }
 .pay:disabled {opacity:.5;cursor:not-allowed}
 .status {
-  display:none;margin-top:13px;padding:12px;border-radius:10px;
-  font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere
+  display:none;
+  margin-top:13px;
+  padding:12px;
+  border-radius:10px;
+  font-size:13px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
 }
 .status.show {display:block}
 .status.error {color:var(--red);background:#291319;border:1px solid #67303a}
 .status.success {color:var(--green);background:#10251a;border:1px solid #285c3a}
 .status.info {background:#21182d;border:1px solid var(--border)}
-.customer {
-  display:none;margin-top:16px;padding:14px;background:var(--inner);
-  border:1px solid var(--border);border-radius:12px
-}
-.customer.show {display:block}
-.customer h2 {margin-bottom:8px}
 .note {
-  font-size:12px;color:var(--muted);margin:14px 0 0;padding:12px;
-  background:var(--inner);border:1px solid var(--border);border-radius:10px
+  font-size:12px;
+  color:var(--muted);
+  margin:14px 0 0;
+  padding:12px;
+  background:var(--inner);
+  border:1px solid var(--border);
+  border-radius:10px;
 }
 @media(max-width:420px) {
   main {padding:16px 11px 30px}
@@ -152,34 +200,58 @@ input,select {
         maxlength="20"
         placeholder="Enter decoder number"
       >
-      <p class="hint">Customer details will be checked automatically when you enter a valid number.</p>
+      <p class="hint">Customer name and phone number will appear after successful validation.</p>
     </div>
 
-    <div class="plans-title"><h2>Available Packages</h2></div>
+    <div class="plans-title">
+      <h2>Available Packages</h2>
+    </div>
+
     <div id="plans" class="plans" aria-live="polite">
       <div class="empty">Loading packages…</div>
     </div>
 
     <section class="summary">
       <h2>Order Summary</h2>
-      <div class="line"><span>Provider</span><strong id="sProvider">DStv</strong></div>
-      <div class="line"><span>Decoder Number</span><strong id="sDecoder">Not entered</strong></div>
-      <div class="line"><span>Package</span><strong id="sPlan">Not selected</strong></div>
-      <div class="line"><span>Price</span><strong id="sPrice">₦0.00</strong></div>
+
+      <div class="line">
+        <span>Provider</span>
+        <strong id="sProvider">DStv</strong>
+      </div>
+
+      <div class="line">
+        <span>Decoder Number</span>
+        <strong id="sDecoder">Not entered</strong>
+      </div>
+
+      <div class="line">
+        <span>Customer Name</span>
+        <strong id="sCustomerName">Not validated</strong>
+      </div>
+
+      <div class="line">
+        <span>Phone Number</span>
+        <strong id="sPhone">Not validated</strong>
+      </div>
+
+      <div class="line">
+        <span>Package</span>
+        <strong id="sPlan">Not selected</strong>
+      </div>
+
+      <div class="line">
+        <span>Price</span>
+        <strong id="sPrice">₦0.00</strong>
+      </div>
     </section>
 
     <button id="pay" class="pay" type="button" disabled>Pay</button>
 
     <div id="status" class="status" role="status" aria-live="polite"></div>
 
-    <section id="customer" class="customer" aria-live="polite">
-      <h2>Customer Details</h2>
-      <div id="customerInfo"></div>
-    </section>
-
     <p class="note">
       Payment processing and wallet deductions are not enabled.
-      The Pay button will not charge you or activate a subscription.
+      The Pay button will not charge your wallet or activate a subscription.
     </p>
   </section>
 </main>
@@ -199,8 +271,6 @@ input,select {
   const plansBox = $("plans");
   const payButton = $("pay");
   const statusBox = $("status");
-  const customerBox = $("customer");
-  const customerInfo = $("customerInfo");
 
   let supabase = null;
   let plans = [];
@@ -215,8 +285,11 @@ input,select {
 
   function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, ch => ({
-      "&":"&amp;", "<":"&lt;", ">":"&gt;",
-      '"':"&quot;", "'":"&#39;"
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
     })[ch]);
   }
 
@@ -237,9 +310,9 @@ input,select {
     statusBox.className = "status";
   }
 
-  function clearCustomer() {
-    customerBox.classList.remove("show");
-    customerInfo.innerHTML = "";
+  function clearCustomerDetails() {
+    $("sCustomerName").textContent = "Not validated";
+    $("sPhone").textContent = "Not validated";
     validationSucceeded = false;
   }
 
@@ -261,8 +334,11 @@ input,select {
       selectedPlan ? formatMoney(selectedPlan.price) : "₦0.00";
 
     payButton.disabled =
-      !supabase || loadingPlans || validating ||
-      !selectedPlan || !validDecoder();
+      !supabase ||
+      loadingPlans ||
+      validating ||
+      !selectedPlan ||
+      !validDecoder();
   }
 
   function showEmpty(text) {
@@ -299,7 +375,8 @@ input,select {
       }
 
       const {data, error} = await supabase.functions.invoke(
-        FUNCTION_NAME, {body}
+        FUNCTION_NAME,
+        {body}
       );
 
       if (error) {
@@ -330,6 +407,7 @@ input,select {
     })());
   }
 
+  // Package parsing and display are preserved.
   function normalizePlan(item, index) {
     const id =
       item.variation_code ??
@@ -362,13 +440,20 @@ input,select {
       : Number(rawPrice);
 
     if (
-      id == null || String(id).trim() === "" ||
-      rawPrice == null || !Number.isFinite(amount) || amount <= 0
+      id == null ||
+      String(id).trim() === "" ||
+      rawPrice == null ||
+      !Number.isFinite(amount) ||
+      amount <= 0
     ) {
       return null;
     }
 
-    return {id:String(id), name:String(name), price:amount};
+    return {
+      id:String(id),
+      name:String(name),
+      price:amount
+    };
   }
 
   function renderPlans(response) {
@@ -418,6 +503,7 @@ input,select {
 
   async function loadPlans() {
     const currentSequence = ++planSequence;
+
     loadingPlans = true;
     plans = [];
     selectedPlan = null;
@@ -425,7 +511,7 @@ input,select {
     validationSequence++;
     lastValidatedKey = "";
     clearTimeout(validationTimer);
-    clearCustomer();
+    clearCustomerDetails();
     clearStatus();
 
     showEmpty("Loading " + provider.selectedOptions[0].text + " packages…");
@@ -441,7 +527,7 @@ input,select {
 
       if (!renderPlans(result)) {
         showStatus(
-          "The catalogue returned no usable packages. Check the Billam response and package IDs.",
+          "The catalogue returned no usable packages. Check the Billam response.",
           "error"
         );
       } else {
@@ -451,6 +537,7 @@ input,select {
       }
     } catch (error) {
       if (currentSequence !== planSequence) return;
+
       showEmpty("Packages could not load.");
       showStatus(error.message || "Unable to load packages.", "error");
     } finally {
@@ -462,12 +549,18 @@ input,select {
   }
 
   function deepFind(root, aliases, depth=0, seen=new Set()) {
-    if (!root || typeof root !== "object" ||
-        depth > 8 || seen.has(root)) return null;
+    if (
+      !root ||
+      typeof root !== "object" ||
+      depth > 8 ||
+      seen.has(root)
+    ) {
+      return null;
+    }
 
     seen.add(root);
 
-    const keysWanted = new Set(
+    const wanted = new Set(
       aliases.map(key => key.toLowerCase().replace(/[^a-z0-9]/g, ""))
     );
 
@@ -475,7 +568,7 @@ input,select {
       const normalized = key.toLowerCase().replace(/[^a-z0-9]/g, "");
 
       if (
-        keysWanted.has(normalized) &&
+        wanted.has(normalized) &&
         value != null &&
         typeof value !== "object" &&
         String(value).trim() !== ""
@@ -494,45 +587,44 @@ input,select {
     return null;
   }
 
-  function renderCustomer(data) {
-    const fields = [
-      ["Customer Name", [
-        "customer_name","customerName","account_name","accountName",
-        "subscriber_name","subscriberName","full_name","fullName"
-      ]],
-      ["Phone Number", [
-        "phone","phone_number","phoneNumber","mobile","mobile_number",
-        "mobileNumber","customer_phone","customerPhone","subscriber_phone",
-        "telephone"
-      ]],
-      ["Due Date", [
-        "due_date","dueDate","payment_due_date","paymentDueDate",
-        "next_due_date","nextDueDate","expiry_date","expiryDate",
-        "subscription_expiry","subscriptionExpiry","renewal_date",
-        "renewalDate","expiration_date","expirationDate",
-        "next_payment_date","nextPaymentDate","bill_due_date"
-      ]],
-      ["Current Package", [
-        "current_package","currentPackage","active_package",
-        "activePackage","package_name","packageName","subscription_name"
-      ]]
-    ];
+  // Only the customer name and phone number are displayed in the summary.
+  function renderCustomerDetails(data) {
+    const customerName = deepFind(data, [
+      "customer_name",
+      "customerName",
+      "account_name",
+      "accountName",
+      "subscriber_name",
+      "subscriberName",
+      "full_name",
+      "fullName"
+    ]);
 
-    customerInfo.innerHTML = fields.map(([label, keys]) => {
-      const value = deepFind(data, keys);
+    const phoneNumber = deepFind(data, [
+      "phone",
+      "phone_number",
+      "phoneNumber",
+      "mobile",
+      "mobile_number",
+      "mobileNumber",
+      "customer_phone",
+      "customerPhone",
+      "subscriber_phone",
+      "telephone"
+    ]);
 
-      return '<div class="line"><span>' + escapeHTML(label) +
-        '</span><strong>' + escapeHTML(value || "Not provided by Billam") +
-        '</strong></div>';
-    }).join("");
+    $("sCustomerName").textContent =
+      customerName || "Not provided by Billam";
 
-    customerBox.classList.add("show");
+    $("sPhone").textContent =
+      phoneNumber || "Not provided by Billam";
   }
 
   function scheduleValidation() {
     clearTimeout(validationTimer);
+
     validationSequence++;
-    clearCustomer();
+    clearCustomerDetails();
     clearStatus();
     lastValidatedKey = "";
 
@@ -541,10 +633,10 @@ input,select {
       return;
     }
 
-    const key = provider.value + ":" + decoder.value.trim();
-
-    showStatus("Decoder entered. Preparing automatic validation…", "info");
+    showStatus("Preparing automatic decoder validation…", "info");
     updateSummary();
+
+    const key = provider.value + ":" + decoder.value.trim();
 
     validationTimer = setTimeout(() => {
       validateDecoder(key);
@@ -556,7 +648,10 @@ input,select {
     const providerValue = provider.value;
     const decoderValue = decoder.value.trim();
 
-    if (!validDecoder() || expectedKey !== providerValue + ":" + decoderValue) {
+    if (
+      !validDecoder() ||
+      expectedKey !== providerValue + ":" + decoderValue
+    ) {
       return;
     }
 
@@ -575,11 +670,14 @@ input,select {
         currentSequence !== validationSequence ||
         provider.value !== providerValue ||
         decoder.value.trim() !== decoderValue
-      ) return;
+      ) {
+        return;
+      }
 
-      lastValidatedKey = expectedKey;
+      renderCustomerDetails(result);
+
       validationSucceeded = true;
-      renderCustomer(result);
+      lastValidatedKey = expectedKey;
 
       showStatus(
         "Decoder validation completed. No payment has been taken.",
@@ -588,10 +686,12 @@ input,select {
     } catch (error) {
       if (currentSequence !== validationSequence) return;
 
+      clearCustomerDetails();
       lastValidatedKey = "";
+
       showStatus(
         "Automatic validation failed: " +
-        (error.message || "Please check the decoder number and try again."),
+        (error.message || "Check the decoder number and try again."),
         "error"
       );
     } finally {
@@ -602,20 +702,21 @@ input,select {
     }
   }
 
-  decoder.addEventListener("input", () => {
-    scheduleValidation();
-  });
+  decoder.addEventListener("input", scheduleValidation);
 
   provider.addEventListener("change", () => {
     clearTimeout(validationTimer);
     lastValidatedKey = "";
-    clearCustomer();
+    clearCustomerDetails();
     loadPlans();
   });
 
   payButton.addEventListener("click", () => {
     if (!selectedPlan || !validDecoder()) {
-      showStatus("Enter a valid decoder number and select a package first.", "error");
+      showStatus(
+        "Enter a valid decoder number and select a package first.",
+        "error"
+      );
       return;
     }
 
@@ -623,19 +724,24 @@ input,select {
 
     if (!validationSucceeded || lastValidatedKey !== key) {
       scheduleValidation();
-      showStatus("Please wait for decoder validation to complete.", "info");
+      showStatus(
+        "Please wait for decoder validation to complete.",
+        "info"
+      );
       return;
     }
 
     showStatus(
-      "Your decoder has been validated. Payment processing is not enabled yet. No money has been charged.",
+      "Decoder validated. Payment processing is not enabled yet. No money has been charged.",
       "info"
     );
   });
 
   try {
     if (!window.supabase?.createClient) {
-      throw new Error("Supabase library failed to load. Check your connection and refresh.");
+      throw new Error(
+        "Supabase library failed to load. Check your connection and refresh."
+      );
     }
 
     supabase = window.supabase.createClient(
