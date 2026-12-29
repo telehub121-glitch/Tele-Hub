@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -63,17 +64,26 @@
     }
 
     .back {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       color: var(--text);
       text-decoration: none;
+      white-space: nowrap;
       font-size: 13px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      padding: 10px 12px;
-      border-radius: 10px;
+      font-weight: 700;
+      border: 1px solid var(--purple-dark);
+      background: rgba(189, 131, 255, 0.09);
+      padding: 11px 14px;
+      border-radius: 12px;
+      transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
     }
 
     .back:hover {
       border-color: var(--purple);
+      background: rgba(189, 131, 255, 0.16);
     }
 
     .heading {
@@ -149,6 +159,11 @@
       color: #756a82;
     }
 
+    select:disabled {
+      opacity: 0.75;
+      cursor: wait;
+    }
+
     .summary {
       background: rgba(189, 131, 255, 0.07);
       border: 1px solid var(--border);
@@ -220,6 +235,15 @@
       overflow-wrap: anywhere;
     }
 
+    .orders-link {
+      color: var(--purple);
+      text-decoration: none;
+    }
+
+    .orders-link:hover {
+      text-decoration: underline;
+    }
+
     @media (max-width: 400px) {
       body {
         padding: 15px 11px 30px;
@@ -232,12 +256,18 @@
       .logo {
         font-size: 20px;
       }
+
+      .back {
+        padding: 10px 11px;
+        font-size: 12px;
+      }
     }
   </style>
 </head>
 
 <body>
   <main class="container">
+
     <header>
       <div class="logo">TELE<span>HUB</span></div>
       <a class="back" href="dashboard.html">← Dashboard</a>
@@ -256,10 +286,11 @@
       <h2>Airtime details</h2>
 
       <form id="airtimeForm" novalidate>
+
         <div class="field">
           <label for="network">Network</label>
           <select id="network" name="network" required>
-            <option value="">Select network</option>
+            <option value="">Loading networks...</option>
           </select>
         </div>
 
@@ -322,12 +353,14 @@
           role="alert"
           aria-live="polite"
         ></div>
+
       </form>
     </section>
 
     <p class="subtitle">
-      <a href="orders.html">View My Orders</a>
+      <a class="orders-link" href="orders.html">View My Orders</a>
     </p>
+
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -347,7 +380,6 @@
         SUPABASE_KEY
       );
 
-      const form = document.getElementById("airtimeForm");
       const network = document.getElementById("network");
       const phone = document.getElementById("phone");
       const amount = document.getElementById("amount");
@@ -355,16 +387,18 @@
 
       const summaryNetwork =
         document.getElementById("summaryNetwork");
+
       const summaryPhone =
         document.getElementById("summaryPhone");
+
       const summaryAmount =
         document.getElementById("summaryAmount");
+
       const errorMessage =
         document.getElementById("errorMessage");
 
       let verifiedNetworks = [];
       let catalogueLoaded = false;
-      let loading = false;
       let catalogueRequest = 0;
 
       function normalizeNetwork(value) {
@@ -388,7 +422,8 @@
       }
 
       function formatNaira(value) {
-        return "₦" + Number(value || 0).toLocaleString("en-NG");
+        return "₦" +
+          Number(value || 0).toLocaleString("en-NG");
       }
 
       function showError(message) {
@@ -439,7 +474,9 @@
         const selected = normalizeNetwork(network.value);
         const enteredAmount = Number(amount.value);
 
-        summaryNetwork.textContent = selected || "Not selected";
+        summaryNetwork.textContent =
+          selected || "Not selected";
+
         summaryPhone.textContent =
           phone.value.trim() || "Not entered";
 
@@ -448,11 +485,8 @@
             ? formatNaira(enteredAmount)
             : "₦0";
 
-        /*
-         * Live payments remain disabled. Do not connect this button
-         * to a purchase function until the complete payment flow
-         * has been reviewed and explicitly enabled.
-         */
+        // Purchases remain disabled until the payment flow
+        // and order safeguards have been fully verified.
         payButton.disabled = true;
 
         return {
@@ -462,14 +496,51 @@
         };
       }
 
+      function extractNetworks(data) {
+        // Accept the documented response shape first.
+        if (data && Array.isArray(data.networks)) {
+          return data.networks;
+        }
+
+        // Some functions wrap their payload in "data".
+        if (
+          data &&
+          data.data &&
+          Array.isArray(data.data.networks)
+        ) {
+          return data.data.networks;
+        }
+
+        return [];
+      }
+
+      function getNetworkName(item) {
+        if (typeof item === "string") {
+          return normalizeNetwork(item);
+        }
+
+        if (item && typeof item === "object") {
+          return normalizeNetwork(
+            item.network ||
+            item.name ||
+            item.network_name ||
+            item.networkName
+          );
+        }
+
+        return "";
+      }
+
       async function loadNetworks() {
         const request = ++catalogueRequest;
 
         catalogueLoaded = false;
         verifiedNetworks = [];
+        network.disabled = true;
         network.innerHTML =
-          '<option value="">Select network</option>';
+          '<option value="">Loading networks...</option>';
 
+        clearError();
         updateSummary();
 
         try {
@@ -479,35 +550,45 @@
           );
 
           if (request !== catalogueRequest) return;
-          if (error) throw error;
 
-          if (
-            !data ||
-            data.success !== true ||
-            !Array.isArray(data.networks)
-          ) {
-            throw new Error("Network list is unavailable.");
+          if (error) {
+            console.error(
+              "Airtime catalogue request failed:",
+              error
+            );
+
+            throw new Error(
+              error.message ||
+              "The network catalogue request failed."
+            );
           }
 
-          const available = data.networks
-            .map(item => {
-              if (typeof item === "string") {
-                return normalizeNetwork(item);
-              }
+          console.log(
+            "Airtime catalogue response:",
+            data
+          );
 
-              if (item && typeof item === "object") {
-                return normalizeNetwork(
-                  item.network ||
-                  item.name ||
-                  item.network_name
-                );
-              }
+          if (!data || data.success !== true) {
+            console.error(
+              "Unexpected Airtime catalogue response:",
+              data
+            );
 
-              return "";
-            })
+            throw new Error(
+              data && data.error
+                ? data.error
+                : "The catalogue returned an unexpected response."
+            );
+          }
+
+          const rawNetworks = extractNetworks(data);
+
+          const available = rawNetworks
+            .map(getNetworkName)
             .filter(Boolean);
 
           const uniqueNetworks = [...new Set(available)];
+
           const order = [
             "MTN",
             "AIRTEL",
@@ -524,32 +605,55 @@
 
           verifiedNetworks.forEach(name => {
             const option = document.createElement("option");
+
             option.value = name;
             option.textContent = name;
+
             network.appendChild(option);
           });
 
           catalogueLoaded = verifiedNetworks.length > 0;
 
           if (!catalogueLoaded) {
+            console.error(
+              "No recognized networks were returned.",
+              rawNetworks
+            );
+
+            network.innerHTML =
+              '<option value="">Networks unavailable</option>';
+
             showError(
-              "Networks are temporarily unavailable. Please try again later."
+              "No supported networks were returned by the catalogue. Please try again later."
             );
           } else {
             clearError();
           }
+
         } catch (error) {
           if (request !== catalogueRequest) return;
+
+          console.error(
+            "Could not load Airtime networks:",
+            error
+          );
 
           catalogueLoaded = false;
           verifiedNetworks = [];
 
-          showError(
-            "Could not load networks. Please refresh the page and try again."
-          );
-        }
+          network.innerHTML =
+            '<option value="">Unable to load networks</option>';
 
-        updateSummary();
+          showError(
+            "Could not load networks. Please refresh the page. If the problem continues, the catalogue function needs to be checked."
+          );
+
+        } finally {
+          if (request === catalogueRequest) {
+            network.disabled = false;
+            updateSummary();
+          }
+        }
       }
 
       network.addEventListener("change", () => {
@@ -567,32 +671,47 @@
         updateSummary();
       });
 
-      /*
-       * Intentionally no purchase action is attached to Pay.
-       * The button is disabled until purchases are safely enabled.
-       */
-      form.addEventListener("submit", event => {
-        event.preventDefault();
-      });
+      document
+        .getElementById("airtimeForm")
+        .addEventListener("submit", event => {
+          event.preventDefault();
+        });
 
       async function initialize() {
         try {
           const { data, error } = await db.auth.getSession();
 
-          if (error) throw error;
+          if (error) {
+            console.error(
+              "Could not check the login session:",
+              error
+            );
+            throw error;
+          }
 
           if (!data.session) {
             window.location.href =
               "login.html?next=" +
               encodeURIComponent("airtime.html");
+
             return;
           }
 
+          // Automatically load the catalogue on page opening.
           await loadNetworks();
-        } catch (_) {
-          showError(
-            "Could not initialize the page. Please sign in again."
+
+        } catch (error) {
+          console.error(
+            "Airtime page initialization failed:",
+            error
           );
+
+          showError(
+            "Could not initialize the Airtime page. Please sign in again and refresh."
+          );
+
+          network.innerHTML =
+            '<option value="">Unable to load networks</option>';
         }
       }
 
