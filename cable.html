@@ -16,8 +16,8 @@
       --silver: #e4e0eb;
       --muted: #a49bad;
       --border: #382747;
-      --success: #7ce6a1;
-      --danger: #ff9090;
+      --green: #7ce6a1;
+      --red: #ff9090;
     }
 
     * { box-sizing: border-box; }
@@ -30,18 +30,17 @@
       line-height: 1.5;
     }
 
-    button, select, input { font: inherit; }
+    button, input, select { font: inherit; }
     button { cursor: pointer; }
-    button:disabled { cursor: not-allowed; opacity: .55; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
 
     .topbar {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 17px 16px;
-      border-bottom: 1px solid var(--border);
+      align-items: center;
+      padding: 17px 15px;
       background: #100b17;
+      border-bottom: 1px solid var(--border);
     }
 
     .brand {
@@ -59,14 +58,14 @@
     }
 
     main {
-      width: 100%;
       max-width: 850px;
-      margin: 0 auto;
-      padding: 20px 14px 40px;
+      width: 100%;
+      margin: auto;
+      padding: 20px 14px 35px;
     }
 
     .heading { margin-bottom: 20px; }
-    .heading h1 { margin: 0 0 5px; font-size: 27px; }
+    .heading h1 { margin: 0 0 5px; font-size: 26px; }
     .heading p { margin: 0; color: var(--muted); font-size: 14px; }
 
     .panel {
@@ -74,22 +73,21 @@
       margin-bottom: 16px;
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 17px;
+      border-radius: 16px;
     }
 
     .panel h2 { margin: 0 0 15px; font-size: 17px; }
 
     .field { margin-bottom: 16px; }
 
-    .field label {
+    label {
       display: block;
       margin-bottom: 7px;
       font-size: 13px;
       font-weight: 700;
     }
 
-    .field select,
-    .field input {
+    input, select {
       width: 100%;
       min-height: 48px;
       padding: 12px;
@@ -100,8 +98,7 @@
       outline: none;
     }
 
-    .field select:focus,
-    .field input:focus { border-color: var(--purple); }
+    input:focus, select:focus { border-color: var(--purple); }
 
     .hint { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
 
@@ -109,7 +106,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin: 20px 0 12px;
+      margin: 22px 0 12px;
     }
 
     .section-row h2 { margin: 0; font-size: 17px; }
@@ -121,23 +118,24 @@
     }
 
     .plan {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
       min-width: 0;
       min-height: 105px;
       padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       text-align: left;
+      overflow-wrap: anywhere;
       color: var(--silver);
       background: var(--panel2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      overflow-wrap: anywhere;
     }
 
     .plan.selected {
-      border-color: var(--purple);
       background: #21142f;
+      border-color: var(--purple);
+      box-shadow: 0 0 0 1px #bd83ff22;
     }
 
     .plan-name {
@@ -145,7 +143,6 @@
       margin-bottom: 12px;
       font-size: 13px;
       font-weight: 700;
-      line-height: 1.45;
     }
 
     .plan-price {
@@ -164,6 +161,7 @@
       border: 1px dashed var(--border);
       border-radius: 12px;
       font-size: 13px;
+      overflow-wrap: anywhere;
     }
 
     .summary {
@@ -179,16 +177,17 @@
     .summary-row {
       display: flex;
       justify-content: space-between;
-      gap: 15px;
-      padding: 8px 0;
+      gap: 12px;
+      padding: 9px 0;
       border-bottom: 1px solid #2b2036;
       font-size: 13px;
     }
 
     .summary-row:last-child { border-bottom: none; }
-    .summary-row span:first-child { color: var(--muted); }
+    .summary-row span { color: var(--muted); }
 
     .summary-row strong {
+      max-width: 60%;
       text-align: right;
       overflow-wrap: anywhere;
     }
@@ -197,10 +196,10 @@
       width: 100%;
       min-height: 49px;
       margin-top: 15px;
-      padding: 13px 16px;
+      padding: 13px;
       color: #170c24;
       background: var(--purple);
-      border: none;
+      border: 0;
       border-radius: 11px;
       font-weight: 800;
     }
@@ -211,6 +210,7 @@
       padding: 12px;
       border-radius: 10px;
       overflow-wrap: anywhere;
+      white-space: pre-wrap;
       font-size: 13px;
     }
 
@@ -223,13 +223,13 @@
     }
 
     .status.success {
-      color: var(--success);
+      color: var(--green);
       background: #10251a;
       border: 1px solid #285c3a;
     }
 
     .status.error {
-      color: var(--danger);
+      color: var(--red);
       background: #291319;
       border: 1px solid #67303a;
     }
@@ -249,18 +249,14 @@
     .customer-detail {
       display: flex;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
       padding: 10px 0;
       border-bottom: 1px solid #2b2036;
       font-size: 13px;
     }
 
     .customer-detail:last-child { border-bottom: none; }
-
-    .customer-detail span {
-      flex: 0 0 42%;
-      color: var(--muted);
-    }
+    .customer-detail span { flex: 0 0 42%; color: var(--muted); }
 
     .customer-detail strong {
       max-width: 58%;
@@ -280,7 +276,7 @@
 
     .footer-link {
       display: block;
-      margin: 20px 0 0;
+      margin-top: 20px;
       color: var(--purple);
       text-align: center;
       text-decoration: none;
@@ -312,7 +308,7 @@
   <main>
     <section class="heading">
       <h1>Cable TV Subscription</h1>
-      <p>Select your provider and package, then continue with Pay.</p>
+      <p>Choose your provider and package.</p>
     </section>
 
     <section class="panel">
@@ -321,8 +317,7 @@
       <div class="field">
         <label for="provider">Cable TV Provider</label>
         <select id="provider">
-          <option value="">Select a provider</option>
-          <option value="DSTV">DStv</option>
+          <option value="DSTV" selected>DStv</option>
           <option value="GOTV">GOtv</option>
           <option value="STARTIMES">StarTimes</option>
           <option value="IROKOTV">IROKOTV</option>
@@ -338,18 +333,18 @@
           type="text"
           inputmode="numeric"
           autocomplete="off"
-          placeholder="Enter decoder number"
           maxlength="20"
+          placeholder="Enter decoder number"
         >
-        <p class="hint">Enter the smartcard or decoder number for your subscription.</p>
+        <p class="hint">Enter the decoder or smartcard number for your subscription.</p>
       </div>
 
       <div class="section-row">
         <h2>Available Packages</h2>
       </div>
 
-      <div id="plansGrid" class="plans-grid">
-        <div class="empty-state">Select a provider to load packages.</div>
+      <div id="plansGrid" class="plans-grid" aria-live="polite">
+        <div class="empty-state">Loading packages...</div>
       </div>
 
       <div class="summary">
@@ -357,7 +352,7 @@
 
         <div class="summary-row">
           <span>Provider</span>
-          <strong id="summaryProvider">Not selected</strong>
+          <strong id="summaryProvider">DStv</strong>
         </div>
 
         <div class="summary-row">
@@ -388,8 +383,8 @@
       </section>
 
       <div class="notice">
-        Customer validation only. Actual payment, wallet deductions, and cable TV
-        purchases are not enabled yet. Tapping Pay will not charge you.
+        Payment and wallet deductions are disabled. Tapping Pay only validates
+        the decoder number; no subscription will be purchased.
       </div>
     </section>
 
@@ -409,18 +404,15 @@
 
     const FUNCTION_NAME = "billam-cable-catalog";
 
-    const providerInput = document.getElementById("provider");
-    const decoderInput = document.getElementById("decoder");
-    const plansGrid = document.getElementById("plansGrid");
-    const payButton = document.getElementById("payButton");
-    const statusBox = document.getElementById("status");
-    const customerPanel = document.getElementById("customerPanel");
-    const customerDetails = document.getElementById("customerDetails");
+    const $ = id => document.getElementById(id);
 
-    const summaryProvider = document.getElementById("summaryProvider");
-    const summaryDecoder = document.getElementById("summaryDecoder");
-    const summaryPlan = document.getElementById("summaryPlan");
-    const summaryPrice = document.getElementById("summaryPrice");
+    const providerInput = $("provider");
+    const decoderInput = $("decoder");
+    const plansGrid = $("plansGrid");
+    const payButton = $("payButton");
+    const statusBox = $("status");
+    const customerPanel = $("customerPanel");
+    const customerDetails = $("customerDetails");
 
     let supabase = null;
     let plans = [];
@@ -429,7 +421,7 @@
     let processing = false;
     let requestNumber = 0;
 
-    if (window.supabase && window.supabase.createClient) {
+    if (window.supabase?.createClient) {
       supabase = window.supabase.createClient(
         SUPABASE_URL,
         SUPABASE_ANON_KEY
@@ -477,17 +469,10 @@
     }
 
     function updateSummary() {
-      summaryProvider.textContent =
-        providerInput.value || "Not selected";
-
-      summaryDecoder.textContent =
-        decoderInput.value.trim() || "Not entered";
-
-      summaryPlan.textContent =
-        selectedPlan ? selectedPlan.name : "Not selected";
-
-      summaryPrice.textContent =
-        selectedPlan ? money(selectedPlan.price) : "₦0.00";
+      summaryProvider.textContent = providerInput.selectedOptions[0]?.text || "Not selected";
+      summaryDecoder.textContent = decoderInput.value.trim() || "Not entered";
+      summaryPlan.textContent = selectedPlan?.name || "Not selected";
+      summaryPrice.textContent = selectedPlan ? money(selectedPlan.price) : "₦0.00";
 
       payButton.disabled =
         !supabase ||
@@ -503,10 +488,24 @@
         '<div class="empty-state">' + escapeHTML(message) + "</div>";
     }
 
-    async function callFunction(body) {
+    async function invokeFunction(body) {
       if (!supabase) {
         throw new Error(
-          "Supabase could not load. Check your connection and refresh."
+          "Supabase library did not load. Check your internet connection and refresh."
+        );
+      }
+
+      // This function requires a signed-in Supabase user.
+      const { data: sessionData, error: sessionError } =
+        await supabase.auth.getSession();
+
+      if (sessionError) {
+        throw new Error("Could not check your login session: " + sessionError.message);
+      }
+
+      if (!sessionData?.session?.access_token) {
+        throw new Error(
+          "Please sign in to Tele-Hub first, then reopen the Cable TV page."
         );
       }
 
@@ -516,18 +515,32 @@
       );
 
       if (error) {
-        throw new Error(
-          data?.error || data?.message || error.message || "Request failed."
-        );
+        let detail = data?.error || data?.message || error.message;
+
+        // Try to read the server's HTTP error body if available.
+        if (!data && error.context && typeof error.context.json === "function") {
+          try {
+            const bodyData = await error.context.json();
+            detail = bodyData?.error || bodyData?.message || detail;
+          } catch (_) {
+            // Keep the original error message.
+          }
+        }
+
+        throw new Error(detail || "The Supabase request failed.");
       }
 
       if (!data || typeof data !== "object") {
-        throw new Error("The server returned an invalid response.");
+        throw new Error("The server returned an empty response.");
       }
 
       if (data.success === false) {
+        const details = data.response_fields?.length
+          ? "\nServer fields: " + data.response_fields.join(", ")
+          : "";
+
         throw new Error(
-          data.error || data.message || "The request was unsuccessful."
+          (data.error || data.message || "The request was rejected.") + details
         );
       }
 
@@ -535,52 +548,51 @@
     }
 
     function extractPlans(response) {
-      const candidates = [
-        response?.plans,
-        response?.data?.plans,
-        response?.data?.data?.plans,
-        response?.result?.plans,
-        response?.data
-      ];
+      // The existing Edge Function returns { success:true, plans:[...],
+      // data:{ success:true, plans:[...] } }.
+      if (Array.isArray(response?.plans)) return response.plans;
+      if (Array.isArray(response?.data?.plans)) return response.data.plans;
+      if (Array.isArray(response?.data?.data?.plans)) {
+        return response.data.data.plans;
+      }
 
-      return candidates.find(Array.isArray) || [];
+      return [];
     }
 
     function normalizePlan(plan, index) {
       const id =
         plan.variation_code ??
-        plan.variationCode ??
-        plan.package_id ??
-        plan.packageId ??
+        plan.service_code ??
         plan.plan_id ??
-        plan.planId ??
+        plan.package_id ??
+        plan.variationCode ??
         plan.id ??
-        plan.variation_id ??
-        plan.variationId;
+        plan.code;
 
       const name =
-        plan.variation_name ??
-        plan.variationName ??
-        plan.package_name ??
-        plan.packageName ??
-        plan.plan_name ??
-        plan.planName ??
         plan.name ??
+        plan.package_name ??
+        plan.plan_name ??
+        plan.variation_name ??
         plan.title ??
-        plan.variation ??
+        plan.description ??
         ("Package " + (index + 1));
 
       const rawPrice =
         plan.variation_amount ??
-        plan.variationAmount ??
+        plan.reseller_price ??
+        plan.effective_reseller_price ??
+        plan.effective_price ??
+        plan.selling_price ??
         plan.package_price ??
-        plan.packagePrice ??
         plan.plan_price ??
-        plan.planPrice ??
         plan.price ??
-        plan.amount;
+        plan.amount ??
+        plan.cost;
 
-      const price = Number(rawPrice);
+      const price = typeof rawPrice === "string"
+        ? Number(rawPrice.replace(/[₦,\s]/g, ""))
+        : Number(rawPrice);
 
       if (
         id === undefined ||
@@ -589,25 +601,28 @@
         rawPrice === undefined ||
         rawPrice === null ||
         !Number.isFinite(price) ||
-        price < 0
+        price <= 0
       ) {
         return null;
       }
 
-      return { id: String(id), name: String(name), price };
+      return {
+        id: String(id),
+        name: String(name),
+        price: price
+      };
     }
 
     function renderPlans(rawPlans) {
       plans = rawPlans.map(normalizePlan).filter(Boolean);
       selectedPlan = null;
+      plansGrid.innerHTML = "";
 
       if (!plans.length) {
-        showEmpty("No usable packages were returned for this provider.");
+        showEmpty("Billam returned no packages with usable IDs and prices.");
         updateSummary();
         return;
       }
-
-      plansGrid.innerHTML = "";
 
       plans.forEach(plan => {
         const button = document.createElement("button");
@@ -639,7 +654,7 @@
     }
 
     async function loadPlans() {
-      const currentRequest = ++requestNumber;
+      const thisRequest = ++requestNumber;
       const provider = providerInput.value;
 
       plans = [];
@@ -648,55 +663,57 @@
       clearStatus();
       updateSummary();
 
-      if (!provider) {
-        loadingPlans = false;
-        showEmpty("Select a provider to load packages.");
-        updateSummary();
-        return;
-      }
-
-      if (!supabase) {
-        showEmpty("Supabase failed to load. Refresh the page and try again.");
-        showStatus("The Supabase library is unavailable.", "error");
-        return;
-      }
-
       loadingPlans = true;
-      showEmpty("Loading packages...");
+      showEmpty("Loading " + providerInput.selectedOptions[0].text + " packages...");
       updateSummary();
 
       try {
-        const response = await callFunction({
+        const response = await invokeFunction({
           action: "plans",
-          provider
+          provider: provider
         });
 
-        if (currentRequest !== requestNumber) return;
+        if (thisRequest !== requestNumber) return;
 
         const rawPlans = extractPlans(response);
 
         if (!rawPlans.length) {
           showEmpty("No packages were returned for this provider.");
-          showStatus("No packages found. Check the provider catalogue.", "error");
+          showStatus("Billam returned an empty package list.", "error");
           return;
         }
 
         renderPlans(rawPlans);
-        showStatus("Packages loaded. Select a package, then tap Pay.", "success");
-      } catch (error) {
-        if (currentRequest !== requestNumber) return;
 
-        showEmpty("Unable to load packages. Change the provider and try again.");
-        showStatus(error.message || "Could not load packages.", "error");
+        if (plans.length) {
+          showStatus(
+            plans.length + " packages loaded. Select a package and enter your decoder number.",
+            "success"
+          );
+        } else {
+          showStatus(
+            "The provider returned packages, but their IDs or prices were not recognized.",
+            "error"
+          );
+        }
+      } catch (error) {
+        if (thisRequest !== requestNumber) return;
+
+        showEmpty("Packages could not load. See the error below.");
+
+        showStatus(
+          error.message || "Unknown error while loading packages.",
+          "error"
+        );
       } finally {
-        if (currentRequest === requestNumber) {
+        if (thisRequest === requestNumber) {
           loadingPlans = false;
           updateSummary();
         }
       }
     }
 
-    function findFieldDeep(root, aliases, depth = 0, seen = new Set()) {
+    function findDeep(root, aliases, depth = 0, seen = new Set()) {
       if (
         !root ||
         typeof root !== "object" ||
@@ -728,8 +745,8 @@
 
       for (const value of Object.values(root)) {
         if (value && typeof value === "object") {
-          const found = findFieldDeep(value, aliases, depth + 1, seen);
-          if (found !== null) return found;
+          const result = findDeep(value, aliases, depth + 1, seen);
+          if (result !== null) return result;
         }
       }
 
@@ -740,7 +757,7 @@
       const fields = [
         {
           label: "Customer Name",
-          aliases: [
+          keys: [
             "customer_name", "customerName", "account_name",
             "accountName", "subscriber_name", "subscriberName",
             "full_name", "fullname", "name"
@@ -748,7 +765,7 @@
         },
         {
           label: "Phone Number",
-          aliases: [
+          keys: [
             "phone", "phone_number", "phoneNumber", "mobile",
             "mobile_number", "mobileNumber", "customer_phone",
             "customerPhone", "subscriber_phone", "subscriberPhone",
@@ -757,24 +774,26 @@
         },
         {
           label: "Due Date",
-          aliases: [
-            "due_date", "dueDate", "payment_due_date",
-            "paymentDueDate", "next_due_date", "nextDueDate",
-            "expiry_date", "expiryDate", "renewal_date",
-            "renewalDate"
+          keys: [
+            "due_date", "dueDate", "payment_due_date", "paymentDueDate",
+            "next_due_date", "nextDueDate", "expiry_date", "expiryDate",
+            "subscription_expiry", "subscriptionExpiry",
+            "renewal_date", "renewalDate", "expiration_date",
+            "expirationDate", "next_payment_date", "nextPaymentDate"
           ]
         },
         {
           label: "Current Package",
-          aliases: [
-            "current_package", "currentPackage", "package_name",
-            "packageName", "subscription_name", "subscriptionName"
+          keys: [
+            "current_package", "currentPackage", "active_package",
+            "activePackage", "package_name", "packageName",
+            "subscription_name", "subscriptionName"
           ]
         }
       ];
 
       customerDetails.innerHTML = fields.map(field => {
-        const value = findFieldDeep(response, field.aliases);
+        const value = findDeep(response, field.keys);
 
         return `
           <div class="customer-detail">
@@ -790,37 +809,43 @@
     async function handlePay() {
       if (processing || payButton.disabled) return;
 
-      if (!providerInput.value || !selectedPlan || !decoderIsValid()) {
-        showStatus(
-          "Select a provider, choose a package, and enter a valid decoder number.",
-          "error"
-        );
+      const provider = providerInput.value;
+      const decoder = decoderInput.value.trim();
+
+      if (!selectedPlan) {
+        showStatus("Select a package first.", "error");
+        return;
+      }
+
+      if (!/^\d{6,20}$/.test(decoder)) {
+        showStatus("Enter a valid decoder number containing 6–20 digits.", "error");
         return;
       }
 
       processing = true;
       payButton.textContent = "Validating...";
-      clearStatus();
       clearCustomer();
+      clearStatus();
       updateSummary();
 
       try {
-        // Validation only. No purchase or wallet deduction occurs here.
-        const response = await callFunction({
+        // This only validates the decoder.
+        // It does not send a purchase request or deduct money.
+        const response = await invokeFunction({
           action: "validate",
-          provider: providerInput.value,
-          decoder: decoderInput.value.trim()
+          provider: provider,
+          decoder: decoder
         });
 
         renderCustomer(response);
 
         showStatus(
-          "Customer validation completed. No payment has been made; purchasing is not enabled yet.",
+          "Customer validation returned successfully. No payment was taken and no subscription was activated.",
           "success"
         );
       } catch (error) {
         showStatus(
-          error.message || "Customer validation failed. Please try again.",
+          error.message || "Customer validation failed.",
           "error"
         );
       } finally {
@@ -840,8 +865,9 @@
 
     payButton.addEventListener("click", handlePay);
 
-    // Do not enable purchases until the payment flow is implemented and reviewed.
+    // Automatically load the default provider's packages when the page opens.
     updateSummary();
+    loadPlans();
   </script>
 </body>
 </html>
