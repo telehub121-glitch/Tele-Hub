@@ -19,9 +19,7 @@
       --border: #33253f;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -86,9 +84,7 @@
       padding: 12px 20px 40px;
     }
 
-    .intro {
-      margin: 15px 0 24px;
-    }
+    .intro { margin: 15px 0 24px; }
 
     .eyebrow {
       margin: 0 0 9px;
@@ -113,7 +109,6 @@
       line-height: 1.6;
     }
 
-    /* Main Electricity Details box */
     .main-card {
       padding: 24px;
       background: var(--panel);
@@ -128,9 +123,7 @@
       font-weight: 800;
     }
 
-    .field {
-      margin-bottom: 18px;
-    }
+    .field { margin-bottom: 18px; }
 
     label {
       display: block;
@@ -140,8 +133,7 @@
       font-weight: 700;
     }
 
-    input,
-    select {
+    input, select {
       display: block;
       width: 100%;
       min-height: 49px;
@@ -155,18 +147,9 @@
       font-size: 15px;
     }
 
-    input::placeholder {
-      color: #81788e;
-    }
+    input::placeholder { color: #81788e; }
 
-    input:focus,
-    select:focus {
-      border-color: var(--purple);
-    }
-
-    input[readonly] {
-      color: var(--silver);
-    }
+    input:focus, select:focus { border-color: var(--purple); }
 
     .help {
       margin: 7px 0 0;
@@ -175,7 +158,7 @@
       line-height: 1.5;
     }
 
-    /* Compact Order Summary box */
+    /* Compact Order Summary inside Electricity Details */
     .summary-card {
       margin-top: 20px;
       padding: 14px 16px;
@@ -200,9 +183,7 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .summary-row:last-child {
-      border-bottom: none;
-    }
+    .summary-row:last-child { border-bottom: none; }
 
     .summary-label {
       color: var(--muted);
@@ -226,7 +207,6 @@
       font-weight: 900;
     }
 
-    /* Compact Pay button */
     .pay-button {
       display: block;
       width: 100%;
@@ -242,9 +222,7 @@
       cursor: pointer;
     }
 
-    .pay-button:hover:not(:disabled) {
-      background: #d0a8ff;
-    }
+    .pay-button:hover:not(:disabled) { background: #d0a8ff; }
 
     .pay-button:disabled {
       opacity: 0.5;
@@ -261,9 +239,7 @@
       overflow-wrap: anywhere;
     }
 
-    .status.show {
-      display: block;
-    }
+    .status.show { display: block; }
 
     .status.info {
       color: #dec7ff;
@@ -291,13 +267,8 @@
     }
 
     @media (max-width: 600px) {
-      .topbar {
-        padding: 16px 15px;
-      }
-
-      .logo {
-        font-size: 21px;
-      }
+      .topbar { padding: 16px 15px; }
+      .logo { font-size: 21px; }
 
       .back {
         padding: 15px 14px;
@@ -305,9 +276,7 @@
         font-size: 14px;
       }
 
-      main {
-        padding: 10px 15px 30px;
-      }
+      main { padding: 10px 15px 30px; }
 
       .main-card {
         padding: 20px 17px;
@@ -319,20 +288,12 @@
         border-radius: 15px;
       }
 
-      .summary-row {
-        padding: 12px 0;
-      }
+      .summary-row { padding: 12px 0; }
     }
 
     @media (max-width: 350px) {
-      .logo {
-        font-size: 18px;
-      }
-
-      .back {
-        padding: 13px 10px;
-        font-size: 12px;
-      }
+      .logo { font-size: 18px; }
+      .back { padding: 13px 10px; font-size: 12px; }
     }
   </style>
 </head>
@@ -351,9 +312,7 @@
     <section class="intro">
       <p class="eyebrow">STAY CONNECTED</p>
       <h2 class="page-title">Electricity Bill Payment</h2>
-      <p class="subtitle">
-        Pay your electricity bill quickly and conveniently.
-      </p>
+      <p class="subtitle">Pay your electricity bill quickly and conveniently.</p>
     </section>
 
     <section class="main-card">
@@ -388,16 +347,6 @@
             pattern="[0-9]{6,30}"
             required
           >
-        </div>
-
-        <div class="field">
-          <label for="customerName">Customer Name</label>
-          <input
-            id="customerName"
-            type="text"
-            placeholder="Automatically validated"
-            readonly
-          >
           <p class="help" id="validationHint">
             Customer details will be checked automatically.
           </p>
@@ -420,7 +369,6 @@
         <div id="formStatus" class="status" role="status" aria-live="polite"></div>
       </form>
 
-      <!-- Smaller Order Summary inside Electricity Details -->
       <section class="summary-card">
         <h3 class="summary-title">Order Summary</h3>
 
@@ -469,17 +417,12 @@
       const SUPABASE_URL = "https://klgsiayrnvsdssyzghaw.supabase.co";
       const SUPABASE_KEY = "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
 
-      const client = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY
-      );
-
+      const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
       const $ = id => document.getElementById(id);
 
       const provider = $("provider");
       const meterType = $("meterType");
       const meterNumber = $("meterNumber");
-      const customerName = $("customerName");
       const amount = $("amount");
       const payButton = $("payButton");
       const formStatus = $("formStatus");
@@ -508,7 +451,6 @@
 
       function validAmount() {
         const value = Number(amount.value);
-
         return amount.value.trim() !== "" &&
           Number.isSafeInteger(value) &&
           value >= 100 &&
@@ -531,7 +473,6 @@
           verifiedMeter.provider === selected.code &&
           verifiedMeter.meterType === meterType.value &&
           verifiedMeter.meterNumber === meterNumber.value.trim() &&
-          verifiedMeter.customerName === customerName.value &&
           validAmount()
         );
       }
@@ -546,7 +487,7 @@
           meterNumber.value.trim() || "Not entered";
 
         $("summaryCustomer").textContent =
-          customerName.value || "Not validated";
+          verifiedMeter ? verifiedMeter.customerName : "Not validated";
 
         $("summaryType").textContent =
           meterType.value === "POSTPAID" ? "Postpaid" : "Prepaid";
@@ -564,7 +505,6 @@
         clearTimeout(validationTimer);
         verifiedMeter = null;
         validating = false;
-        customerName.value = "";
         clearStatus(summaryStatus);
         updateSummary();
       }
@@ -588,8 +528,7 @@
           if (supported.includes(type)) {
             const option = document.createElement("option");
             option.value = type;
-            option.textContent =
-              type === "PREPAID" ? "Prepaid" : "Postpaid";
+            option.textContent = type === "PREPAID" ? "Prepaid" : "Postpaid";
             meterType.appendChild(option);
           }
         });
@@ -634,9 +573,7 @@
             result.success !== true ||
             !Array.isArray(result.providers)
           ) {
-            throw new Error(
-              result.error || "Could not load electricity providers."
-            );
+            throw new Error(result.error || "Could not load electricity providers.");
           }
 
           providers = result.providers
@@ -670,9 +607,7 @@
           provider.disabled = false;
           updateSummary();
         } catch (error) {
-          provider.innerHTML =
-            '<option value="">Providers unavailable</option>';
-
+          provider.innerHTML = '<option value="">Providers unavailable</option>';
           showStatus(formStatus, error.message, "error");
         }
       }
@@ -684,7 +619,6 @@
         const type = meterType.value;
 
         verifiedMeter = null;
-        customerName.value = "";
         updateSummary();
 
         if (!selected || !/^[0-9]{6,30}$/.test(meter)) {
@@ -695,11 +629,7 @@
         }
 
         if (!supportsType(selected, type)) {
-          showStatus(
-            formStatus,
-            "This provider does not support that meter type.",
-            "error"
-          );
+          showStatus(formStatus, "This provider does not support that meter type.", "error");
           return;
         }
 
@@ -710,7 +640,6 @@
 
         try {
           const token = await getToken();
-
           if (sequence !== requestSequence) return;
 
           const response = await fetch(
@@ -732,7 +661,6 @@
           );
 
           const result = await response.json().catch(() => ({}));
-
           if (sequence !== requestSequence) return;
 
           if (
@@ -741,8 +669,7 @@
             !result.customer?.customer_name
           ) {
             throw new Error(
-              result.error ||
-              "Customer could not be verified. Check your meter details."
+              result.error || "Customer could not be verified. Check your meter details."
             );
           }
 
@@ -754,30 +681,20 @@
             return;
           }
 
-          customerName.value = String(result.customer.customer_name);
-
           verifiedMeter = {
             provider: selected.code,
             meterType: type,
             meterNumber: meter,
-            customerName: customerName.value
+            customerName: String(result.customer.customer_name)
           };
 
           validationHint.textContent = "Customer details verified.";
-
-          showStatus(
-            formStatus,
-            "Customer details verified successfully.",
-            "success"
-          );
-
+          showStatus(formStatus, "Customer details verified successfully.", "success");
           showStatus(summaryStatus, "Customer verified.", "success");
         } catch (error) {
           if (sequence !== requestSequence) return;
 
           verifiedMeter = null;
-          customerName.value = "";
-
           validationHint.textContent =
             "Customer details will be checked automatically.";
 
@@ -836,23 +753,11 @@
         event.preventDefault();
 
         if (validating) {
-          showStatus(
-            formStatus,
-            "Please wait for customer verification.",
-            "info"
-          );
+          showStatus(formStatus, "Please wait for customer verification.", "info");
         } else if (!verifiedMeter) {
-          showStatus(
-            formStatus,
-            "Enter a valid meter number and wait for verification.",
-            "error"
-          );
+          showStatus(formStatus, "Enter a valid meter number and wait for verification.", "error");
         } else if (!validAmount()) {
-          showStatus(
-            formStatus,
-            "Enter a whole amount between ₦100 and ₦50,000.",
-            "error"
-          );
+          showStatus(formStatus, "Enter a whole amount between ₦100 and ₦50,000.", "error");
         }
       });
 
@@ -860,12 +765,7 @@
       payButton.addEventListener("click", () => {
         if (!canPay()) {
           payButton.disabled = true;
-
-          showStatus(
-            summaryStatus,
-            "Verify your meter and enter a valid amount first.",
-            "error"
-          );
+          showStatus(summaryStatus, "Verify your meter and enter a valid amount first.", "error");
           return;
         }
 
