@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,804 +5,1201 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10091c">
 <title>Tele-Hub Admin</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root {
-  --bg:#0b0712;
-  --panel:#171021;
-  --purple:#a855f7;
-  --silver:#e4e0eb;
-  --muted:#a69bb5;
-  --border:#49305f;
+  --bg: #0b0712;
+  --panel: #171021;
+  --panel2: #100c17;
+  --line: #30233f;
+  --purple: #bd83ff;
+  --purple2: #8e4ee8;
+  --text: #f4effa;
+  --muted: #b7a9c8;
+  --green: #68e0a0;
+  --red: #ff818d;
+  --silver: #e4e0eb;
 }
-* {box-sizing:border-box}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
-  margin:0;
-  background:var(--bg);
-  color:var(--silver);
-  font-family:Arial,sans-serif;
+  margin: 0;
+  background: radial-gradient(
+    circle at top,
+    #211331 0,
+    #0b0712 44%
+  );
+  color: var(--text);
+  font-family: Inter, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  min-height: 100vh;
 }
-main {max-width:1100px;margin:auto;padding:20px 14px 40px}
-header,.toolbar,.filters {
-  display:flex;
-  gap:10px;
-  justify-content:space-between;
-  align-items:center;
-  flex-wrap:wrap;
+
+button,
+input,
+select {
+  font: inherit;
 }
-header {margin-bottom:25px}
-.brand {font-size:24px;font-weight:900;color:white}
-.brand span {color:#d8b4fe}
-h1,h2 {color:white}
-h1 {font-size:26px}
-p {color:var(--muted);font-size:14px;line-height:1.6}
-button,input,select {font:inherit}
+
 button {
-  padding:11px 14px;
-  border:1px solid var(--border);
-  border-radius:9px;
-  background:#251733;
-  color:white;
-  cursor:pointer;
+  cursor: pointer;
 }
-button.primary {background:var(--purple)}
-button:disabled {opacity:.5;cursor:not-allowed}
-input,select {
-  min-width:0;
-  padding:12px;
-  border:1px solid var(--border);
-  border-radius:9px;
-  background:#100b18;
-  color:white;
+
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
 }
-.panel,.stat {
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:14px;
-  padding:16px;
-  margin:18px 0;
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px clamp(14px, 4vw, 34px);
+  background: #10091cef;
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(14px);
 }
+
+.brand {
+  font-weight: 900;
+  letter-spacing: .07em;
+  font-size: 1.05rem;
+}
+
+.brand span {
+  color: var(--purple);
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+main {
+  width: min(1050px, 100%);
+  margin: 0 auto;
+  padding: 22px clamp(12px, 3vw, 24px) 42px;
+}
+
+h1 {
+  font-size: clamp(1.5rem, 4vw, 2.15rem);
+  margin: 8px 0 6px;
+}
+
+h2 {
+  font-size: 1.12rem;
+  margin: 0 0 8px;
+}
+
+p {
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 6px 0;
+}
+
+.panel {
+  background: linear-gradient(
+    145deg,
+    var(--panel),
+    var(--panel2)
+  );
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px;
+  margin-top: 16px;
+  box-shadow: 0 14px 40px #0002;
+}
+
+.btn {
+  border: 1px solid #49345f;
+  background: #21152e;
+  color: var(--text);
+  border-radius: 11px;
+  padding: 10px 14px;
+  font-weight: 700;
+}
+
+.btn.primary {
+  background: linear-gradient(
+    135deg,
+    var(--purple2),
+    #6d36b8
+  );
+  border-color: transparent;
+  color: white;
+}
+
+.btn.danger {
+  background: #35151f;
+  border-color: #67303d;
+  color: #ffdce0;
+}
+
+.btn.small {
+  padding: 8px 11px;
+  font-size: .9rem;
+}
+
 .stats {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:10px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
 }
-.stat small {color:var(--muted)}
-.stat strong {
-  display:block;
-  color:white;
-  font-size:22px;
-  margin-top:9px;
-  overflow-wrap:anywhere;
+
+.stat {
+  border: 1px solid var(--line);
+  background: #130d1c;
+  border-radius: 14px;
+  padding: 14px;
+  min-width: 0;
 }
-.filters {margin:14px 0}
-.filters input {flex:1}
-.tablewrap {
-  overflow-x:auto;
-  border:1px solid var(--border);
-  border-radius:10px;
+
+.stat-label {
+  font-size: .78rem;
+  color: var(--muted);
+  margin-bottom: 8px;
 }
+
+.stat-value {
+  font-size: clamp(1.05rem, 3vw, 1.5rem);
+  font-weight: 850;
+  overflow-wrap: anywhere;
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(130px, .6fr);
+  gap: 9px;
+  margin: 14px 0;
+}
+
+input,
+select {
+  width: 100%;
+  min-width: 0;
+  background: #0d0913;
+  border: 1px solid #443351;
+  color: var(--text);
+  padding: 12px;
+  border-radius: 10px;
+  outline: none;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px #bd83ff22;
+}
+
+.table-wrap {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
 table {
-  border-collapse:collapse;
-  width:100%;
-  min-width:700px;
-  text-align:left;
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 650px;
 }
-th,td {
-  padding:12px;
-  border-bottom:1px solid #33223f;
-  font-size:13px;
-  vertical-align:middle;
+
+th,
+td {
+  text-align: left;
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: .9rem;
+  vertical-align: top;
 }
-th {background:#251733;color:#d8b4fe}
-.badge {
-  display:inline-block;
-  padding:5px 8px;
-  border:1px solid var(--border);
-  border-radius:20px;
-  font-size:10px;
-  text-transform:uppercase;
+
+th {
+  font-size: .76rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  background: #120c1a;
 }
-.successful,.completed,.credited {color:#86efac}
-.pending,.processing {color:#fde68a}
-.failed,.rejected {color:#fca5a5}
+
+tr:last-child td {
+  border-bottom: 0;
+}
+
+.status {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: .75rem;
+  font-weight: 800;
+  background: #2a2034;
+  color: var(--silver);
+}
+
+.status.successful {
+  background: #123324;
+  color: #9cf0bd;
+}
+
+.status.pending {
+  background: #392d17;
+  color: #ffe0a0;
+}
+
+.status.failed,
+.status.rejected {
+  background: #3b1922;
+  color: #ffb4bd;
+}
+
 .notice {
-  padding:12px;
-  border-radius:9px;
-  background:#251733;
-  color:#e9d5ff;
-  overflow-wrap:anywhere;
-  white-space:pre-wrap;
-  line-height:1.5;
+  border: 1px solid #49345f;
+  background: #1c1228;
+  border-radius: 12px;
+  padding: 12px;
+  color: var(--muted);
+  font-size: .9rem;
+  line-height: 1.5;
 }
-.notice.error {background:#391722;color:#fecdd3}
-.notice[hidden] {display:none}
-.empty {text-align:center;padding:22px;color:var(--muted)}
-.id {max-width:190px;overflow-wrap:anywhere}
+
+.notice.error {
+  border-color: #67303d;
+  background: #2a1219;
+  color: #ffc2c9;
+}
+
+.notice.good {
+  border-color: #24583c;
+  background: #10251a;
+  color: #b5f5cd;
+}
+
+.empty {
+  padding: 22px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.game-button {
+  width: 100%;
+  min-height: 132px;
+  border-radius: 16px;
+  border: 1px solid #7652a1;
+  background: linear-gradient(
+    125deg,
+    #31164c,
+    #171020 75%
+  );
+  color: white;
+  text-align: left;
+  padding: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.game-button strong {
+  display: block;
+  font-size: 1.18rem;
+  margin-bottom: 7px;
+}
+
+.game-button span {
+  color: #d5c4e8;
+  line-height: 1.45;
+}
+
+.game-icon {
+  font-size: 2rem;
+}
+
 dialog {
-  width:min(600px,94%);
-  max-height:85vh;
-  overflow:auto;
-  background:var(--panel);
-  color:var(--silver);
-  border:1px solid #8b5bb2;
-  border-radius:15px;
-  padding:20px;
+  width: min(460px, calc(100% - 24px));
+  border: 1px solid #59416f;
+  border-radius: 18px;
+  background: #130d1c;
+  color: var(--text);
+  padding: 20px;
+  box-shadow: 0 20px 80px #0009;
 }
-dialog::backdrop {background:#000b}
-.detail {border-bottom:1px solid #392648;padding:12px 0}
-.detail b {
-  display:block;
-  color:#d8b4fe;
-  font-size:12px;
-  margin-bottom:7px;
+
+dialog::backdrop {
+  background: #05030acc;
+  backdrop-filter: blur(4px);
 }
-.detail pre {
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-  font:13px/1.5 Arial,sans-serif;
-  margin:0;
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+  flex-wrap: wrap;
 }
-footer {text-align:center;color:var(--muted);font-size:12px;margin-top:25px}
-.small {font-size:12px}
-@media(max-width:600px) {
-  .stats {grid-template-columns:1fr 1fr}
-  h1 {font-size:23px}
-  .panel {padding:12px}
-  .filters {align-items:stretch}
-  .filters input,.filters select {width:100%}
+
+.hidden {
+  display: none !important;
+}
+
+footer {
+  text-align: center;
+  color: #897a99;
+  font-size: .8rem;
+  padding: 24px 12px;
+}
+
+@media (max-width: 560px) {
+  header {
+    padding: 13px 12px;
+  }
+
+  .brand {
+    font-size: .9rem;
+  }
+
+  .header-actions .btn {
+    padding: 9px 10px;
+    font-size: .82rem;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .filters {
+    grid-template-columns: 1fr;
+  }
+
+  .panel {
+    padding: 14px;
+  }
+
+  .game-button {
+    min-height: 120px;
+    padding: 17px;
+  }
 }
 </style>
 </head>
+
 <body>
+
+<header>
+  <div class="brand">
+    TELE<span>HUB</span>
+    <span style="color:#a89ab9;font-weight:600;letter-spacing:0">
+      ADMIN
+    </span>
+  </div>
+
+  <div class="header-actions">
+    <button class="btn small" id="refreshBtn" type="button">
+      Refresh
+    </button>
+
+    <button class="btn danger small" id="logoutBtn" type="button">
+      Log Out
+    </button>
+  </div>
+</header>
+
 <main>
-  <header>
-    <div class="brand">Tele<span>-Hub</span> Admin</div>
-    <div class="toolbar">
-      <button id="refresh" type="button">Refresh</button>
-      <button id="logout" type="button">Log out</button>
-    </div>
-  </header>
+  <h1>Admin dashboard</h1>
 
-  <div id="notice" class="notice" role="status" hidden></div>
+  <p>
+    Manage wallet funding records, review estimated profit,
+    and access the private game top-up area.
+  </p>
 
-  <h1>Admin Dashboard</h1>
-  <p>Manage customer orders, review wallet funding records and synchronize the Billam data-plan catalogue.</p>
+  <div id="pageNotice" class="notice" role="status">
+    Checking administrator access…
+  </div>
 
-  <section class="stats">
+  <!-- WALLET FUNDING STATISTICS -->
+
+  <section class="stats" aria-label="Wallet funding statistics">
     <div class="stat">
-      <small>Orders loaded</small>
-      <strong id="orderCount">—</strong>
+      <div class="stat-label">Funding records loaded</div>
+      <div class="stat-value" id="fundingCount">—</div>
     </div>
+
     <div class="stat">
-      <small>Funding records</small>
-      <strong id="fundingCount">—</strong>
+      <div class="stat-label">Customers who funded</div>
+      <div class="stat-value" id="fundedCustomers">—</div>
     </div>
+
     <div class="stat">
-      <small>Customers with funding records</small>
-      <strong id="customerCount">—</strong>
+      <div class="stat-label">Successful deposits total</div>
+      <div class="stat-value" id="depositTotal">—</div>
     </div>
   </section>
 
-  <!-- BILLAM CATALOGUE SYNC -->
-  <section class="panel">
-    <h2>Billam Data Plans</h2>
-    <p>
-      Synchronize available mobile data plans and provider costs into the
-      Tele-Hub pricing table. This action is for catalogue synchronization,
-      not for purchasing data.
-    </p>
+  <!-- CUSTOMERS WHO FUNDED THEIR WALLETS -->
 
-    <div class="notice">
-      Live purchases remain disabled. Syncing the catalogue should not deduct
-      customer wallet balances. New plans must be reviewed and explicitly
-      activated through the secure pricing-management process before sale.
+  <section class="panel" id="fundingPanel">
+    <div class="section-head">
+      <div>
+        <h2>Customers Who Fund Their Wallet</h2>
+        <p>
+          Wallet deposit transactions and available customer details.
+        </p>
+      </div>
+
+      <button class="btn small" id="fundingRefreshBtn" type="button">
+        Reload funding
+      </button>
     </div>
 
-    <p id="billamAdminStatus">Waiting for administrator verification…</p>
-
-    <button id="syncBillam" class="primary" type="button" disabled>
-      Sync Billam Data Plans
-    </button>
-
-    <button id="checkBillam" type="button" disabled>
-      Check Admin Access
-    </button>
-
-    <div id="billamResult" class="notice" role="status" aria-live="polite"
-         style="margin-top:14px">
-      Catalogue has not been synchronized from this page yet.
-    </div>
-
-    <p class="small">
-      Only use this action with your approved administrator account.
-      Never place provider secret keys or Supabase service-role keys in this file.
-    </p>
-  </section>
-
-  <section class="panel">
-    <h2>Customer Orders</h2>
     <div class="filters">
-      <input id="orderSearch" placeholder="Search order, customer ID or service">
-      <select id="orderFilter">
+      <input
+        id="fundingSearch"
+        type="search"
+        placeholder="Search name, phone, user ID or reference"
+        aria-label="Search wallet funding"
+      >
+
+      <select id="fundingStatus" aria-label="Filter by funding status">
         <option value="all">All statuses</option>
+        <option value="successful">Successful</option>
         <option value="pending">Pending</option>
-        <option value="processing">Processing</option>
-        <option value="successful">Successful</option>
         <option value="failed">Failed</option>
-        <option value="cancelled">Cancelled</option>
+        <option value="reversed">Reversed</option>
       </select>
     </div>
-    <p id="orderSummary">Loading orders...</p>
-    <div class="tablewrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Order ID</th>
-            <th>Customer ID</th>
-            <th>Service</th>
-            <th>Amount</th>
-            <th>Status</th>
-            <th>Details</th>
-          </tr>
-        </thead>
-        <tbody id="orders">
-          <tr><td colspan="6" class="empty">Loading...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
 
-  <section class="panel">
-    <h2>Customers Who Funded Their Wallet</h2>
-    <p>Shows recorded wallet deposit transactions. Only genuine, successfully credited records should be treated as completed funding.</p>
-    <div class="filters">
-      <input id="fundingSearch" placeholder="Search customer or transaction reference">
-      <select id="fundingFilter">
-        <option value="all">All records</option>
-        <option value="successful">Successful</option>
-        <option value="completed">Completed</option>
-        <option value="credited">Credited</option>
-      </select>
+    <div id="fundingNotice" class="notice">
+      Loading wallet funding records…
     </div>
-    <p id="fundingSummary">Loading funding records...</p>
-    <div class="tablewrap">
+
+    <div class="table-wrap" style="margin-top:12px">
       <table>
         <thead>
           <tr>
-            <th>Customer ID</th>
+            <th>Customer</th>
             <th>Amount</th>
-            <th>Transaction Reference</th>
             <th>Status</th>
+            <th>Reference</th>
             <th>Date</th>
-            <th>Details</th>
           </tr>
         </thead>
-        <tbody id="funding">
-          <tr><td colspan="6" class="empty">Loading...</td></tr>
+
+        <tbody id="fundingRows">
+          <tr>
+            <td colspan="5" class="empty">Loading…</td>
+          </tr>
         </tbody>
       </table>
     </div>
+
+    <p style="font-size:.8rem;margin-top:10px">
+      Only authenticated administrators should be able to access
+      this page. The database must also enforce administrator
+      access policies.
+    </p>
   </section>
 
-  <dialog id="details">
-    <h2>Record Details</h2>
-    <div id="detailContent"></div>
-    <div class="toolbar">
-      <button id="closeDetails" class="primary" type="button">Close</button>
-    </div>
-  </dialog>
+  <!-- PROFIT TRACKING -->
 
-  <footer>Tele-Hub · Administrator area</footer>
+  <section class="panel" id="profitPanel">
+    <div class="section-head">
+      <div>
+        <h2>Profit Tracking</h2>
+        <p>
+          Uses successful orders and provider costs recorded by the server.
+        </p>
+      </div>
+
+      <button class="btn small" id="profitRefreshBtn" type="button">
+        Refresh profit
+      </button>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Gross revenue</div>
+        <div class="stat-value" id="grossRevenue">—</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">Known provider costs</div>
+        <div class="stat-value" id="providerCosts">—</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">Estimated profit</div>
+        <div class="stat-value" id="profitValue">
+          Not confirmed
+        </div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Successful orders</div>
+        <div class="stat-value" id="completedOrders">—</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">Orders missing provider cost</div>
+        <div class="stat-value" id="missingCosts">—</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">Profit status</div>
+        <div
+          class="stat-value"
+          id="profitStatus"
+          style="font-size:1rem"
+        >
+          Waiting for data
+        </div>
+      </div>
+    </div>
+
+    <div id="profitNotice" class="notice" style="margin-top:12px">
+      Profit figures will load after administrator access is confirmed.
+    </div>
+
+    <p style="font-size:.8rem;margin-top:10px">
+      This is an accounting estimate, not a bank balance.
+      Payment fees, provider fees, refunds, operating expenses,
+      and taxes are excluded unless separately recorded.
+      If any successful order lacks a provider cost, profit
+      is shown as unconfirmed.
+    </p>
+  </section>
+
+  <!-- PRIVATE GAME TOP-UP -->
+
+  <section class="panel" id="gamePanel">
+    <h2>Private Game Top-Up</h2>
+
+    <p>
+      This area is intended for administrator-only use and must
+      be configured separately from customer services.
+    </p>
+
+    <button
+      class="game-button"
+      id="gameTopupBtn"
+      type="button"
+    >
+      <span>
+        <strong>Open Private Game Top-Up</strong>
+        <span>
+          Restricted admin area · PIN protection and provider setup required
+        </span>
+      </span>
+
+      <span class="game-icon" aria-hidden="true">🎮</span>
+    </button>
+
+    <div id="gameNotice" class="notice" style="margin-top:12px">
+      Game top-up purchases are not enabled from this page.
+    </div>
+  </section>
 </main>
 
+<footer>
+  Tele-Hub Admin · Keep administrator credentials private.
+</footer>
+
+<!-- GAME TOP-UP INFORMATION DIALOG -->
+
+<dialog id="gameDialog">
+  <h2>Private Game Top-Up is not configured</h2>
+
+  <p>
+    The admin-only entry check passed, but a secure server-side
+    PIN verification endpoint and a verified game top-up provider
+    are not configured yet.
+  </p>
+
+  <div class="notice error">
+    No PIN is being verified here, and no purchase or wallet
+    deduction will run. Do not enter a real PIN into this page
+    until secure server-side verification is implemented.
+  </div>
+
+  <div class="dialog-actions">
+    <button
+      class="btn primary"
+      id="closeGameDialog"
+      type="button"
+    >
+      Close
+    </button>
+  </div>
+</dialog>
+
 <script>
-"use strict";
+(() => {
+  "use strict";
 
-const SUPABASE_URL =
-  "https://klgsiayrnvsdssyzghaw.supabase.co";
+  // SUPABASE CONFIGURATION
+  const SUPABASE_URL =
+    "https://klgsiayrnvsdssyzghaw.supabase.co";
 
-// This is the public publishable key already configured for this app.
-// Never replace it with a secret or service-role key.
-const SUPABASE_KEY =
-  "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
+  // Browser-safe publishable key.
+  // NEVER put your service-role key in this HTML file.
+  const SUPABASE_ANON_KEY =
+    "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+  const $ = (id) => document.getElementById(id);
 
-const $ = id => document.getElementById(id);
+  const money = (value) =>
+    new Intl.NumberFormat("en-NG", {
+      style: "currency",
+      currency: "NGN",
+      maximumFractionDigits: 2
+    }).format(Number(value || 0));
 
-let ordersData = [];
-let fundingData = [];
-let adminAllowed = false;
-let verifiedUserId = null;
-let loading = false;
-let syncingBillam = false;
+  const dateText = (value) => {
+    if (!value) return "—";
 
-function message(text, error = false) {
-  $("notice").textContent = text;
-  $("notice").className = error ? "notice error" : "notice";
-  $("notice").hidden = false;
-}
+    const date = new Date(value);
 
-function billamMessage(text, error = false) {
-  $("billamResult").textContent = text;
-  $("billamResult").className =
-    error ? "notice error" : "notice";
-}
+    return Number.isNaN(date.getTime())
+      ? "—"
+      : date.toLocaleString("en-NG");
+  };
 
-function money(value) {
-  const n = Number(value);
-  if (!Number.isFinite(n)) return "—";
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-    maximumFractionDigits: 2
-  }).format(n);
-}
+  const safe = (value) =>
+    String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[ch]);
 
-function dateText(value) {
-  if (!value) return "—";
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleString("en-NG");
-}
+  const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY,
+    {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
+    }
+  );
 
-function statusOf(value) {
-  return String(value || "unknown").toLowerCase();
-}
+  let fundingRecords = [];
+  let activeAdmin = false;
 
-function cell(value) {
-  const td = document.createElement("td");
-  td.textContent = String(value ?? "—");
-  return td;
-}
+  // DISPLAY STATUS MESSAGES
 
-function emptyRow(id, colspan, text) {
-  const tbody = $(id);
-  tbody.replaceChildren();
-  const tr = document.createElement("tr");
-  const td = cell(text);
-  td.colSpan = colspan;
-  td.className = "empty";
-  tr.appendChild(td);
-  tbody.appendChild(tr);
-}
+  function setNotice(id, message, type = "") {
+    const element = $(id);
 
-function clearData() {
-  adminAllowed = false;
-  ordersData = [];
-  fundingData = [];
+    element.className =
+      "notice" + (type ? " " + type : "");
 
-  ["orderCount", "fundingCount", "customerCount"].forEach(id => {
-    $(id).textContent = "—";
-  });
-
-  emptyRow("orders", 6, "Administrator access required.");
-  emptyRow("funding", 6, "Administrator access required.");
-
-  $("billamAdminStatus").textContent =
-    "Administrator access is not verified.";
-  $("syncBillam").disabled = true;
-  $("checkBillam").disabled = true;
-}
-
-async function checkAdmin() {
-  const { data, error } = await db.auth.getSession();
-  if (error) throw error;
-
-  if (!data.session) {
-    clearData();
-    window.location.replace("login.html?next=admin.html");
-    return false;
+    element.textContent = message;
   }
 
-  verifiedUserId = data.session.user.id;
+  // VERIFY LOGIN AND ADMIN PERMISSION
 
-  const { data: isAdmin, error: adminError } =
-    await db.rpc("is_active_admin");
+  async function requireAdmin() {
+    const {
+      data: sessionData,
+      error: sessionError
+    } = await db.auth.getSession();
 
-  if (adminError) {
-    clearData();
-    throw new Error("Could not verify administrator access.");
-  }
-
-  if (isAdmin !== true) {
-    clearData();
-    message("Access denied: administrator access required.", true);
-    return false;
-  }
-
-  adminAllowed = true;
-  $("billamAdminStatus").textContent =
-    "Administrator access confirmed.";
-  $("checkBillam").disabled = false;
-  $("syncBillam").disabled = false;
-
-  return true;
-}
-
-async function confirmSameSession() {
-  const { data, error } = await db.auth.getSession();
-  if (error) throw error;
-
-  if (!data.session ||
-      data.session.user.id !== verifiedUserId ||
-      !adminAllowed) {
-    clearData();
-    message("Administrator session is no longer valid.", true);
-    return false;
-  }
-
-  return true;
-}
-
-/*
- * BILLAM CATALOGUE SYNC
- *
- * The Edge Function independently checks the signed-in user's
- * administrator status. Frontend checks are not the security boundary.
- * The server-side purchase kill switch must remain disabled.
- */
-async function syncBillamPlans() {
-  if (syncingBillam) return;
-
-  try {
-    if (!await checkAdmin()) {
-      billamMessage("Administrator access required.", true);
-      return;
+    if (sessionError) {
+      throw sessionError;
     }
 
-    if (!await confirmSameSession()) {
-      billamMessage("Your administrator session is no longer valid.", true);
-      return;
+    if (!sessionData.session) {
+      window.location.replace("login.html");
+      throw new Error("Please log in to continue.");
     }
 
-    const confirmed = window.confirm(
-      "Synchronize the Billam data-plan catalogue now? " +
-      "This is not a data purchase and should not deduct customer wallet funds."
-    );
-
-    if (!confirmed) return;
-
-    syncingBillam = true;
-    $("syncBillam").disabled = true;
-    $("checkBillam").disabled = true;
-    $("syncBillam").textContent = "Syncing…";
-
-    billamMessage(
-      "Request sent to the secure server function. Please wait and do not repeat the request."
-    );
-
-    const { data, error } = await db.functions.invoke(
-      "billam-sync-data-pricing",
-      { body: {} }
-    );
+    const { data, error } =
+      await db.rpc("is_active_admin");
 
     if (error) {
-      let detail = error.message || "Unknown function error";
+      throw error;
+    }
 
-      if (error.context &&
-          typeof error.context.json === "function") {
-        try {
-          const responseBody = await error.context.json();
-          detail += "\n" + JSON.stringify(responseBody, null, 2);
-        } catch (_) {
-          // Keep the original error if the response isn't JSON.
+    if (data !== true) {
+      activeAdmin = false;
+
+      setNotice(
+        "pageNotice",
+        "Administrator permission is required for this page.",
+        "error"
+      );
+
+      $("fundingPanel").classList.add("hidden");
+      $("profitPanel").classList.add("hidden");
+      $("gamePanel").classList.add("hidden");
+
+      throw new Error(
+        "Active administrator access required."
+      );
+    }
+
+    activeAdmin = true;
+
+    setNotice(
+      "pageNotice",
+      "Administrator access verified.",
+      "good"
+    );
+  }
+
+  // LOAD WALLET FUNDING TRANSACTIONS
+
+  async function loadFunding() {
+    if (!activeAdmin) return;
+
+    $("fundingRows").innerHTML =
+      '<tr><td colspan="5" class="empty">Loading…</td></tr>';
+
+    setNotice(
+      "fundingNotice",
+      "Loading wallet funding records…"
+    );
+
+    try {
+      const { data, error } = await db
+        .from("wallet_transactions")
+        .select(
+          "id,user_id,transaction_type,amount,status,reference,description,created_at,metadata"
+        )
+        .eq("transaction_type", "deposit")
+        .order("created_at", {
+          ascending: false
+        })
+        .limit(500);
+
+      if (error) throw error;
+
+      const rows = data || [];
+
+      const userIds = [
+        ...new Set(
+          rows.map((row) => row.user_id).filter(Boolean)
+        )
+      ];
+
+      let profileMap = {};
+
+      if (userIds.length) {
+        const {
+          data: profiles,
+          error: profileError
+        } = await db
+          .from("profiles")
+          .select("id,display_name,phone")
+          .in("id", userIds);
+
+        if (profileError) throw profileError;
+
+        for (const profile of profiles || []) {
+          profileMap[profile.id] = profile;
         }
       }
 
-      billamMessage(
-        "Catalogue sync failed or could not be confirmed.\n" + detail,
-        true
+      fundingRecords = rows.map((row) => ({
+        ...row,
+        profile: profileMap[row.user_id] || {}
+      }));
+
+      renderFunding();
+
+      const successful = fundingRecords.filter(
+        (row) =>
+          String(row.status).toLowerCase() === "successful"
       );
+
+      $("fundingCount").textContent =
+        String(fundingRecords.length);
+
+      $("fundedCustomers").textContent =
+        String(
+          new Set(
+            successful
+              .map((row) => row.user_id)
+              .filter(Boolean)
+          ).size
+        );
+
+      $("depositTotal").textContent = money(
+        successful.reduce(
+          (sum, row) => sum + Number(row.amount || 0),
+          0
+        )
+      );
+
+      setNotice(
+        "fundingNotice",
+        `Loaded ${fundingRecords.length} deposit record(s). Showing up to the latest 500 records.`,
+        "good"
+      );
+    } catch (error) {
+      console.error("Funding load error:", error);
+
+      setNotice(
+        "fundingNotice",
+        error.message ||
+          "Could not load funding records. Check database policies and table columns.",
+        "error"
+      );
+
+      $("fundingRows").innerHTML =
+        '<tr><td colspan="5" class="empty">Could not load funding records.</td></tr>';
+
+      $("fundingCount").textContent = "—";
+      $("fundedCustomers").textContent = "—";
+      $("depositTotal").textContent = "—";
+    }
+  }
+
+  // FILTER AND DISPLAY FUNDING RECORDS
+
+  function renderFunding() {
+    const query = $("fundingSearch")
+      .value
+      .trim()
+      .toLowerCase();
+
+    const status = $("fundingStatus").value;
+
+    const filtered = fundingRecords.filter((row) => {
+      const rowStatus =
+        String(row.status || "").toLowerCase();
+
+      if (status !== "all" && rowStatus !== status) {
+        return false;
+      }
+
+      const haystack = [
+        row.profile.display_name,
+        row.profile.phone,
+        row.user_id,
+        row.reference,
+        row.description,
+        row.status,
+        row.amount
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      return !query || haystack.includes(query);
+    });
+
+    if (!filtered.length) {
+      $("fundingRows").innerHTML =
+        '<tr><td colspan="5" class="empty">No matching funding records.</td></tr>';
+
       return;
     }
 
-    billamMessage(
-      "Server response:\n" +
-      JSON.stringify(data, null, 2) +
-      "\n\nPurchase enablement reported by server: " +
-      String(data && data.purchases_enabled)
-    );
+    $("fundingRows").innerHTML = filtered.map((row) => {
+      const customer =
+        row.profile.display_name || "Customer";
 
-    if (!data || data.success !== true) {
-      billamMessage(
-        "The server did not confirm a successful sync. Review the response and function logs before retrying.\n" +
-        JSON.stringify(data, null, 2),
-        true
-      );
-    }
-  } catch (error) {
-    console.error("Billam sync error:", error);
-    billamMessage(
-      "Could not complete the sync request.\n" +
-      (error.message || "Check your connection and Supabase function logs."),
-      true
+      const phone = row.profile.phone || "";
+
+      const statusClass =
+        String(row.status || "")
+          .toLowerCase()
+          .replace(/[^a-z]/g, "");
+
+      return `
+        <tr>
+          <td>
+            <strong>${safe(customer)}</strong>
+            <br>
+            <span style="color:var(--muted)">
+              ${safe(phone || "No phone on profile")}
+            </span>
+            <br>
+            <span style="color:#887a98;font-size:.75rem">
+              ${safe(row.user_id || "")}
+            </span>
+          </td>
+
+          <td>
+            <strong>${safe(money(row.amount))}</strong>
+          </td>
+
+          <td>
+            <span class="status ${safe(statusClass)}">
+              ${safe(row.status || "unknown")}
+            </span>
+          </td>
+
+          <td>${safe(row.reference || "—")}</td>
+
+          <td>${safe(dateText(row.created_at))}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  // LOAD PROFIT SUMMARY FROM SUPABASE
+
+  async function loadProfit() {
+    if (!activeAdmin) return;
+
+    setNotice(
+      "profitNotice",
+      "Calculating profit summary…"
     );
-  } finally {
-    syncingBillam = false;
-    $("syncBillam").textContent = "Sync Billam Data Plans";
 
     try {
-      await checkAdmin();
+      const {
+        data,
+        error
+      } = await db.rpc("admin_profit_summary");
+
+      if (error) throw error;
+
+      if (!data) {
+        throw new Error(
+          "No profit summary was returned."
+        );
+      }
+
+      $("grossRevenue").textContent =
+        money(data.gross_revenue_ngn);
+
+      $("providerCosts").textContent =
+        money(data.known_provider_cost_ngn);
+
+      $("completedOrders").textContent =
+        String(data.completed_orders ?? 0);
+
+      $("missingCosts").textContent =
+        String(data.orders_missing_cost ?? 0);
+
+      const complete =
+        data.profit_is_complete === true &&
+        data.profit_ngn !== null;
+
+      $("profitValue").textContent = complete
+        ? money(data.profit_ngn)
+        : "Not confirmed";
+
+      $("profitStatus").textContent = complete
+        ? "Cost records complete"
+        : "Missing cost records";
+
+      setNotice(
+        "profitNotice",
+        data.note ||
+          (
+            complete
+              ? "Profit summary loaded."
+              : "Profit is unconfirmed because provider cost records are incomplete."
+          ),
+        complete ? "good" : ""
+      );
     } catch (error) {
-      clearData();
-      billamMessage(
-        "Please sign in again and verify administrator access.",
-        true
+      console.error("Profit load error:", error);
+
+      $("grossRevenue").textContent = "—";
+      $("providerCosts").textContent = "—";
+      $("completedOrders").textContent = "—";
+      $("missingCosts").textContent = "—";
+      $("profitValue").textContent = "Not confirmed";
+      $("profitStatus").textContent = "Could not load";
+
+      setNotice(
+        "profitNotice",
+        error.message ||
+          "Could not load profit summary. Confirm that the admin_profit_summary RPC exists and your account is an active admin.",
+        "error"
       );
     }
   }
-}
 
-async function loadAll() {
-  if (loading) return;
+  // REFRESH THE ADMIN DASHBOARD
 
-  loading = true;
-  $("refresh").disabled = true;
-  $("refresh").textContent = "Loading…";
+  async function refreshAll() {
+    $("refreshBtn").disabled = true;
+    $("fundingRefreshBtn").disabled = true;
+    $("profitRefreshBtn").disabled = true;
 
-  try {
-    if (!await checkAdmin()) return;
+    try {
+      await requireAdmin();
 
-    const [ordersResult, fundingResult] = await Promise.all([
-      db.from("orders")
-        .select("id,user_id,service_type,service_name,customer_details,amount,status,provider_reference,created_at,updated_at")
-        .order("created_at", { ascending: false })
-        .limit(200),
+      await Promise.all([
+        loadFunding(),
+        loadProfit()
+      ]);
+    } catch (error) {
+      console.error("Admin access check:", error);
 
-      db.from("wallet_transactions")
-        .select("*")
-        .eq("transaction_type", "deposit")
-        .order("created_at", { ascending: false })
-        .limit(200)
-    ]);
-
-    if (ordersResult.error) {
-      throw new Error("Could not load orders: " + ordersResult.error.message);
+      if (activeAdmin) {
+        setNotice(
+          "pageNotice",
+          error.message ||
+            "Unable to verify administrator access.",
+          "error"
+        );
+      }
+    } finally {
+      $("refreshBtn").disabled = false;
+      $("fundingRefreshBtn").disabled = false;
+      $("profitRefreshBtn").disabled = false;
     }
+  }
 
-    if (fundingResult.error) {
-      throw new Error("Could not load wallet deposits: " + fundingResult.error.message);
+  // LOG OUT
+
+  async function logout() {
+    $("logoutBtn").disabled = true;
+
+    try {
+      const { error } = await db.auth.signOut();
+
+      if (error) throw error;
+
+      window.location.replace("login.html");
+    } catch (error) {
+      console.error("Logout error:", error);
+
+      setNotice(
+        "pageNotice",
+        "Could not log out: " +
+          (error.message || "Unknown error"),
+        "error"
+      );
+
+      $("logoutBtn").disabled = false;
     }
-
-    if (!await confirmSameSession()) return;
-
-    ordersData = ordersResult.data || [];
-    fundingData = fundingResult.data || [];
-
-    renderOrders();
-    renderFunding();
-
-    const customers = new Set(
-      fundingData.map(row => row.user_id).filter(Boolean)
-    );
-
-    $("orderCount").textContent = ordersData.length;
-    $("fundingCount").textContent = fundingData.length;
-    $("customerCount").textContent = customers.size;
-
-    message("Dashboard refreshed. No deposits were created or changed.");
-  } catch (error) {
-    console.error(error);
-    message(error.message || "Could not load the dashboard.", true);
-  } finally {
-    loading = false;
-    $("refresh").disabled = false;
-    $("refresh").textContent = "Refresh";
   }
-}
 
-function renderOrders() {
-  if (!adminAllowed) return;
+  // BUTTON EVENTS
 
-  const term = $("orderSearch").value.trim().toLowerCase();
-  const status = $("orderFilter").value;
+  $("refreshBtn").addEventListener(
+    "click",
+    refreshAll
+  );
 
-  const rows = ordersData.filter(order => {
-    const searchable = [
-      order.id,
-      order.user_id,
-      order.service_type,
-      order.service_name,
-      order.customer_details
-    ].map(value =>
-      typeof value === "object"
-        ? JSON.stringify(value)
-        : String(value || "")
-    ).join(" ").toLowerCase();
+  $("fundingRefreshBtn").addEventListener(
+    "click",
+    loadFunding
+  );
 
-    return searchable.includes(term) &&
-      (status === "all" || statusOf(order.status) === status);
+  $("profitRefreshBtn").addEventListener(
+    "click",
+    loadProfit
+  );
+
+  $("fundingSearch").addEventListener(
+    "input",
+    renderFunding
+  );
+
+  $("fundingStatus").addEventListener(
+    "change",
+    renderFunding
+  );
+
+  $("logoutBtn").addEventListener(
+    "click",
+    logout
+  );
+
+  // PRIVATE GAME TOP-UP ENTRY
+  // This does not verify a PIN or perform purchases yet.
+
+  $("gameTopupBtn").addEventListener(
+    "click",
+    async () => {
+      if (!activeAdmin) {
+        setNotice(
+          "gameNotice",
+          "Administrator access has not been verified. Refresh and sign in with an active admin account.",
+          "error"
+        );
+
+        return;
+      }
+
+      try {
+        const {
+          data,
+          error
+        } = await db.rpc("is_active_admin");
+
+        if (error) throw error;
+
+        if (data !== true) {
+          throw new Error(
+            "Active administrator access required."
+          );
+        }
+
+        $("gameDialog").showModal();
+      } catch (error) {
+        setNotice(
+          "gameNotice",
+          error.message ||
+            "Could not verify administrator access.",
+          "error"
+        );
+      }
+    }
+  );
+
+  $("closeGameDialog").addEventListener(
+    "click",
+    () => $("gameDialog").close()
+  );
+
+  // OPTIONAL SITE AUTH GUARD
+  // The page also performs its own session and admin checks.
+
+  const guard = document.createElement("script");
+
+  guard.src = "auth-guard.js";
+
+  guard.onerror = () => {
+    console.info(
+      "Optional auth-guard.js not found; this page uses its own Supabase session/admin check."
+    );
+  };
+
+  document.head.appendChild(guard);
+
+  // HANDLE SIGN-OUT EVENTS
+
+  db.auth.onAuthStateChange((event) => {
+    if (event === "SIGNED_OUT") {
+      window.location.replace("login.html");
+    }
   });
 
-  $("orderSummary").textContent = rows.length + " orders shown";
-  $("orders").replaceChildren();
+  // INITIAL PAGE LOAD
 
-  if (!rows.length) {
-    emptyRow("orders", 6, "No matching orders.");
-    return;
-  }
+  refreshAll();
 
-  rows.forEach(order => {
-    const tr = document.createElement("tr");
-    const id = cell(order.id);
-    id.className = "id";
-
-    const customer = cell(order.user_id);
-    customer.className = "id";
-
-    const service = cell(
-      [order.service_name, order.service_type]
-        .filter(Boolean).join(" · ") || "—"
-    );
-
-    const amount = cell(money(order.amount));
-    const statusCell = document.createElement("td");
-    const badge = document.createElement("span");
-    badge.className = "badge " + statusOf(order.status);
-    badge.textContent = statusOf(order.status);
-    statusCell.appendChild(badge);
-
-    const action = document.createElement("td");
-    const button = document.createElement("button");
-    button.textContent = "View";
-    button.addEventListener("click", () =>
-      showDetails("Customer Order", order)
-    );
-    action.appendChild(button);
-
-    tr.append(id, customer, service, amount, statusCell, action);
-    $("orders").appendChild(tr);
-  });
-}
-
-function renderFunding() {
-  if (!adminAllowed) return;
-
-  const term = $("fundingSearch").value.trim().toLowerCase();
-  const chosen = $("fundingFilter").value;
-
-  const rows = fundingData.filter(row => {
-    const searchable = [
-      row.user_id,
-      row.reference,
-      row.transaction_reference,
-      row.description,
-      row.id
-    ].filter(Boolean).join(" ").toLowerCase();
-
-    const status = statusOf(row.status);
-
-    return searchable.includes(term) &&
-      (chosen === "all" || status === chosen);
-  });
-
-  $("fundingSummary").textContent =
-    rows.length + " deposit records shown";
-
-  $("funding").replaceChildren();
-
-  if (!rows.length) {
-    emptyRow("funding", 6, "No recorded wallet deposits found.");
-    return;
-  }
-
-  rows.forEach(row => {
-    const tr = document.createElement("tr");
-    const customer = cell(row.user_id);
-    customer.className = "id";
-
-    const amount = cell(money(row.amount));
-    const reference = cell(
-      row.transaction_reference ||
-      row.reference ||
-      row.id
-    );
-    reference.className = "id";
-
-    const statusCell = document.createElement("td");
-    const badge = document.createElement("span");
-    badge.className = "badge " + statusOf(row.status);
-    badge.textContent = statusOf(row.status);
-    statusCell.appendChild(badge);
-
-    const date = cell(dateText(row.created_at));
-    const action = document.createElement("td");
-    const button = document.createElement("button");
-    button.textContent = "View";
-    button.addEventListener("click", () =>
-      showDetails("Wallet Funding Record", row)
-    );
-    action.appendChild(button);
-
-    tr.append(customer, amount, reference, statusCell, date, action);
-    $("funding").appendChild(tr);
-  });
-}
-
-function showDetails(title, record) {
-  if (!adminAllowed) return;
-
-  $("details").querySelector("h2").textContent = title;
-  const content = $("detailContent");
-  content.replaceChildren();
-
-  Object.entries(record).forEach(([key, value]) => {
-    const div = document.createElement("div");
-    div.className = "detail";
-
-    const label = document.createElement("b");
-    label.textContent = key.replaceAll("_", " ");
-
-    const pre = document.createElement("pre");
-    pre.textContent = value && typeof value === "object"
-      ? JSON.stringify(value, null, 2)
-      : value == null ? "—" : String(value);
-
-    div.append(label, pre);
-    content.appendChild(div);
-  });
-
-  $("details").showModal();
-}
-
-$("refresh").addEventListener("click", loadAll);
-$("syncBillam").addEventListener("click", syncBillamPlans);
-
-$("checkBillam").addEventListener("click", async () => {
-  $("checkBillam").disabled = true;
-
-  try {
-    const allowed = await checkAdmin();
-
-    billamMessage(
-      allowed
-        ? "Administrator access confirmed. Catalogue sync is available."
-        : "Administrator access could not be confirmed.",
-      !allowed
-    );
-  } catch (error) {
-    clearData();
-    billamMessage(error.message || "Admin verification failed.", true);
-  } finally {
-    if (adminAllowed) $("checkBillam").disabled = false;
-  }
-});
-
-$("orderSearch").addEventListener("input", renderOrders);
-$("orderFilter").addEventListener("change", renderOrders);
-$("fundingSearch").addEventListener("input", renderFunding);
-$("fundingFilter").addEventListener("change", renderFunding);
-
-$("closeDetails").addEventListener("click", () => {
-  $("details").close();
-});
-
-$("logout").addEventListener("click", async () => {
-  $("logout").disabled = true;
-
-  try {
-    const { error } = await db.auth.signOut();
-    if (error) throw error;
-    window.location.replace("login.html");
-  } catch (error) {
-    message("Logout failed. Please try again.", true);
-    $("logout").disabled = false;
-  }
-});
-
-db.auth.onAuthStateChange((_event, session) => {
-  if (!session) {
-    clearData();
-    window.location.replace("login.html?next=admin.html");
-  }
-});
-
-loadAll();
+})();
 </script>
-<script src="auth-guard.js"></script>
+
 </body>
 </html>
