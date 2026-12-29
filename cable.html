@@ -16,17 +16,14 @@
   --text:#e4e0eb;
   --muted:#a49bad;
   --border:#382747;
-  --green:#7ce6a1;
   --red:#ff9090;
+  --green:#7ce6a1;
 }
 * {box-sizing:border-box}
 body {
   margin:0;background:var(--bg);color:var(--text);
   font-family:Arial,Helvetica,sans-serif;line-height:1.5
 }
-button,input,select {font:inherit}
-button {cursor:pointer}
-button:disabled {opacity:.55;cursor:not-allowed}
 .topbar {
   display:flex;justify-content:space-between;align-items:center;
   padding:17px 15px;background:var(--inner);
@@ -34,96 +31,86 @@ button:disabled {opacity:.55;cursor:not-allowed}
 }
 .brand {font-size:20px;font-weight:900;letter-spacing:1px}
 .brand span {color:var(--purple)}
-.back-link {color:var(--text);text-decoration:none;font-size:13px}
-main {width:100%;max-width:850px;margin:auto;padding:20px 14px 35px}
-.heading {margin-bottom:20px}
-.heading h1 {margin:0 0 5px;font-size:27px}
-.heading p {margin:0;color:var(--muted);font-size:14px}
+.back {
+  color:var(--text);text-decoration:none;font-size:14px
+}
+main {width:100%;max-width:850px;margin:auto;padding:20px 13px 35px}
+h1 {font-size:27px;margin:0 0 5px}
+h2 {font-size:18px;margin:0 0 15px}
+.subtitle {margin:0 0 20px;color:var(--muted);font-size:14px}
 .panel {
-  padding:18px;background:var(--panel);
+  padding:17px;background:var(--panel);
   border:1px solid var(--border);border-radius:16px
 }
-.panel h2 {margin:0 0 15px;font-size:18px}
 .field {margin-bottom:17px}
 label {display:block;margin-bottom:7px;font-size:14px;font-weight:700}
 input,select {
   width:100%;min-height:49px;padding:12px;
-  color:var(--text);background:var(--inner);
-  border:1px solid var(--border);border-radius:10px
+  background:var(--inner);color:var(--text);
+  border:1px solid var(--border);border-radius:10px;font:inherit
 }
-.hint {margin:6px 0 0;color:var(--muted);font-size:12px}
-.section-row {margin:22px 0 12px}
-.section-row h2 {margin:0;font-size:18px}
-.plans-grid {
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px
+.hint {font-size:12px;margin:6px 0 0;color:var(--muted)}
+.plans-title {margin:23px 0 12px}
+.plans {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px
 }
 .plan {
-  min-width:0;min-height:104px;padding:12px;
+  min-width:0;min-height:100px;padding:12px;
   display:flex;flex-direction:column;justify-content:space-between;
-  text-align:left;overflow-wrap:anywhere;color:var(--text);
-  background:var(--inner);border:1px solid var(--border);border-radius:12px
+  gap:12px;text-align:left;overflow-wrap:anywhere;
+  background:var(--inner);color:var(--text);
+  border:1px solid var(--border);border-radius:11px
 }
-.plan.selected {background:#261734;border-color:var(--purple)}
-.plan-name {font-size:13px;font-weight:700;margin-bottom:12px}
-.plan-price {font-size:15px;font-weight:800;color:var(--purple)}
-.empty-state {
+.plan.selected {border-color:var(--purple);background:#261734}
+.plan-name {font-size:13px;font-weight:700}
+.plan-price {color:var(--purple);font-size:15px;font-weight:800}
+.empty {
   grid-column:1/-1;padding:18px 12px;text-align:center;
   color:var(--muted);background:var(--inner);
-  border:1px dashed var(--border);border-radius:12px;
-  overflow-wrap:anywhere;font-size:13px
+  border:1px dashed var(--border);border-radius:11px;
+  font-size:13px;overflow-wrap:anywhere
 }
 .summary {
   margin-top:20px;padding:14px;background:var(--inner);
   border:1px solid var(--border);border-radius:12px
 }
-.summary h3 {margin:0 0 12px;font-size:16px}
-.summary-row {
+.summary h2 {margin-bottom:10px}
+.line {
   display:flex;justify-content:space-between;gap:12px;
   padding:10px 0;border-bottom:1px solid #2b2036;font-size:13px
 }
-.summary-row:last-child {border-bottom:0}
-.summary-row span {color:var(--muted)}
-.summary-row strong {max-width:60%;text-align:right;overflow-wrap:anywhere}
-.primary-button {
+.line:last-child {border:0}
+.line span {color:var(--muted)}
+.line strong {text-align:right;overflow-wrap:anywhere}
+.pay {
   width:100%;min-height:50px;margin-top:16px;padding:13px;
-  color:#170c24;background:var(--purple);border:0;
-  border-radius:11px;font-weight:800;font-size:16px
+  border:0;border-radius:11px;background:var(--purple);
+  color:#170c24;font-weight:800;font-size:16px
 }
+.pay:disabled {opacity:.5;cursor:not-allowed}
 .status {
   display:none;margin-top:13px;padding:12px;border-radius:10px;
-  white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px
+  font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere
 }
 .status.show {display:block}
-.status.info {background:#21182d;border:1px solid var(--border)}
-.status.success {color:var(--green);background:#10251a;border:1px solid #285c3a}
 .status.error {color:var(--red);background:#291319;border:1px solid #67303a}
-.customer-panel {
-  display:none;margin-top:18px;padding:15px;
-  background:var(--inner);border:1px solid var(--border);border-radius:12px
+.status.success {color:var(--green);background:#10251a;border:1px solid #285c3a}
+.status.info {background:#21182d;border:1px solid var(--border)}
+.customer {
+  display:none;margin-top:16px;padding:14px;background:var(--inner);
+  border:1px solid var(--border);border-radius:12px
 }
-.customer-panel.visible {display:block}
-.customer-panel h3 {margin:0 0 12px;font-size:16px}
-.customer-detail {
-  display:flex;justify-content:space-between;gap:12px;
-  padding:10px 0;border-bottom:1px solid #2b2036;font-size:13px
-}
-.customer-detail:last-child {border-bottom:0}
-.customer-detail span {flex:0 0 42%;color:var(--muted)}
-.customer-detail strong {max-width:58%;text-align:right;overflow-wrap:anywhere}
-.notice {
-  margin-top:13px;padding:12px;color:var(--muted);
-  background:var(--inner);border:1px solid var(--border);
-  border-radius:10px;font-size:12px
-}
-.footer-link {
-  display:block;margin-top:20px;color:var(--purple);
-  text-align:center;text-decoration:none;font-size:13px
+.customer.show {display:block}
+.customer h2 {margin-bottom:8px}
+.note {
+  font-size:12px;color:var(--muted);margin:14px 0 0;padding:12px;
+  background:var(--inner);border:1px solid var(--border);border-radius:10px
 }
 @media(max-width:420px) {
   main {padding:16px 11px 30px}
-  .panel {padding:15px}
-  .plans-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .plan {min-height:100px;padding:10px}
+  .panel {padding:14px}
+  .plans {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .plan {padding:10px;min-height:96px}
   .plan-name {font-size:13px;line-height:1.4}
   .plan-price {font-size:14px}
 }
@@ -133,14 +120,12 @@ input,select {
 <body>
 <header class="topbar">
   <div class="brand">TELE<span>HUB</span></div>
-  <a class="back-link" href="dashboard.html">← Dashboard</a>
+  <a class="back" href="dashboard.html">← Dashboard</a>
 </header>
 
 <main>
-  <section class="heading">
-    <h1>Cable TV Subscription</h1>
-    <p>Select your provider and package.</p>
-  </section>
+  <h1>Cable TV Subscription</h1>
+  <p class="subtitle">Choose your provider and package.</p>
 
   <section class="panel">
     <h2>Subscription Details</h2>
@@ -159,380 +144,512 @@ input,select {
 
     <div class="field">
       <label for="decoder">Smartcard / Decoder Number</label>
-      <input id="decoder" type="text" inputmode="numeric"
-        autocomplete="off" maxlength="20" placeholder="Enter decoder number">
-      <p class="hint">Enter the decoder or smartcard number for your subscription.</p>
+      <input
+        id="decoder"
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        maxlength="20"
+        placeholder="Enter decoder number"
+      >
+      <p class="hint">Customer details will be checked automatically when you enter a valid number.</p>
     </div>
 
-    <div class="section-row"><h2>Available Packages</h2></div>
-
-    <div id="plansGrid" class="plans-grid" aria-live="polite">
-      <div class="empty-state">Connecting to the package service…</div>
+    <div class="plans-title"><h2>Available Packages</h2></div>
+    <div id="plans" class="plans" aria-live="polite">
+      <div class="empty">Loading packages…</div>
     </div>
 
-    <div class="summary">
-      <h3>Order Summary</h3>
-      <div class="summary-row"><span>Provider</span><strong id="summaryProvider">DStv</strong></div>
-      <div class="summary-row"><span>Decoder Number</span><strong id="summaryDecoder">Not entered</strong></div>
-      <div class="summary-row"><span>Package</span><strong id="summaryPlan">Not selected</strong></div>
-      <div class="summary-row"><span>Price</span><strong id="summaryPrice">₦0.00</strong></div>
-    </div>
-
-    <button id="payButton" class="primary-button" type="button" disabled>Pay</button>
-    <div id="status" class="status" role="status" aria-live="polite"></div>
-
-    <section id="customerPanel" class="customer-panel">
-      <h3>Customer Details</h3>
-      <div id="customerDetails"></div>
+    <section class="summary">
+      <h2>Order Summary</h2>
+      <div class="line"><span>Provider</span><strong id="sProvider">DStv</strong></div>
+      <div class="line"><span>Decoder Number</span><strong id="sDecoder">Not entered</strong></div>
+      <div class="line"><span>Package</span><strong id="sPlan">Not selected</strong></div>
+      <div class="line"><span>Price</span><strong id="sPrice">₦0.00</strong></div>
     </section>
 
-    <div class="notice">
-      Payments and wallet deductions are disabled. Pay currently checks the
-      decoder only; it will not charge you or activate a subscription.
-    </div>
-  </section>
+    <button id="pay" class="pay" type="button" disabled>Pay</button>
 
-  <a class="footer-link" href="dashboard.html">← Return to Dashboard</a>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+
+    <section id="customer" class="customer" aria-live="polite">
+      <h2>Customer Details</h2>
+      <div id="customerInfo"></div>
+    </section>
+
+    <p class="note">
+      Payment processing and wallet deductions are not enabled.
+      The Pay button will not charge you or activate a subscription.
+    </p>
+  </section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-"use strict";
+(() => {
+  "use strict";
 
-const SUPABASE_URL = "https://klgsiayrnvsdssyzghaw.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
-const FUNCTION_NAME = "billam-cable-catalog";
+  const SUPABASE_URL = "https://klgsiayrnvsdssyzghaw.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
+  const FUNCTION_NAME = "billam-cable-catalog";
 
-const $ = id => document.getElementById(id);
-const providerInput = $("provider");
-const decoderInput = $("decoder");
-const plansGrid = $("plansGrid");
-const payButton = $("payButton");
-const statusBox = $("status");
-const customerPanel = $("customerPanel");
-const customerDetails = $("customerDetails");
+  const $ = id => document.getElementById(id);
+  const provider = $("provider");
+  const decoder = $("decoder");
+  const plansBox = $("plans");
+  const payButton = $("pay");
+  const statusBox = $("status");
+  const customerBox = $("customer");
+  const customerInfo = $("customerInfo");
 
-let supabase = null;
-let plans = [];
-let selectedPlan = null;
-let loadingPlans = false;
-let processing = false;
-let requestNumber = 0;
+  let supabase = null;
+  let plans = [];
+  let selectedPlan = null;
+  let loadingPlans = false;
+  let validating = false;
+  let validationTimer = null;
+  let validationSequence = 0;
+  let planSequence = 0;
+  let lastValidatedKey = "";
+  let validationSucceeded = false;
 
-if (window.supabase && window.supabase.createClient) {
-  supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-}
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
-  })[c]);
-}
-
-function money(value) {
-  const n = Number(value);
-  if (!Number.isFinite(n)) return "Price unavailable";
-  return "₦" + n.toLocaleString("en-NG", {
-    minimumFractionDigits:2, maximumFractionDigits:2
-  });
-}
-
-function showStatus(message, type="info") {
-  statusBox.textContent = message;
-  statusBox.className = "status show " + type;
-}
-
-function clearStatus() {
-  statusBox.textContent = "";
-  statusBox.className = "status";
-}
-
-function clearCustomer() {
-  customerPanel.classList.remove("visible");
-  customerDetails.innerHTML = "";
-}
-
-function validDecoder() {
-  return /^\d{6,20}$/.test(decoderInput.value.trim());
-}
-
-function updateSummary() {
-  $("summaryProvider").textContent =
-    providerInput.selectedOptions[0]?.text || "Not selected";
-  $("summaryDecoder").textContent = decoderInput.value.trim() || "Not entered";
-  $("summaryPlan").textContent = selectedPlan?.name || "Not selected";
-  $("summaryPrice").textContent = selectedPlan ? money(selectedPlan.price) : "₦0.00";
-
-  payButton.disabled = !supabase || loadingPlans || processing ||
-    !providerInput.value || !validDecoder() || !selectedPlan;
-}
-
-function showEmpty(message) {
-  plansGrid.innerHTML = '<div class="empty-state">' + escapeHTML(message) + "</div>";
-}
-
-// Prevent an unresponsive request from leaving the page loading forever.
-function withTimeout(promise, ms=22000) {
-  let timer;
-  const timeout = new Promise((_, reject) => {
-    timer = setTimeout(() => reject(new Error(
-      "The package service took too long to respond. Please refresh and try again."
-    )), ms);
-  });
-
-  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
-}
-
-async function invokeFunction(body) {
-  if (!supabase) {
-    throw new Error("Supabase could not load. Check your connection and refresh the page.");
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;",
+      '"':"&quot;", "'":"&#39;"
+    })[ch]);
   }
 
-  return withTimeout((async () => {
-    const { data: sessionData, error: sessionError } =
-      await supabase.auth.getSession();
+  function formatMoney(value) {
+    return "₦" + Number(value).toLocaleString("en-NG", {
+      minimumFractionDigits:2,
+      maximumFractionDigits:2
+    });
+  }
 
-    if (sessionError) {
-      throw new Error("Could not check your login: " + sessionError.message);
+  function showStatus(message, type="info") {
+    statusBox.textContent = message;
+    statusBox.className = "status show " + type;
+  }
+
+  function clearStatus() {
+    statusBox.textContent = "";
+    statusBox.className = "status";
+  }
+
+  function clearCustomer() {
+    customerBox.classList.remove("show");
+    customerInfo.innerHTML = "";
+    validationSucceeded = false;
+  }
+
+  function validDecoder() {
+    return /^[0-9]{6,20}$/.test(decoder.value.trim());
+  }
+
+  function updateSummary() {
+    $("sProvider").textContent =
+      provider.selectedOptions[0]?.text || "Not selected";
+
+    $("sDecoder").textContent =
+      decoder.value.trim() || "Not entered";
+
+    $("sPlan").textContent =
+      selectedPlan?.name || "Not selected";
+
+    $("sPrice").textContent =
+      selectedPlan ? formatMoney(selectedPlan.price) : "₦0.00";
+
+    payButton.disabled =
+      !supabase || loadingPlans || validating ||
+      !selectedPlan || !validDecoder();
+  }
+
+  function showEmpty(text) {
+    plansBox.innerHTML =
+      '<div class="empty">' + escapeHTML(text) + "</div>";
+  }
+
+  function withTimeout(promise, ms=20000) {
+    let timer;
+
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(
+        "The request timed out. Check your connection and try again."
+      )), ms);
+    });
+
+    return Promise.race([promise, timeout])
+      .finally(() => clearTimeout(timer));
+  }
+
+  async function callFunction(body) {
+    if (!supabase) {
+      throw new Error("Supabase did not load. Refresh the page and try again.");
     }
 
-    if (!sessionData?.session?.access_token) {
-      throw new Error("Please sign in to Tele-Hub, then reopen this page.");
-    }
+    return withTimeout((async () => {
+      const {data: sessionData, error: sessionError} =
+        await supabase.auth.getSession();
 
-    const { data, error } = await supabase.functions.invoke(
-      FUNCTION_NAME, { body }
-    );
+      if (sessionError) throw new Error(sessionError.message);
 
-    if (error) {
-      let message = data?.error || data?.message || error.message;
-
-      if (!data && error.context && typeof error.context.json === "function") {
-        try {
-          const detail = await error.context.json();
-          message = detail?.error || detail?.message || message;
-        } catch (_) {}
+      if (!sessionData?.session?.access_token) {
+        throw new Error("Please sign in to Tele-Hub, then reopen this page.");
       }
 
-      throw new Error(message || "The Supabase request failed.");
+      const {data, error} = await supabase.functions.invoke(
+        FUNCTION_NAME, {body}
+      );
+
+      if (error) {
+        let detail = data?.error || data?.message || error.message;
+
+        if (!data && error.context &&
+            typeof error.context.json === "function") {
+          try {
+            const response = await error.context.json();
+            detail = response?.error || response?.message || detail;
+          } catch (_) {}
+        }
+
+        throw new Error(detail || "The server request failed.");
+      }
+
+      if (!data || typeof data !== "object") {
+        throw new Error("The server returned an empty response.");
+      }
+
+      if (data.success === false) {
+        throw new Error(
+          data.error || data.message || "The server rejected the request."
+        );
+      }
+
+      return data;
+    })());
+  }
+
+  function normalizePlan(item, index) {
+    const id =
+      item.variation_code ??
+      item.service_code ??
+      item.plan_id ??
+      item.package_id ??
+      item.code ??
+      item.id;
+
+    const name =
+      item.name ??
+      item.package_name ??
+      item.plan_name ??
+      item.title ??
+      item.description ??
+      ("Package " + (index + 1));
+
+    const rawPrice =
+      item.variation_amount ??
+      item.reseller_price ??
+      item.effective_reseller_price ??
+      item.effective_price ??
+      item.selling_price ??
+      item.price ??
+      item.amount ??
+      item.cost;
+
+    const amount = typeof rawPrice === "string"
+      ? Number(rawPrice.replace(/[₦,\s]/g, ""))
+      : Number(rawPrice);
+
+    if (
+      id == null || String(id).trim() === "" ||
+      rawPrice == null || !Number.isFinite(amount) || amount <= 0
+    ) {
+      return null;
     }
 
-    if (!data || typeof data !== "object") {
-      throw new Error("The server returned an empty response.");
+    return {id:String(id), name:String(name), price:amount};
+  }
+
+  function renderPlans(response) {
+    const rawPlans = Array.isArray(response.plans)
+      ? response.plans
+      : Array.isArray(response.data?.plans)
+        ? response.data.plans
+        : [];
+
+    plans = rawPlans.map(normalizePlan).filter(Boolean);
+    selectedPlan = null;
+    plansBox.innerHTML = "";
+
+    if (!plans.length) {
+      showEmpty("No usable packages were returned by the provider.");
+      return false;
     }
 
-    if (data.success === false) {
-      const fields = Array.isArray(data.response_fields)
-        ? "\nReturned fields: " + data.response_fields.join(", ")
-        : "";
-      throw new Error((data.error || data.message || "The request was rejected.") + fields);
+    plans.forEach(item => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "plan";
+
+      button.innerHTML =
+        '<span class="plan-name">' + escapeHTML(item.name) + '</span>' +
+        '<span class="plan-price">' + escapeHTML(formatMoney(item.price)) + '</span>';
+
+      button.addEventListener("click", () => {
+        selectedPlan = item;
+
+        plansBox.querySelectorAll(".plan").forEach(planButton => {
+          planButton.classList.remove("selected");
+        });
+
+        button.classList.add("selected");
+        updateSummary();
+        clearStatus();
+
+        if (validDecoder()) scheduleValidation();
+      });
+
+      plansBox.appendChild(button);
+    });
+
+    return true;
+  }
+
+  async function loadPlans() {
+    const currentSequence = ++planSequence;
+    loadingPlans = true;
+    plans = [];
+    selectedPlan = null;
+
+    validationSequence++;
+    lastValidatedKey = "";
+    clearTimeout(validationTimer);
+    clearCustomer();
+    clearStatus();
+
+    showEmpty("Loading " + provider.selectedOptions[0].text + " packages…");
+    updateSummary();
+
+    try {
+      const result = await callFunction({
+        action:"plans",
+        provider:provider.value
+      });
+
+      if (currentSequence !== planSequence) return;
+
+      if (!renderPlans(result)) {
+        showStatus(
+          "The catalogue returned no usable packages. Check the Billam response and package IDs.",
+          "error"
+        );
+      } else {
+        showStatus(plans.length + " packages loaded.", "success");
+
+        if (validDecoder()) scheduleValidation();
+      }
+    } catch (error) {
+      if (currentSequence !== planSequence) return;
+      showEmpty("Packages could not load.");
+      showStatus(error.message || "Unable to load packages.", "error");
+    } finally {
+      if (currentSequence === planSequence) {
+        loadingPlans = false;
+        updateSummary();
+      }
+    }
+  }
+
+  function deepFind(root, aliases, depth=0, seen=new Set()) {
+    if (!root || typeof root !== "object" ||
+        depth > 8 || seen.has(root)) return null;
+
+    seen.add(root);
+
+    const keysWanted = new Set(
+      aliases.map(key => key.toLowerCase().replace(/[^a-z0-9]/g, ""))
+    );
+
+    for (const [key, value] of Object.entries(root)) {
+      const normalized = key.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+      if (
+        keysWanted.has(normalized) &&
+        value != null &&
+        typeof value !== "object" &&
+        String(value).trim() !== ""
+      ) {
+        return String(value);
+      }
     }
 
-    return data;
-  })());
-}
+    for (const value of Object.values(root)) {
+      if (value && typeof value === "object") {
+        const found = deepFind(value, aliases, depth + 1, seen);
+        if (found !== null) return found;
+      }
+    }
 
-function extractPlans(response) {
-  if (Array.isArray(response?.plans)) return response.plans;
-  if (Array.isArray(response?.data?.plans)) return response.data.plans;
-  if (Array.isArray(response?.data?.data?.plans)) return response.data.data.plans;
-  return [];
-}
-
-function normalizePlan(p, index) {
-  const id = p.variation_code ?? p.service_code ?? p.plan_id ??
-    p.package_id ?? p.variationCode ?? p.id ?? p.code;
-
-  const name = p.name ?? p.package_name ?? p.plan_name ??
-    p.variation_name ?? p.title ?? p.description ?? ("Package " + (index + 1));
-
-  const rawPrice = p.variation_amount ?? p.reseller_price ??
-    p.effective_reseller_price ?? p.effective_price ?? p.selling_price ??
-    p.package_price ?? p.plan_price ?? p.price ?? p.amount ?? p.cost;
-
-  const price = typeof rawPrice === "string"
-    ? Number(rawPrice.replace(/[₦,\s]/g, ""))
-    : Number(rawPrice);
-
-  if (id == null || String(id).trim() === "" ||
-      rawPrice == null || !Number.isFinite(price) || price <= 0) {
     return null;
   }
 
-  return { id:String(id), name:String(name), price };
-}
+  function renderCustomer(data) {
+    const fields = [
+      ["Customer Name", [
+        "customer_name","customerName","account_name","accountName",
+        "subscriber_name","subscriberName","full_name","fullName"
+      ]],
+      ["Phone Number", [
+        "phone","phone_number","phoneNumber","mobile","mobile_number",
+        "mobileNumber","customer_phone","customerPhone","subscriber_phone",
+        "telephone"
+      ]],
+      ["Due Date", [
+        "due_date","dueDate","payment_due_date","paymentDueDate",
+        "next_due_date","nextDueDate","expiry_date","expiryDate",
+        "subscription_expiry","subscriptionExpiry","renewal_date",
+        "renewalDate","expiration_date","expirationDate",
+        "next_payment_date","nextPaymentDate","bill_due_date"
+      ]],
+      ["Current Package", [
+        "current_package","currentPackage","active_package",
+        "activePackage","package_name","packageName","subscription_name"
+      ]]
+    ];
 
-function renderPlans(rawPlans) {
-  plans = rawPlans.map(normalizePlan).filter(Boolean);
-  selectedPlan = null;
-  plansGrid.innerHTML = "";
+    customerInfo.innerHTML = fields.map(([label, keys]) => {
+      const value = deepFind(data, keys);
 
-  if (!plans.length) {
-    showEmpty("The service returned packages, but their IDs or prices could not be read.");
-    updateSummary();
-    return false;
+      return '<div class="line"><span>' + escapeHTML(label) +
+        '</span><strong>' + escapeHTML(value || "Not provided by Billam") +
+        '</strong></div>';
+    }).join("");
+
+    customerBox.classList.add("show");
   }
 
-  plans.forEach(plan => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "plan";
-    button.innerHTML =
-      '<span class="plan-name">' + escapeHTML(plan.name) + '</span>' +
-      '<span class="plan-price">' + escapeHTML(money(plan.price)) + '</span>';
+  function scheduleValidation() {
+    clearTimeout(validationTimer);
+    validationSequence++;
+    clearCustomer();
+    clearStatus();
+    lastValidatedKey = "";
 
-    button.addEventListener("click", () => {
-      selectedPlan = plan;
-      plansGrid.querySelectorAll(".plan").forEach(b => b.classList.remove("selected"));
-      button.classList.add("selected");
-      clearCustomer();
-      clearStatus();
+    if (!validDecoder()) {
       updateSummary();
-    });
-
-    plansGrid.appendChild(button);
-  });
-
-  updateSummary();
-  return true;
-}
-
-async function loadPlans() {
-  const thisRequest = ++requestNumber;
-  const provider = providerInput.value;
-
-  plans = [];
-  selectedPlan = null;
-  loadingPlans = true;
-  clearCustomer();
-  clearStatus();
-  showEmpty("Loading " + providerInput.selectedOptions[0].text + " packages…");
-  updateSummary();
-
-  try {
-    const response = await invokeFunction({ action:"plans", provider });
-
-    if (thisRequest !== requestNumber) return;
-
-    const rawPlans = extractPlans(response);
-
-    if (!rawPlans.length) {
-      showEmpty("No packages were returned.");
-      showStatus("The catalogue request succeeded, but the response contained no plans.", "error");
       return;
     }
 
-    if (renderPlans(rawPlans)) {
-      showStatus(plans.length + " packages loaded. Choose a package to continue.", "success");
-    } else {
-      showStatus("No packages had a usable ID and price. Check the Billam catalogue response.", "error");
+    const key = provider.value + ":" + decoder.value.trim();
+
+    showStatus("Decoder entered. Preparing automatic validation…", "info");
+    updateSummary();
+
+    validationTimer = setTimeout(() => {
+      validateDecoder(key);
+    }, 700);
+  }
+
+  async function validateDecoder(expectedKey) {
+    const currentSequence = ++validationSequence;
+    const providerValue = provider.value;
+    const decoderValue = decoder.value.trim();
+
+    if (!validDecoder() || expectedKey !== providerValue + ":" + decoderValue) {
+      return;
     }
-  } catch (error) {
-    if (thisRequest !== requestNumber) return;
-    showEmpty("Packages could not load.");
-    showStatus(error.message || "Unable to load packages.", "error");
-  } finally {
-    if (thisRequest === requestNumber) {
-      loadingPlans = false;
-      updateSummary();
+
+    validating = true;
+    updateSummary();
+    showStatus("Validating decoder automatically…", "info");
+
+    try {
+      const result = await callFunction({
+        action:"validate",
+        provider:providerValue,
+        decoder:decoderValue
+      });
+
+      if (
+        currentSequence !== validationSequence ||
+        provider.value !== providerValue ||
+        decoder.value.trim() !== decoderValue
+      ) return;
+
+      lastValidatedKey = expectedKey;
+      validationSucceeded = true;
+      renderCustomer(result);
+
+      showStatus(
+        "Decoder validation completed. No payment has been taken.",
+        "success"
+      );
+    } catch (error) {
+      if (currentSequence !== validationSequence) return;
+
+      lastValidatedKey = "";
+      showStatus(
+        "Automatic validation failed: " +
+        (error.message || "Please check the decoder number and try again."),
+        "error"
+      );
+    } finally {
+      if (currentSequence === validationSequence) {
+        validating = false;
+        updateSummary();
+      }
     }
   }
-}
 
-function findDeep(root, aliases, depth=0, seen=new Set()) {
-  if (!root || typeof root !== "object" || depth > 7 || seen.has(root)) return null;
-  seen.add(root);
+  decoder.addEventListener("input", () => {
+    scheduleValidation();
+  });
 
-  const wanted = new Set(aliases.map(k => k.toLowerCase().replace(/[^a-z0-9]/g, "")));
+  provider.addEventListener("change", () => {
+    clearTimeout(validationTimer);
+    lastValidatedKey = "";
+    clearCustomer();
+    loadPlans();
+  });
 
-  for (const [key, value] of Object.entries(root)) {
-    const normalized = key.toLowerCase().replace(/[^a-z0-9]/g, "");
-    if (wanted.has(normalized) && value != null &&
-        typeof value !== "object" && String(value).trim() !== "") {
-      return String(value);
+  payButton.addEventListener("click", () => {
+    if (!selectedPlan || !validDecoder()) {
+      showStatus("Enter a valid decoder number and select a package first.", "error");
+      return;
     }
-  }
 
-  for (const value of Object.values(root)) {
-    if (value && typeof value === "object") {
-      const found = findDeep(value, aliases, depth+1, seen);
-      if (found !== null) return found;
+    const key = provider.value + ":" + decoder.value.trim();
+
+    if (!validationSucceeded || lastValidatedKey !== key) {
+      scheduleValidation();
+      showStatus("Please wait for decoder validation to complete.", "info");
+      return;
     }
-  }
-  return null;
-}
 
-function renderCustomer(response) {
-  const fields = [
-    ["Customer Name", ["customer_name","customerName","account_name","accountName","subscriber_name","subscriberName","full_name","name"]],
-    ["Phone Number", ["phone","phone_number","phoneNumber","mobile","mobile_number","mobileNumber","customer_phone","customerPhone","subscriber_phone","telephone"]],
-    ["Due Date", ["due_date","dueDate","payment_due_date","paymentDueDate","next_due_date","nextDueDate","expiry_date","expiryDate","subscription_expiry","subscriptionExpiry","renewal_date","renewalDate","expiration_date","expirationDate","next_payment_date","nextPaymentDate"]],
-    ["Current Package", ["current_package","currentPackage","active_package","activePackage","package_name","packageName","subscription_name","subscriptionName"]]
-  ];
-
-  customerDetails.innerHTML = fields.map(([label, keys]) => {
-    const value = findDeep(response, keys);
-    return '<div class="customer-detail"><span>' + escapeHTML(label) +
-      '</span><strong>' + escapeHTML(value || "Not provided by Billam") +
-      '</strong></div>';
-  }).join("");
-
-  customerPanel.classList.add("visible");
-}
-
-async function handlePay() {
-  if (processing || payButton.disabled) return;
-
-  if (!selectedPlan) {
-    showStatus("Select a package first.", "error");
-    return;
-  }
-
-  if (!validDecoder()) {
-    showStatus("Enter a valid decoder number containing 6–20 digits.", "error");
-    return;
-  }
-
-  processing = true;
-  payButton.textContent = "Validating…";
-  clearCustomer();
-  clearStatus();
-  updateSummary();
+    showStatus(
+      "Your decoder has been validated. Payment processing is not enabled yet. No money has been charged.",
+      "info"
+    );
+  });
 
   try {
-    const response = await invokeFunction({
-      action:"validate",
-      provider:providerInput.value,
-      decoder:decoderInput.value.trim()
-    });
+    if (!window.supabase?.createClient) {
+      throw new Error("Supabase library failed to load. Check your connection and refresh.");
+    }
 
-    renderCustomer(response);
-    showStatus(
-      "Validation completed. No payment was taken and no subscription was activated.",
-      "success"
+    supabase = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
     );
-  } catch (error) {
-    showStatus(error.message || "Customer validation failed.", "error");
-  } finally {
-    processing = false;
-    payButton.textContent = "Pay";
+
     updateSummary();
+    loadPlans();
+  } catch (error) {
+    showEmpty("The page could not initialize.");
+    showStatus(error.message, "error");
   }
-}
-
-providerInput.addEventListener("change", loadPlans);
-
-decoderInput.addEventListener("input", () => {
-  clearCustomer();
-  clearStatus();
-  updateSummary();
-});
-
-payButton.addEventListener("click", handlePay);
-
-// Automatically load the default provider's catalogue when the page opens.
-updateSummary();
-loadPlans();
+})();
 </script>
 </body>
 </html>
