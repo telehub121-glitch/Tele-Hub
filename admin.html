@@ -68,38 +68,60 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
 
 <main>
   <h1>Admin dashboard</h1>
-  <p>Review estimated business profit and access the private game top-up and gift-card catalogue.</p>
+  <p>Review business profit and open the game catalogue.</p>
   <div id="pageNotice" class="notice" role="status">Checking administrator access…</div>
 
   <section class="panel" id="profitPanel">
     <div class="section-head">
-      <div><h2>Profit Tracking</h2><p>Uses successful orders and provider costs recorded by the server.</p></div>
+      <div>
+        <h2>Profit Tracking</h2>
+        <p>Uses successful orders and provider costs recorded by the server.</p>
+      </div>
       <button class="btn small" id="profitRefreshBtn" type="button">Refresh profit</button>
     </div>
+
     <div class="stats">
-      <div class="stat"><div class="stat-label">Gross revenue</div><div class="stat-value" id="grossRevenue">—</div></div>
-      <div class="stat"><div class="stat-label">Known provider costs</div><div class="stat-value" id="providerCosts">—</div></div>
-      <div class="stat"><div class="stat-label">Estimated profit</div><div class="stat-value" id="profitValue">Not confirmed</div></div>
+      <div class="stat">
+        <div class="stat-label">Gross revenue</div>
+        <div class="stat-value" id="grossRevenue">—</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Known provider costs</div>
+        <div class="stat-value" id="providerCosts">—</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Estimated profit</div>
+        <div class="stat-value" id="profitValue">Not confirmed</div>
+      </div>
     </div>
+
     <div class="stats">
-      <div class="stat"><div class="stat-label">Successful orders</div><div class="stat-value" id="completedOrders">—</div></div>
-      <div class="stat"><div class="stat-label">Orders missing provider cost</div><div class="stat-value" id="missingCosts">—</div></div>
-      <div class="stat"><div class="stat-label">Profit status</div><div class="stat-value" id="profitStatus" style="font-size:1rem">Waiting for data</div></div>
+      <div class="stat">
+        <div class="stat-label">Successful orders</div>
+        <div class="stat-value" id="completedOrders">—</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Orders missing provider cost</div>
+        <div class="stat-value" id="missingCosts">—</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Profit status</div>
+        <div class="stat-value" id="profitStatus" style="font-size:1rem">Waiting for data</div>
+      </div>
     </div>
-    <div id="profitNotice" class="notice" style="margin-top:12px">Profit figures will load after administrator access is confirmed.</div>
-    <p style="font-size:.8rem;margin-top:10px">This is an accounting estimate, not a bank balance. Payment/provider fees, refunds, operating expenses, and taxes are excluded unless separately recorded. If any successful order lacks a provider cost, profit is shown as unconfirmed.</p>
   </section>
 
   <section class="panel" id="gamePanel">
-    <h2>Private Game Top-Up &amp; Gift Cards</h2>
-    <p>This area is intended for administrator-only use and must be configured separately from customer services.</p>
     <button class="game-button" id="gameTopupBtn" type="button">
-      <span><strong>Open Game Top-Up &amp; Gift Cards</strong><span>Admin-only catalogue · PIN protected</span></span>
+      <span>
+        <strong>Open Game Top-Up &amp; Gift Cards</strong>
+        <span>Admin-only catalogue · PIN protected</span>
+      </span>
       <span class="game-icon" aria-hidden="true">🎮</span>
     </button>
-    <div id="gameNotice" class="notice" style="margin-top:12px">Game and gift-card catalogues can be previewed after PIN verification. Purchases remain disabled.</div>
   </section>
 </main>
+
 <footer>Tele-Hub Admin · Keep administrator credentials private.</footer>
 
 <dialog id="gameDialog">
@@ -132,6 +154,7 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
 
   <section id="catalogPanel" class="hidden" style="margin-top:14px">
     <div class="notice good">Read-only catalogue mode. This page can view GSUBZ games, gift-card brands, product options and displayed prices. Purchases and wallet deductions are disabled.</div>
+
     <div class="catalog-grid" style="margin-top:12px">
       <section class="catalog-box">
         <h3>🎮 Game Top-Ups</h3>
@@ -143,6 +166,7 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
         <div id="gameProductsNotice" class="notice" style="margin-top:10px">Select a game to inspect its products.</div>
         <div id="gameProductsList" class="catalog-results"></div>
       </section>
+
       <section class="catalog-box">
         <h3>🎁 Gift Cards</h3>
         <p>Choose a brand to view available countries, values and prices.</p>
@@ -156,8 +180,9 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
     </div>
   </section>
 
-  <div class="notice" style="margin-top:12px">PIN verification protects entry only. No buy button, provider purchase call, or wallet deduction is available in this version.</div>
-  <div class="dialog-actions"><button class="btn primary" id="closeGameDialog" type="button">Close</button></div>
+  <div class="dialog-actions">
+    <button class="btn primary" id="closeGameDialog" type="button">Close</button>
+  </div>
 </dialog>
 
 <script>
@@ -165,35 +190,55 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
   "use strict";
 
   const SUPABASE_URL = "https://klgsiayrnvsdssyzghaw.supabase.co";
+  // Publishable/anon key is intended for browser use. Never put a service-role key in this file.
   const SUPABASE_ANON_KEY = "sb_publishable_ME4oLs5hwqCKikYFoVTE0A_ysfdR0Np";
   const $ = (id) => document.getElementById(id);
+
   const money = (value) => new Intl.NumberFormat("en-NG", {
-    style: "currency", currency: "NGN", maximumFractionDigits: 2
+    style: "currency",
+    currency: "NGN",
+    maximumFractionDigits: 2
   }).format(Number(value || 0));
+
   const safe = (value) => String(value ?? "").replace(/[&<>"']/g, ch => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
   })[ch]);
+
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
   });
 
   let activeAdmin = false;
 
   function setNotice(id, message, type = "") {
     const el = $(id);
+    if (!el) return;
     el.className = "notice" + (type ? " " + type : "");
     el.textContent = message;
   }
 
   async function requireAdmin() {
     const { data: sessionData, error: sessionError } = await db.auth.getSession();
+
     if (sessionError) throw sessionError;
+
     if (!sessionData.session) {
       window.location.replace("login.html");
       throw new Error("Please log in to continue.");
     }
+
     const { data, error } = await db.rpc("is_active_admin");
+
     if (error) throw error;
+
     if (data !== true) {
       activeAdmin = false;
       setNotice("pageNotice", "Administrator permission is required for this page.", "error");
@@ -201,48 +246,70 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
       $("gamePanel").classList.add("hidden");
       throw new Error("Active administrator access required.");
     }
+
     activeAdmin = true;
     setNotice("pageNotice", "Administrator access verified.", "good");
   }
 
   async function loadProfit() {
     if (!activeAdmin) return;
-    setNotice("profitNotice", "Calculating profit summary…");
+
     try {
       const { data, error } = await db.rpc("admin_profit_summary");
+
       if (error) throw error;
       if (!data) throw new Error("No profit summary was returned.");
+
       $("grossRevenue").textContent = money(data.gross_revenue_ngn);
       $("providerCosts").textContent = money(data.known_provider_cost_ngn);
       $("completedOrders").textContent = String(data.completed_orders ?? 0);
       $("missingCosts").textContent = String(data.orders_missing_cost ?? 0);
-      const complete = data.profit_is_complete === true && data.profit_ngn !== null;
-      $("profitValue").textContent = complete ? money(data.profit_ngn) : "Not confirmed";
-      $("profitStatus").textContent = complete ? "Cost records complete" : "Missing cost records";
-      setNotice("profitNotice", data.note || (complete
-        ? "Profit summary loaded."
-        : "Profit is unconfirmed because provider cost records are incomplete."), complete ? "good" : "");
+
+      const complete =
+        data.profit_is_complete === true &&
+        data.profit_ngn !== null;
+
+      $("profitValue").textContent =
+        complete ? money(data.profit_ngn) : "Not confirmed";
+
+      $("profitStatus").textContent =
+        complete ? "Cost records complete" : "Missing cost records";
+
     } catch (error) {
       console.error("Profit load error:", error);
+
       $("grossRevenue").textContent = "—";
       $("providerCosts").textContent = "—";
       $("completedOrders").textContent = "—";
       $("missingCosts").textContent = "—";
       $("profitValue").textContent = "Not confirmed";
       $("profitStatus").textContent = "Could not load";
-      setNotice("profitNotice", error.message || "Could not load profit summary. Confirm that the admin_profit_summary RPC exists and your account is an active admin.", "error");
+
+      setNotice(
+        "pageNotice",
+        error.message || "Could not load profit summary. Confirm that the admin_profit_summary RPC exists and your account is an active admin.",
+        "error"
+      );
     }
   }
 
   async function refreshAll() {
     $("refreshBtn").disabled = true;
     $("profitRefreshBtn").disabled = true;
+
     try {
       await requireAdmin();
       await loadProfit();
     } catch (error) {
       console.error("Admin access check:", error);
-      if (activeAdmin) setNotice("pageNotice", error.message || "Unable to verify administrator access.", "error");
+
+      if (activeAdmin) {
+        setNotice(
+          "pageNotice",
+          error.message || "Unable to verify administrator access.",
+          "error"
+        );
+      }
     } finally {
       $("refreshBtn").disabled = false;
       $("profitRefreshBtn").disabled = false;
@@ -251,13 +318,23 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
 
   async function logout() {
     $("logoutBtn").disabled = true;
+
     try {
       const { error } = await db.auth.signOut();
+
       if (error) throw error;
+
       window.location.replace("login.html");
+
     } catch (error) {
       console.error("Logout error:", error);
-      setNotice("pageNotice", "Could not log out: " + (error.message || "Unknown error"), "error");
+
+      setNotice(
+        "pageNotice",
+        "Could not log out: " + (error.message || "Unknown error"),
+        "error"
+      );
+
       $("logoutBtn").disabled = false;
     }
   }
@@ -268,13 +345,22 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
 
   async function callGamePin(action, pin) {
     const body = { action };
+
     if (typeof pin === "string") body.pin = pin;
-    const { data, error } = await db.functions.invoke("admin-game-pin", { body });
+
+    const { data, error } = await db.functions.invoke("admin-game-pin", {
+      body
+    });
+
     if (error) {
       console.error("Game PIN function error:", error);
       throw new Error("PIN service could not be reached. Check your login and the admin-game-pin function.");
     }
-    if (!data || data.success !== true) throw new Error(data?.error || "PIN request failed.");
+
+    if (!data || data.success !== true) {
+      throw new Error(data?.error || "PIN request failed.");
+    }
+
     return data;
   }
 
@@ -289,24 +375,32 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
     $("pinVerifyPanel").classList.add("hidden");
     $("catalogPanel").classList.add("hidden");
     clearPinFields();
-    setNotice("gamePinNotice", "Checking secure PIN setup…");
+
+    setNotice("gamePinNotice", "Checking secure PIN setup.");
+
     $("gameDialogTitle").textContent = "Private Game & Gift Cards Top-Up";
     $("gameDialogDescription").textContent = "Checking whether your administrator PIN has been created.";
-    if (!$("gameDialog").open) $("gameDialog").showModal();
+
+    if (!$("gameDialog").open) {
+      $("gameDialog").showModal();
+    }
 
     try {
       const result = await callGamePin("status");
+
       if (result.pin_configured === true) {
         $("pinVerifyPanel").classList.remove("hidden");
         $("gameDialogDescription").textContent = "Enter your existing administrator PIN.";
         setNotice("gamePinNotice", "PIN exists. Enter it to verify access.");
         $("verifyGamePin").focus();
+
       } else {
         $("pinSetupPanel").classList.remove("hidden");
         $("gameDialogDescription").textContent = "Create a new PIN and confirm it.";
         setNotice("gamePinNotice", "No PIN is set yet. Create one to protect this area.");
         $("newGamePin").focus();
       }
+
     } catch (error) {
       setNotice("gamePinNotice", error.message || "Could not check PIN setup.", "error");
     }
@@ -314,16 +408,24 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
 
   $("gameTopupBtn").addEventListener("click", async () => {
     if (!activeAdmin) {
-      setNotice("gameNotice", "Administrator access has not been verified. Refresh and sign in with an active admin account.", "error");
+      setNotice(
+        "pageNotice",
+        "Administrator access has not been verified. Refresh and sign in with an active admin account.",
+        "error"
+      );
       return;
     }
+
     try {
       const { data, error } = await db.rpc("is_active_admin");
+
       if (error) throw error;
       if (data !== true) throw new Error("Active administrator access required.");
+
       await prepareGamePinDialog();
+
     } catch (error) {
-      setNotice("gameNotice", error.message || "Could not verify administrator access.", "error");
+      setNotice("pageNotice", error.message || "Could not verify administrator access.", "error");
     }
   });
 
@@ -331,26 +433,34 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
     const pin = $("newGamePin").value;
     const confirmation = $("confirmGamePin").value;
     const button = $("saveGamePinBtn");
+
     if (!/^[0-9]{6,12}$/.test(pin)) {
       setNotice("gamePinNotice", "Choose a PIN containing 6 to 12 digits.", "error");
       return;
     }
+
     if (pin !== confirmation) {
       setNotice("gamePinNotice", "The two PIN entries do not match.", "error");
       return;
     }
+
     button.disabled = true;
-    setNotice("gamePinNotice", "Creating your PIN securely…");
+    setNotice("gamePinNotice", "Creating your PIN securely.");
+
     try {
       await callGamePin("setup", pin);
+
       clearPinFields();
       $("pinSetupPanel").classList.add("hidden");
       $("pinVerifyPanel").classList.remove("hidden");
       $("gameDialogDescription").textContent = "Your PIN has been created. Enter it to verify.";
+
       setNotice("gamePinNotice", "PIN created successfully. Now verify it to continue.", "good");
       $("verifyGamePin").focus();
+
     } catch (error) {
       setNotice("gamePinNotice", error.message || "Could not create the PIN.", "error");
+
     } finally {
       button.disabled = false;
     }
@@ -359,30 +469,43 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
   async function callGameCatalog(type, extra = {}) {
     const { data: sessionData, error: sessionError } = await db.auth.getSession();
     const token = sessionData?.session?.access_token;
-    if (sessionError || !token) throw new Error("Your admin session expired. Sign in again.");
+
+    if (sessionError || !token) {
+      throw new Error("Your admin session expired. Sign in again.");
+    }
+
     const query = new URLSearchParams({ type, ...extra });
-    const response = await fetch(`${SUPABASE_URL}/functions/v1/telehub-game-catalog?${query.toString()}`, {
-      method: "GET",
-      headers: {
-        "Authorization": `Bearer ${token}`,
-        "apikey": SUPABASE_ANON_KEY,
-        "Accept": "application/json"
+
+    const response = await fetch(
+      `${SUPABASE_URL}/functions/v1/telehub-game-catalog?${query.toString()}`,
+      {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "apikey": SUPABASE_ANON_KEY,
+          "Accept": "application/json"
+        }
       }
-    });
+    );
+
     const result = await response.json().catch(() => null);
+
     if (!response.ok || !result?.success) {
       throw new Error(result?.error || `Catalogue request failed (${response.status}).`);
     }
+
     return result.data;
   }
 
   function setCatalogOptions(selectId, items, idField, labelField, emptyLabel) {
     const select = $(selectId);
     select.replaceChildren();
+
     const first = document.createElement("option");
     first.value = "";
     first.textContent = items.length ? "Choose an option" : emptyLabel;
     select.appendChild(first);
+
     for (const item of items) {
       const option = document.createElement("option");
       option.value = String(item[idField]);
@@ -394,62 +517,94 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
   function renderCatalogProducts(targetId, payload) {
     const target = $(targetId);
     target.replaceChildren();
+
     const lines = Array.isArray(payload?.lines) ? payload.lines : [];
     let count = 0;
+
     for (const line of lines) {
       const heading = document.createElement("div");
       heading.className = "catalog-item";
+
       const title = document.createElement("strong");
-      title.textContent = `${line.name || line.region || "Product line"}${line.region && line.region !== line.name ? ` · ${line.region}` : ""}`;
+      title.textContent =
+        `${line.name || line.region || "Product line"}${line.region && line.region !== line.name ? ` · ${line.region}` : ""}`;
+
       heading.appendChild(title);
-      const reqs = Array.isArray(line.requirements) && line.requirements.length
-        ? line.requirements.map(r => r.label || r.field || r.name).filter(Boolean).join(", ")
-        : "No player details listed for this line";
+
+      const reqs =
+        Array.isArray(line.requirements) && line.requirements.length
+          ? line.requirements.map(r => r.label || r.field || r.name).filter(Boolean).join(", ")
+          : "No player details listed for this line";
+
       const meta = document.createElement("div");
       meta.className = "catalog-meta";
       meta.textContent = `Requirements: ${reqs}`;
       heading.appendChild(meta);
       target.appendChild(heading);
+
       const products = Array.isArray(line.products) ? line.products : [];
+
       for (const product of products) {
         count++;
+
         const card = document.createElement("div");
         card.className = "catalog-item";
+
         const name = document.createElement("strong");
-        name.textContent = product.name || product.displayName || `Product ${product.productID ?? ""}`;
+        name.textContent =
+          product.name || product.displayName || `Product ${product.productID ?? ""}`;
+
         const detail = document.createElement("div");
         detail.className = "catalog-meta";
+
         const price = Number(product.price);
         const priceText = Number.isFinite(price) ? money(price) : "Price not supplied";
-        const stockText = product.inStock === true ? "In stock" : product.inStock === false ? "Currently unavailable" : "Stock not confirmed";
-        detail.textContent = `${priceText} · ${stockText}${product.kind ? ` · ${product.kind}` : ""}${product.productID ? ` · ID ${product.productID}` : ""}`;
+
+        const stockText =
+          product.inStock === true ? "In stock" :
+          product.inStock === false ? "Currently unavailable" :
+          "Stock not confirmed";
+
+        detail.textContent =
+          `${priceText} · ${stockText}${product.kind ? ` · ${product.kind}` : ""}${product.productID ? ` · ID ${product.productID}` : ""}`;
+
         card.append(name, detail);
         target.appendChild(card);
       }
     }
+
     if (!count) {
       const empty = document.createElement("div");
       empty.className = "empty";
       empty.textContent = "No products were returned for this selection.";
       target.appendChild(empty);
     }
+
     return count;
   }
 
   async function loadGameAndGiftCatalogues() {
-    $("gamesCatalogNotice").textContent = "Loading game list…";
-    $("giftCatalogNotice").textContent = "Loading gift-card brands…";
+    $("gamesCatalogNotice").textContent = "Loading game list.";
+    $("giftCatalogNotice").textContent = "Loading gift-card brands.";
+
     try {
       const [gamesPayload, giftsPayload] = await Promise.all([
         callGameCatalog("games"),
         callGameCatalog("giftcards")
       ]);
+
       const games = Array.isArray(gamesPayload?.games) ? gamesPayload.games : [];
       const brands = Array.isArray(giftsPayload?.brands) ? giftsPayload.brands : [];
+
       setCatalogOptions("gameCatalogSelect", games, "gameID", "name", "No games available");
       setCatalogOptions("giftCatalogSelect", brands, "brandID", "name", "No gift cards available");
-      $("gamesCatalogNotice").textContent = games.length ? `${games.length} games loaded from GSUBZ.` : "GSUBZ returned no games.";
-      $("giftCatalogNotice").textContent = brands.length ? `${brands.length} gift-card brands loaded from GSUBZ.` : "GSUBZ returned no gift-card brands.";
+
+      $("gamesCatalogNotice").textContent =
+        games.length ? `${games.length} games loaded from GSUBZ.` : "GSUBZ returned no games.";
+
+      $("giftCatalogNotice").textContent =
+        brands.length ? `${brands.length} gift-card brands loaded from GSUBZ.` : "GSUBZ returned no gift-card brands.";
+
     } catch (error) {
       $("gamesCatalogNotice").textContent = error.message || "Could not load games.";
       $("giftCatalogNotice").textContent = error.message || "Could not load gift cards.";
@@ -460,20 +615,27 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
 
   $("loadGameProductsBtn").addEventListener("click", async () => {
     const gameID = $("gameCatalogSelect").value;
+
     if (!gameID) {
       $("gameProductsNotice").textContent = "Choose a game first.";
       return;
     }
+
     const button = $("loadGameProductsBtn");
     button.disabled = true;
-    $("gameProductsNotice").textContent = "Loading game products…";
+    $("gameProductsNotice").textContent = "Loading game products.";
     $("gameProductsList").replaceChildren();
+
     try {
       const payload = await callGameCatalog("game-products", { gameID });
       const count = renderCatalogProducts("gameProductsList", payload);
-      $("gameProductsNotice").textContent = `${count} product options returned. Read-only preview; buying is disabled.`;
+
+      $("gameProductsNotice").textContent =
+        `${count} product options returned. Read-only preview; buying is disabled.`;
+
     } catch (error) {
       $("gameProductsNotice").textContent = error.message || "Could not load game products.";
+
     } finally {
       button.disabled = false;
     }
@@ -481,20 +643,27 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
 
   $("loadGiftProductsBtn").addEventListener("click", async () => {
     const brandID = $("giftCatalogSelect").value;
+
     if (!brandID) {
       $("giftProductsNotice").textContent = "Choose a gift-card brand first.";
       return;
     }
+
     const button = $("loadGiftProductsBtn");
     button.disabled = true;
-    $("giftProductsNotice").textContent = "Loading gift-card products…";
+    $("giftProductsNotice").textContent = "Loading gift-card products.";
     $("giftProductsList").replaceChildren();
+
     try {
       const payload = await callGameCatalog("giftcard-products", { brandID });
       const count = renderCatalogProducts("giftProductsList", payload);
-      $("giftProductsNotice").textContent = `${count} product options returned. Read-only preview; buying is disabled.`;
+
+      $("giftProductsNotice").textContent =
+        `${count} product options returned. Read-only preview; buying is disabled.`;
+
     } catch (error) {
       $("giftProductsNotice").textContent = error.message || "Could not load gift-card products.";
+
     } finally {
       button.disabled = false;
     }
@@ -504,22 +673,29 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
     const input = $("verifyGamePin");
     const pin = input.value;
     const button = $("verifyGamePinBtn");
+
     if (!/^[0-9]{6,12}$/.test(pin)) {
       setNotice("gamePinNotice", "Enter your 6–12 digit PIN.", "error");
       return;
     }
+
     button.disabled = true;
-    setNotice("gamePinNotice", "Verifying PIN securely…");
+    setNotice("gamePinNotice", "Verifying PIN securely.");
+
     try {
       await callGamePin("verify", pin);
+
       input.value = "";
       $("pinVerifyPanel").classList.add("hidden");
       $("catalogPanel").classList.remove("hidden");
-      setNotice("gamePinNotice", "PIN verified. Loading read-only GSUBZ catalogues…", "good");
+
+      setNotice("gamePinNotice", "PIN verified. Loading read-only GSUBZ catalogues.", "good");
       await loadGameAndGiftCatalogues();
+
     } catch (error) {
       input.value = "";
       setNotice("gamePinNotice", error.message || "PIN verification failed.", "error");
+
     } finally {
       button.disabled = false;
     }
@@ -529,6 +705,7 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
     clearPinFields();
     $("gameDialog").close();
   });
+
   $("gameDialog").addEventListener("close", () => {
     clearPinFields();
     $("catalogPanel").classList.add("hidden");
@@ -540,8 +717,11 @@ footer{text-align:center;color:#897a99;font-size:.8rem;padding:24px 12px}
   document.head.appendChild(guard);
 
   db.auth.onAuthStateChange((event) => {
-    if (event === "SIGNED_OUT") window.location.replace("login.html");
+    if (event === "SIGNED_OUT") {
+      window.location.replace("login.html");
+    }
   });
+
   refreshAll();
 })();
 </script>
